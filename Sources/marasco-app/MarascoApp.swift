@@ -13,6 +13,11 @@ struct MarascoApp: App {
                 .frame(minWidth: 760, minHeight: 500)
         }
         .defaultSize(width: 980, height: 700)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("Marasco Hakkında") { showAboutPanel() }
+            }
+        }
     }
 }
 

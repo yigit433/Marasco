@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bottles can also be moved to the Trash from the sidebar, with a right-click or the Delete key
 
 ### Added
+- An About window with the developer, version and license
 - Editing a program's name, icon and launch options; packaged apps use them too
 - Wine engine and bottle management
 - Mac folders closed by default in new bottles, and folder sharing
