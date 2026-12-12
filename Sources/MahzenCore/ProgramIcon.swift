@@ -4,8 +4,8 @@ import ImageIO
 
 /// Windows programlarının (PE) içindeki simgeyi okur ve macOS biçimine çevirir.
 /// Dosyalar güvenilmez sayılır: her okuma sınır denetiminden geçer, bozuk veride nil döner.
-enum ProgramIcon {
-    static func icns(fromProgram url: URL) -> Data? {
+public enum ProgramIcon {
+    public static func icns(fromProgram url: URL) -> Data? {
         guard let data = try? Data(contentsOf: url, options: .mappedIfSafe),
               let ico = PEFile(data)?.largestIcon(),
               let source = CGImageSourceCreateWithData(ico as CFData, nil),

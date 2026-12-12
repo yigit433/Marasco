@@ -9,81 +9,36 @@ struct BottleView: View {
     @State private var drives: [(letter: String, path: String)] = []
     @State private var packaging: URL?
     @State private var confirmsTrash = false
+    @State private var isDropTarget = false
+    /// Sürüklenip bırakılan, onay bekleyen dosya.
+    @State private var dropped: URL?
 
+    private var glass: Glass { .of(bottle.name) }
     private var prefix: URL { store.cellar.prefix(of: bottle) }
     private var running: [Store.Running] { store.running.filter { $0.bottle == bottle.name } }
 
     var body: some View {
-        Form {
-            Section("Programlar") {
-                ForEach(programs, id: \.self) { program in
-                    ProgramRow(program: program, location: location(of: program)) {
-                        store.run(program, in: bottle)
-                    } package: {
-                        packaging = program
-                    }
-                }
-                if programs.isEmpty {
-                    Text("Kurulu program yok. Bir kurulum dosyasını ya da programı aşağıdan çalıştır.")
-                        .foregroundStyle(.secondary)
-                }
-                HStack {
-                    Button("Dosyadan Çalıştır…") { pick(installers: true) { store.run($0, in: bottle) } }
-                    Button("Dosyadan Paketle…") { pick { packaging = $0 } }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                programList
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 14, alignment: .top)], spacing: 14) {
+                    graphicsPanel
+                    foldersPanel
                 }
             }
-
-            if !running.isEmpty {
-                Section("Çalışıyor") {
-                    ForEach(running) { Text($0.name) }
-                    Button("Hepsini Kapat", role: .destructive) { stop() }
-                        .help("Kaydedilmemiş değişiklikler kaybolur")
-                }
-            }
-
-            Section("Grafik") {
-                Picker("DirectX", selection: graphics) {
-                    Text("Wine").tag(Graphics?.none)
-                    ForEach(store.installedGraphics, id: \.self) { Text($0.title).tag(Graphics?.some($0)) }
-                }
-                .disabled(store.busy != nil || !running.isEmpty)
-                if store.installedGraphics.isEmpty {
-                    Text("DirectX 10 ve 11 oyunları için Bileşenler'den DXVK ekle.").foregroundStyle(.secondary)
-                }
-            }
-
-            Section {
-                ForEach(drives, id: \.letter) { drive in
-                    LabeledContent("\(drive.letter.uppercased()):") {
-                        Text(drive.path).lineLimit(1).truncationMode(.middle)
-                        Button("Kaldır", systemImage: "minus.circle") {
-                            store.attempt { try WinePrefix(prefix).unshare(drive.letter) }
-                            refresh()
-                        }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.borderless)
-                        .help("Paylaşımı kaldır; klasör silinmez")
-                    }
-                }
-                Button("Klasör Paylaş…") {
-                    guard let folder = choose("Şişenin görebileceği klasörü seç", folders: true, files: false) else { return }
-                    store.attempt { try WinePrefix(prefix).share(folder) }
-                    refresh()
-                }
-            } header: {
-                Text("Paylaşılan klasörler")
-            } footer: {
-                if seesWholeDisk {
-                    Label("Bu şişe eski ayarla oluşturulmuş ve tüm diskini görüyor.", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                } else {
-                    Text("Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma.")
-                }
-            }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 20)
         }
-        .formStyle(.grouped)
+        .overlay { if isDropTarget { dropHint } }
+        .dropDestination(for: URL.self) { files, _ in
+            guard let file = files.first else { return false }
+            return accept(file, installers: true) { dropped = $0 }
+        } isTargeted: { isDropTarget = $0 }
         .navigationTitle(bottle.name)
-        .navigationSubtitle(bottle.engine)
+        .hidesToolbarTitle()
+        .tint(glass.accent)
         .toolbar {
             Menu("Şişe", systemImage: "ellipsis.circle") {
                 Button("C: Sürücüsünü Finder'da Aç") { NSWorkspace.shared.open(prefix.appending(path: "drive_c")) }
@@ -98,9 +53,173 @@ struct BottleView: View {
         } message: {
             Text("İçindeki programlar kapatılır. Bu şişeden paketlenen uygulamalar artık açılmaz.")
         }
+        .confirmationDialog("“\(dropped?.lastPathComponent ?? "")” çalıştırılsın mı?", isPresented: confirmsDrop,
+                            presenting: dropped) { file in
+            Button("Çalıştır") { store.run(file, in: bottle) }
+        } message: { _ in
+            Text("“\(bottle.name)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
+        }
         .sheet(item: $packaging) { PackageView(bottle: bottle, program: $0) }
         .onAppear(perform: refresh)
         .onChange(of: running.count) { refresh() }
+    }
+
+    private var header: some View {
+        HStack(alignment: .bottom, spacing: 20) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(bottle.name)
+                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Text(summary).foregroundStyle(Theme.cream.opacity(0.85)).lineLimit(1)
+                HStack(spacing: 10) {
+                    Button { pick(installers: true) { store.run($0, in: bottle) } } label: {
+                        Text("Dosyadan Çalıştır…")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(glass.bottom)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(Theme.cream, in: .capsule)
+                            .contentShape(.capsule)
+                    }
+                    .help("Bir program ya da kurulum dosyası aç (.exe, .msi, .msp)")
+                    if !running.isEmpty {
+                        Button(action: stop) {
+                            Text("Hepsini Kapat")
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                                .overlay { Capsule().strokeBorder(Theme.cream.opacity(0.6)) }
+                                .contentShape(.capsule)
+                        }
+                        .help("Kaydedilmemiş değişiklikler kaybolur")
+                        .disabled(store.busy != nil)
+                    }
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 10)
+            }
+            .padding(.vertical, 22)
+            .layoutPriority(1)
+            Spacer(minLength: 0)
+            // Dar pencerede ad ve düğmelere yer kalsın diye kemerler azalır.
+            ViewThatFits(in: .horizontal) {
+                Arcade(glass: glass)
+                Arcade(glass: glass, sides: 1)
+                Arcade(glass: glass, sides: 0)
+            }
+        }
+        .foregroundStyle(Theme.cream)
+        .padding(.horizontal, 24)
+        .background(glass.wall)
+        .clipShape(.rect(cornerRadius: 16))
+    }
+
+    private var summary: String {
+        var parts = [bottle.engine, bottle.graphics == nil ? "Wine DirectX" : "DXVK"]
+        if !running.isEmpty { parts.append("\(running.count) program açık") }
+        return parts.joined(separator: "  ·  ")
+    }
+
+    @ViewBuilder private var programList: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Programlar").font(.title3.weight(.semibold))
+                Spacer()
+                Button("Dosyadan Uygulama Yap…") { pick { packaging = $0 } }
+                    .help("Bir .exe dosyasını çift tıklanan Mac uygulamasına çevir")
+            }
+            if programs.isEmpty {
+                VStack(spacing: 6) {
+                    Image(systemName: "arrow.down.doc").font(.title).foregroundStyle(Theme.amberText).padding(.bottom, 4)
+                    Text("Henüz program yok").font(.headline)
+                    Text("Bir kurulum dosyasını ya da programı buraya sürükle.").foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 36)
+                .background {
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(.tertiary, style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+                }
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 14)], spacing: 14) {
+                    ForEach(programs, id: \.self) { program in
+                        ProgramCard(program: program, location: location(of: program), glass: glass,
+                                    isRunning: running.contains { $0.program == program }) {
+                            store.run(program, in: bottle)
+                        } package: {
+                            packaging = program
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var graphicsPanel: some View {
+        Panel(title: "Grafik", symbol: "display") {
+            Picker("DirectX", selection: graphics) {
+                Text("Wine").tag(Graphics?.none)
+                ForEach(store.installedGraphics, id: \.self) { Text($0.title).tag(Graphics?.some($0)) }
+            }
+            .disabled(store.busy != nil || !running.isEmpty)
+            Text(graphicsNote).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var graphicsNote: String {
+        if store.installedGraphics.isEmpty { return "DirectX 10 ve 11 oyunları için Bileşenler'den DXVK ekle." }
+        if !running.isEmpty { return "Değiştirmek için önce açık programları kapat." }
+        return "DirectX 10 ve 11 oyunlarında DXVK'yi seç."
+    }
+
+    private var foldersPanel: some View {
+        Panel(title: "Paylaşılan klasörler", symbol: "folder") {
+            ForEach(drives, id: \.letter) { drive in
+                HStack {
+                    Text("\(drive.letter.uppercased()):").fontWeight(.semibold).monospaced()
+                    Text(drive.path).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(drive.path)
+                    Spacer()
+                    Button("Paylaşımı kaldır", systemImage: "minus.circle") {
+                        store.attempt { try WinePrefix(prefix).unshare(drive.letter) }
+                        refresh()
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .tint(.secondary)
+                    .help("Paylaşımı kaldır; klasör silinmez")
+                }
+            }
+            if drives.isEmpty {
+                Text("Bu şişeyle paylaşılan klasör yok.").foregroundStyle(.secondary)
+            }
+            Button("Klasör Paylaş…") {
+                guard let folder = choose("Şişenin görebileceği klasörü seç", folders: true, files: false) else { return }
+                store.attempt { try WinePrefix(prefix).share(folder) }
+                refresh()
+            }
+            if seesWholeDisk {
+                Label("Bu şişe eski ayarla oluşturulmuş ve tüm diskini görüyor.", systemImage: "exclamationmark.triangle")
+                    .font(.callout).foregroundStyle(Theme.amberText)
+            } else {
+                Text("Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var dropHint: some View {
+        RoundedRectangle(cornerRadius: 16)
+            .fill(.regularMaterial)
+            .strokeBorder(glass.accent, lineWidth: 2)
+            .overlay {
+                Label("“\(bottle.name)” şişesinde çalıştırmak için bırak", systemImage: "arrow.down.doc").font(.title3)
+            }
+            .padding(12)
+            .allowsHitTesting(false)
+    }
+
+    private var confirmsDrop: Binding<Bool> {
+        Binding { dropped != nil } set: { if !$0 { dropped = nil } }
     }
 
     private var seesWholeDisk: Bool {
@@ -132,12 +251,17 @@ struct BottleView: View {
     private func pick(installers: Bool = false, _ action: (URL) -> Void) {
         let message = installers ? "Bir program ya da kurulum dosyası (.exe, .msi, .msp) seç" : "Bir Windows programı (.exe) seç"
         guard let file = choose(message) else { return }
+        _ = accept(file, installers: installers, action)
+    }
+
+    private func accept(_ file: URL, installers: Bool, _ action: (URL) -> Void) -> Bool {
         guard file.pathExtension.lowercased() == "exe" || (installers && InstallerPackage(file) != nil) else {
             let name = file.lastPathComponent
             store.show(installers ? MahzenError.notRunnable(name) : MahzenError.notAProgram(name))
-            return
+            return false
         }
         action(file)
+        return true
     }
 
     private func stop() {
@@ -152,25 +276,6 @@ struct BottleView: View {
                 try $0.stopPrograms(inBottle: name)
                 try $0.trashBottle(named: name)
             }
-        }
-    }
-}
-
-private struct ProgramRow: View {
-    let program: URL
-    let location: String
-    let run: () -> Void
-    let package: () -> Void
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(program.deletingPathExtension().lastPathComponent)
-                Text(location).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-            }
-            Spacer()
-            Button("Paketle…", action: package)
-            Button("Çalıştır", action: run).buttonStyle(.borderedProminent)
         }
     }
 }

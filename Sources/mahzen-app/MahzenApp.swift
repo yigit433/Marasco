@@ -1,3 +1,4 @@
+import MahzenCore
 import SwiftUI
 
 @main
@@ -8,9 +9,10 @@ struct MahzenApp: App {
         Window("Mahzen", id: "main") {
             ContentView()
                 .environmentObject(store)
-                .frame(minWidth: 720, minHeight: 460)
+                .tint(Theme.wine)
+                .frame(minWidth: 760, minHeight: 500)
         }
-        .defaultSize(width: 880, height: 600)
+        .defaultSize(width: 980, height: 700)
     }
 }
 
@@ -22,8 +24,14 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(store.bottles, id: \.name, selection: $selection) { bottle in
-                Label(bottle.name, systemImage: "wineglass")
+            List(selection: $selection) {
+                if !store.bottles.isEmpty {
+                    Section("Şişeler") {
+                        ForEach(store.bottles, id: \.name) { bottle in
+                            BottleRow(bottle: bottle, count: store.running.count { $0.bottle == bottle.name })
+                        }
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 210)
             .toolbar {
@@ -34,19 +42,23 @@ struct ContentView: View {
         } detail: {
             detail
                 .toolbar {
+                    Spacer()  // Başlık gizliyken düğmeler sağda kalsın.
                     Button("Bileşenler", systemImage: "shippingbox") { showsComponents = true }
                         .help("Wine motorları ve DXVK")
                 }
         }
         .safeAreaInset(edge: .bottom) {
             if let busy = store.busy {
-                HStack {
+                HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
                     Text(busy)
-                    Spacer()
                 }
-                .padding(10)
-                .background(.bar)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.regularMaterial, in: .capsule)
+                .overlay { Capsule().strokeBorder(.separator) }
+                .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+                .padding(.bottom, 14)
             }
         }
         .sheet(isPresented: $showsNewBottle) { NewBottleView { selection = $0 } }
@@ -63,33 +75,44 @@ struct ContentView: View {
 
     @ViewBuilder private var detail: some View {
         if store.needsRosetta {
-            ContentUnavailableView {
-                Label("Rosetta 2 gerekli", systemImage: "cpu")
-            } description: {
-                Text("Terminal'de şu komutu çalıştırıp lisansı kabul et:\nsoftwareupdate --install-rosetta")
-                    .textSelection(.enabled)
-            }
+            Welcome(title: "Rosetta 2 gerekli",
+                    message: "Terminal'de şu komutu çalıştırıp lisansı kabul et:\nsoftwareupdate --install-rosetta") {}
         } else if store.engines.isEmpty {
-            ContentUnavailableView {
-                Label("Wine motoru yok", systemImage: "shippingbox")
-            } description: {
-                Text("Başlamak için bir Wine derlemesi ekle.")
-            } actions: {
+            Welcome(title: "Mahzen'e hoş geldin", message: "Windows programlarını çalıştırmak için önce bir Wine motoru ekle.") {
                 Button("Bileşenleri Aç") { showsComponents = true }.buttonStyle(.borderedProminent)
             }
         } else if let bottle = store.bottles.first(where: { $0.name == selection }) {
             BottleView(bottle: bottle).id(bottle.name)
         } else {
-            ContentUnavailableView {
-                Label(store.bottles.isEmpty ? "Henüz şişe yok" : "Bir şişe seç", systemImage: "wineglass")
-            } description: {
-                Text("Şişe, Windows programlarını kurduğun ayrı bir ortamdır.")
-            } actions: {
+            Welcome(title: store.bottles.isEmpty ? "İlk şişeni oluştur" : "Bir şişe seç",
+                    message: "Şişe, Windows programlarını kurduğun ayrı bir ortamdır.",
+                    glass: .wine) {
                 Button("Yeni Şişe") { showsNewBottle = true }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.busy != nil)
             }
         }
+    }
+}
+
+private struct BottleRow: View {
+    let bottle: Bottle
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 10) {
+            BottleTile(glass: .of(bottle.name))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(bottle.name).lineLimit(1)
+                Text(count == 0 ? bottle.engine : "\(count) program açık")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            if count > 0 {
+                Spacer(minLength: 0)
+                Circle().fill(Theme.amberBottom).frame(width: 7, height: 7).accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 

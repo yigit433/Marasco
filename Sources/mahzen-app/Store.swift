@@ -7,7 +7,7 @@ final class Store: ObservableObject {
     struct Running: Identifiable {
         let id = UUID()
         let bottle: String
-        let name: String
+        let program: URL
     }
 
     @Published private(set) var engines: [Engine] = []
@@ -59,7 +59,7 @@ final class Store: ObservableObject {
     func run(_ program: URL, in bottle: Bottle) {
         attempt {
             let invocation = try cellar.invocation(program: program.path, arguments: [], bottleName: bottle.name)
-            let entry = Running(bottle: bottle.name, name: program.deletingPathExtension().lastPathComponent)
+            let entry = Running(bottle: bottle.name, program: program)
             let process = Process()
             process.executableURL = invocation.executable
             process.arguments = invocation.arguments

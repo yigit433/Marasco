@@ -10,16 +10,13 @@ struct NewBottleView: View {
     @State private var engine = ""
 
     var body: some View {
-        Form {
-            TextField("Ad", text: $name)
-            Picker("Wine motoru", selection: $engine) {
-                ForEach(store.engines, id: \.name) { Text($0.name).tag($0.name) }
+        VStack(spacing: 0) {
+            SheetHeader(title: "Yeni Şişe", message: "Programlarını kuracağın ayrı bir Windows ortamı.") {
+                BottleTile(glass: .of(trimmed), size: 52)
             }
-            Text("Oluşturma 20 saniye kadar sürebilir. Mac klasörlerin şişeye bağlanmaz.")
-                .font(.callout).foregroundStyle(.secondary)
+            form
         }
-        .formStyle(.grouped)
-        .frame(width: 400)
+        .frame(width: 420)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
@@ -27,6 +24,19 @@ struct NewBottleView: View {
             }
         }
         .onAppear { engine = store.engines.last?.name ?? "" }
+    }
+
+    private var form: some View {
+        Form {
+            TextField("Ad", text: $name, prompt: Text("Oyunlar"))
+            Picker("Wine motoru", selection: $engine) {
+                ForEach(store.engines, id: \.name) { Text($0.name).tag($0.name) }
+            }
+            Text("Oluşturma 20 saniye kadar sürebilir. Mac klasörlerin şişeye bağlanmaz.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespaces) }
@@ -51,13 +61,20 @@ struct PackageView: View {
     @State private var name = ""
 
     var body: some View {
-        Form {
-            TextField("Uygulama adı", text: $name)
-            LabeledContent("Program", value: program.lastPathComponent)
-            Text("Uygulama, ev klasöründeki Uygulamalar'a konur ve yalnızca bu Mac'te çalışır.")
-                .font(.callout).foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            SheetHeader(title: "Mac Uygulaması Yap", message: "Programı çift tıklayarak açılan bir uygulamaya çevir.") {
+                ProgramArtwork(program: program, glass: .of(bottle.name), size: 52)
+            }
+            Form {
+                TextField("Uygulama adı", text: $name)
+                LabeledContent("Program", value: program.lastPathComponent)
+                LabeledContent("Şişe", value: bottle.name)
+                Text("Uygulama, ev klasöründeki Uygulamalar'a konur ve yalnızca bu Mac'te çalışır.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            .formStyle(.grouped)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .formStyle(.grouped)
         .frame(width: 420)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
@@ -87,16 +104,42 @@ struct ComponentsView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        VStack(spacing: 0) {
+            SheetHeader(title: "Bileşenler", message: "Programları çalıştıran Wine motorları ve grafik desteği.") {
+                Image(systemName: "shippingbox.fill")
+                    .font(.title2)
+                    .foregroundStyle(Theme.cream)
+                    .frame(width: 52, height: 52)
+                    .background(Glass.wine.wall, in: .rect(cornerRadius: 12))
+                    .accessibilityHidden(true)
+            }
+            form
+        }
+        .disabled(store.busy != nil)
+        .frame(width: 480, height: 460)
+        .errorAlert(store)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
+        }
+    }
+
+    private func installed(_ name: String) -> some View {
+        LabeledContent(name) {
+            Label("Kurulu", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
+        }
+    }
+
+    private var form: some View {
         Form {
             Section("Wine motorları") {
-                ForEach(store.engines, id: \.name) { Text($0.name) }
+                ForEach(store.engines, id: \.name) { installed($0.name) }
                 Button("Motor Ekle…", action: addEngine)
                 Link("Wine derlemelerini indir (Gcenx, GitHub)",
                      destination: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases")!)
             }
             Section("Grafik") {
                 if store.installedGraphics.contains(.dxvk) {
-                    LabeledContent("DXVK", value: "Kurulu")
+                    installed("DXVK")
                 } else {
                     Button("DXVK Ekle…", action: addDXVK)
                     Link("DXVK-macOS'u indir (adında “builtin” olmayan arşiv)",
@@ -111,12 +154,6 @@ struct ComponentsView: View {
             }
         }
         .formStyle(.grouped)
-        .disabled(store.busy != nil)
-        .frame(width: 460, height: 340)
-        .errorAlert(store)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
-        }
     }
 
     private func addEngine() {
