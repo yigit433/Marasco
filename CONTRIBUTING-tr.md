@@ -60,3 +60,7 @@ Simge okuyucuyu gerçek bir dosyayla ve bozulmuş kopyalarıyla sınamak için:
 ```bash
 MARASCO_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
 ```
+
+## Sürüm yayınlama
+Uygulama kendini GitHub Releases üzerinden günceller. Etiket `v<sürüm>`, dosya `Marasco-<sürüm>-arm64.zip` olmalı ve sürüm
+**Latest** olarak işaretlenmelidir; yoksa kurulu uygulamalar yeni sürümü görmez.

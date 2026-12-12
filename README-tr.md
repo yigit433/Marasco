@@ -80,6 +80,10 @@ klasörüne taşı. Yalnızca Apple silicon Mac'lerde çalışır.
 Uygulama Apple'ın onayından geçmediği için macOS ilk açılışta engeller. Güveniyorsan **Sistem Ayarları → Gizlilik ve
 Güvenlik**'te **Yine de Aç**'ı seç. İndirilen Marasco ile paketlediğin uygulamalar da aynı adımı isteyebilir.
 
+### Güncellemeler
+Marasco günde en fazla bir kez GitHub'da yeni sürüm arar ve kurmadan önce sorar. Bunu **Ayarlar**'dan kapatabilir ya da
+**Marasco → Güncellemeleri Denetle…** ile kendin bakabilirsin. 0.3.0'dan eski sürümleri bir kez elle güncellemek gerekir.
+
 ### Kaynaktan derleme
 Depo klasöründe:
 

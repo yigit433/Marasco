@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+### Added
+- Automatic update checks: the app looks for a new version on GitHub at most once a day, asks, then downloads, verifies and
+  installs it. It can be turned off in Settings, and **Check for Updates…** in the Marasco menu checks right away
+
 ## [0.2.0] - 2026-12-13
 ### Added
 - The command-line tool speaks the same eight languages as the app. It follows the language chosen in the app's settings,

@@ -30,6 +30,15 @@ therefore converted to the form `\\?\unix\Users\...`. Since this needs no drive 
 shared with the bottle, and files next to the package are still found. An installer cannot be packaged as an `.app`; the
 program it installs is packaged instead.
 
+## Updates
+The app reads GitHub's `releases/latest` and installs the asset named `Marasco-<version>-arm64.zip`. Before replacing
+itself it checks the SHA-256 that GitHub reports for the file, the code signature's integrity, the bundle identifier and
+the version. If a check fails, the old app stays in place.
+
+The app is signed ad hoc, so the signature does not prove who built it: trust rests on HTTPS and the GitHub account, the
+same as for a download by hand. Downloads made by the app do not get macOS's quarantine flag, so an update does not ask
+for approval in System Settings again.
+
 ## After Rosetta
 Wine 11.23 added ARM64 support on macOS. According to reports, it requires macOS 27 and a special Apple entitlement; it
 has not been tested here. Intel Windows programs also need a translator (such as FEX).

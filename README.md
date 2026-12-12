@@ -80,6 +80,11 @@ Applications folder. It runs only on Apple silicon.
 The app is not notarized by Apple, so macOS blocks it the first time. If you trust it, open **System Settings → Privacy &
 Security** and choose **Open Anyway**. Apps you package with a downloaded Marasco may need the same step.
 
+### Updates
+Marasco looks for a new version on GitHub at most once a day and asks before installing it. You can turn this off in
+**Settings**, or check yourself with **Marasco → Check for Updates…**. Versions before 0.3.0 have to be updated by hand
+once.
+
 ### Build from source
 In the repository folder:
 

@@ -61,3 +61,7 @@ To test the icon reader with a real file and corrupted copies of it:
 ```bash
 MARASCO_TEST_EXE=/path/to/notepad.exe ./scripts/test.sh
 ```
+
+## Releases
+The app updates itself from GitHub Releases. The tag must be `v<version>`, the file `Marasco-<version>-arm64.zip`, and the
+release must be marked **Latest**; otherwise installed apps will not see it.
