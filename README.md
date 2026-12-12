@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/banner.jpg" alt="Marasco: run Windows programs on your Mac. The app shows a bottle and the programs in it." width="100%">
+
 <h1>Marasco</h1>
 
 **An open-source tool for running Windows programs on Apple silicon Macs.**

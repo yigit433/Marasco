@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/banner-tr.jpg" alt="Marasco: Windows programları Mac'inde çalışsın. Uygulamada bir şişe ve içindeki programlar görünüyor." width="100%">
+
 <h1>Marasco</h1>
 
 **Windows programlarını Apple silicon Mac'lerde çalıştırmak için açık kaynaklı bir araç.**
