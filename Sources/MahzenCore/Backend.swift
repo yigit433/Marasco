@@ -1,0 +1,79 @@
+import Foundation
+
+/// Windows kodunu çalıştıran katman. Rosetta'ya dayanan Wine ileride
+/// başka bir çözümle (ör. ARM64 Wine + FEX) değiştirilebilsin diye ayrı tutulur.
+public protocol Backend: Sendable {
+    func checkRequirements() throws
+    /// Yeni şişenin Mac dosyalarına açılan varsayılan bağlantılarını kapatır.
+    func closeMacAccess(prefix: URL) throws
+    /// DirectX DLL'lerini değiştirir. `files` x64 ve x32 klasörlerini içerir; nil ise Wine'ınkiler geri konur.
+    func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws
+    func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
+                    baseEnvironment: [String: String]) -> Invocation
+    /// Şişede çalışan her şeyi kapatan komut.
+    func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation
+}
+
+public struct WineBackend: Backend {
+    public let wine: URL
+
+    public init(wine: URL) { self.wine = wine }
+
+    public func checkRequirements() throws {
+        if Host.isAppleSilicon, try Host.isIntelOnly(wine), !Host.isRosettaInstalled {
+            throw MahzenError.rosettaMissing
+        }
+    }
+
+    /// wine dosyası <kök>/bin/wine konumundadır.
+    private var root: URL { wine.deletingLastPathComponent().deletingLastPathComponent() }
+
+    public func closeMacAccess(prefix: URL) throws {
+        try WinePrefix(prefix).closeMacAccess(wineRoot: root)
+    }
+
+    public func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws {
+        let windows = prefix.appending(path: "drive_c/windows")
+        for (system, architecture, builtin) in [("system32", "x64", "x86_64-windows"), ("syswow64", "x32", "i386-windows")] {
+            let target = windows.appending(path: system)
+            guard FileManager.default.fileExists(atPath: target.path) else { continue }
+            let source = files?.appending(path: architecture) ?? root.appending(path: "lib/wine/\(builtin)")
+            for dll in graphics.dlls.map({ "\($0).dll" }) {
+                try Data(contentsOf: source.appending(path: dll)).write(to: target.appending(path: dll), options: .atomic)
+            }
+        }
+    }
+
+    public func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation {
+        Invocation(executable: root.appending(path: "bin/wineserver"), arguments: ["-k"],
+                   environment: baseEnvironment.merging(["WINEPREFIX": prefix.path]) { _, new in new })
+    }
+
+    public func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
+                           baseEnvironment: [String: String]) -> Invocation {
+        var env = baseEnvironment
+        // Günlükleri varsayılan olarak kıs; kullanıcı ya da şişe ayarı bunları değiştirebilir.
+        if env["WINEDEBUG"] == nil { env["WINEDEBUG"] = "-all" }
+        if env["MVK_CONFIG_LOG_LEVEL"] == nil { env["MVK_CONFIG_LOG_LEVEL"] = "1" }  // MoltenVK: yalnızca hatalar
+        env.merge(bottle.environment) { _, new in new }
+        if let graphics = bottle.graphics {
+            // Sonra gelen kazanır; kullanıcının kendi ayarı bizimkini ezebilsin.
+            let ours = graphics.dlls.joined(separator: ",") + "=n,b"
+            env["WINEDLLOVERRIDES"] = [ours, env["WINEDLLOVERRIDES"] ?? ""].filter { !$0.isEmpty }.joined(separator: ";")
+            // DXVK yoksa programın klasörüne günlük ve önbellek dosyaları bırakır.
+            if env["DXVK_LOG_LEVEL"] == nil { env["DXVK_LOG_LEVEL"] = "error" }
+            if env["DXVK_LOG_PATH"] == nil { env["DXVK_LOG_PATH"] = "none" }
+            if env["DXVK_STATE_CACHE_PATH"] == nil { env["DXVK_STATE_CACHE_PATH"] = "C:\\ProgramData" }
+        }
+        env["WINEPREFIX"] = prefix.path  // Şişe ayarı başka bir prefix'e yönlendiremez.
+
+        // Diskteki bir dosyaysa tam yolunu ver ve kendi klasöründe başlat;
+        // değilse (ör. winecfg) adı Wine'ın bulmasına bırak.
+        let file = URL(fileURLWithPath: program)
+        let exists = FileManager.default.fileExists(atPath: file.path)
+        return Invocation(executable: wine,
+                          arguments: [exists ? file.path : program] + arguments,
+                          environment: env,
+                          workingDirectory: exists ? file.deletingLastPathComponent() : nil)
+    }
+}

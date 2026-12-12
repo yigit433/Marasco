@@ -1,0 +1,256 @@
+import Foundation
+
+/// Motorların ve şişelerin diskteki deposu.
+public struct Cellar {
+    public let root: URL
+    private let fm = FileManager.default
+
+    public init(root: URL) { self.root = root }
+
+    /// MAHZEN_HOME ya da ~/Library/Application Support/Mahzen
+    public static func standard(environment: [String: String] = ProcessInfo.processInfo.environment) -> Cellar {
+        if let custom = environment["MAHZEN_HOME"], !custom.isEmpty {
+            return Cellar(root: URL(fileURLWithPath: custom, isDirectory: true))
+        }
+        return Cellar(root: URL.applicationSupportDirectory.appending(path: "Mahzen", directoryHint: .isDirectory))
+    }
+
+    private var enginesDir: URL { root.appending(path: "Engines", directoryHint: .isDirectory) }
+    private var bottlesDir: URL { root.appending(path: "Bottles", directoryHint: .isDirectory) }
+
+    // MARK: Motorlar
+
+    public func engines() throws -> [Engine] { try loadAll(in: enginesDir, manifest: "engine.json") }
+
+    public func engine(named name: String) throws -> Engine {
+        try load(name, in: enginesDir, manifest: "engine.json")
+    }
+
+    /// Bir klasörü ya da tar arşivini motor olarak ekler. Kaynağa dokunmaz.
+    @discardableResult
+    public func addEngine(from source: URL, name: String) throws -> Engine {
+        try Self.validate(name)
+        guard fm.fileExists(atPath: source.path) else { throw MahzenError.notFound(source.path) }
+        let destination = enginesDir.appending(path: name, directoryHint: .isDirectory)
+        guard !fm.fileExists(atPath: destination.path) else { throw MahzenError.alreadyExists(name) }
+
+        // Önce geçici klasörde hazırla ki yarım kalan işlem bozuk motor bırakmasın.
+        try fm.createDirectory(at: enginesDir, withIntermediateDirectories: true)
+        let staging = enginesDir.appending(path: ".\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: staging) }
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        let files = staging.appending(path: "files", directoryHint: .isDirectory)
+
+        try unpack(source, to: files)
+
+        guard let wine = findWine(in: files) else { throw MahzenError.noWineBinary(source.path) }
+        let engine = Engine(name: name, winePath: "files/" + wine)
+        try save(engine, to: staging.appending(path: "engine.json"))
+        try fm.moveItem(at: staging, to: destination)
+        return engine
+    }
+
+    /// Klasörü kopyalar ya da tar arşivini açar.
+    private func unpack(_ source: URL, to files: URL) throws {
+        var isDirectory: ObjCBool = false
+        fm.fileExists(atPath: source.path, isDirectory: &isDirectory)
+        if isDirectory.boolValue {
+            try fm.copyItem(at: source, to: files)
+        } else {
+            try fm.createDirectory(at: files, withIntermediateDirectories: true)
+            try run(Invocation(executable: URL(fileURLWithPath: "/usr/bin/tar"),
+                               arguments: ["-xf", source.path, "-C", files.path],
+                               environment: ProcessInfo.processInfo.environment))
+        }
+    }
+
+    private func findWine(in directory: URL) -> String? {
+        guard let items = fm.enumerator(atPath: directory.path) else { return nil }
+        let matches = items.compactMap { $0 as? String }.filter {
+            "/\($0)".hasSuffix("/bin/wine") || "/\($0)".hasSuffix("/bin/wine64")
+        }.filter { fm.isExecutableFile(atPath: directory.appending(path: $0).path) }
+        // "wine", "wine64"ten önce gelir.
+        return matches.min { ($0.count, $0) < ($1.count, $1) }
+    }
+
+    // MARK: Grafik bileşenleri
+
+    private func directory(of graphics: Graphics) -> URL {
+        root.appending(path: "Graphics").appending(path: graphics.rawValue, directoryHint: .isDirectory)
+    }
+
+    public func isInstalled(_ graphics: Graphics) -> Bool {
+        fm.fileExists(atPath: directory(of: graphics).path)
+    }
+
+    /// Bileşeni klasörden ya da tar arşivinden ekler.
+    public func addGraphics(_ graphics: Graphics, from source: URL) throws {
+        guard fm.fileExists(atPath: source.path) else { throw MahzenError.notFound(source.path) }
+        guard !isInstalled(graphics) else { throw MahzenError.alreadyExists(graphics.rawValue) }
+        let parent = root.appending(path: "Graphics", directoryHint: .isDirectory)
+        let staging = parent.appending(path: ".\(UUID().uuidString)", directoryHint: .isDirectory)
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: staging) }
+        let files = staging.appending(path: "files", directoryHint: .isDirectory)
+        try unpack(source, to: files)
+
+        // Arşivler genelde tek bir üst klasör içerir.
+        let candidates = [files] + (try fm.contentsOfDirectory(at: files, includingPropertiesForKeys: nil))
+        guard let found = candidates.first(where: { folder in
+            ["x64", "x32"].allSatisfy { arch in
+                graphics.dlls.allSatisfy { fm.fileExists(atPath: folder.appending(path: "\(arch)/\($0).dll").path) }
+            }
+        }) else { throw MahzenError.invalidGraphics(source.path) }
+        try fm.moveItem(at: found, to: directory(of: graphics))
+    }
+
+    /// Şişenin DirectX bileşenini seçer; nil, Wine'ın kendisine döner.
+    public func setGraphics(_ graphics: Graphics?, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        let backend = backend(for: try engine(named: bottle.engine))
+        if let graphics, !isInstalled(graphics) { throw MahzenError.graphicsNotInstalled(graphics.rawValue) }
+        if let old = bottle.graphics { try backend.installGraphics(old, files: nil, prefix: prefix(of: bottle)) }
+        if let graphics {
+            do {
+                try backend.installGraphics(graphics, files: directory(of: graphics), prefix: prefix(of: bottle))
+            } catch {
+                try? backend.installGraphics(graphics, files: nil, prefix: prefix(of: bottle))
+                throw error
+            }
+        }
+        bottle.graphics = graphics
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
+    // MARK: Şişeler
+
+    public func bottles() throws -> [Bottle] { try loadAll(in: bottlesDir, manifest: "bottle.json") }
+
+    public func bottle(named name: String) throws -> Bottle {
+        try load(name, in: bottlesDir, manifest: "bottle.json")
+    }
+
+    public func prefix(of bottle: Bottle) -> URL {
+        bottlesDir.appending(path: bottle.name).appending(path: "prefix", directoryHint: .isDirectory)
+    }
+
+    @discardableResult
+    public func createBottle(named name: String, engine engineName: String) throws -> Bottle {
+        try Self.validate(name)
+        let engine = try engine(named: engineName)
+        let backend = backend(for: engine)
+        try backend.checkRequirements()
+
+        let directory = bottlesDir.appending(path: name, directoryHint: .isDirectory)
+        guard !fm.fileExists(atPath: directory.path) else { throw MahzenError.alreadyExists(name) }
+        let bottle = Bottle(name: name, engine: engineName)
+        do {
+            try fm.createDirectory(at: prefix(of: bottle), withIntermediateDirectories: true)
+            try run(backend.invocation(program: "wineboot", arguments: ["--init"], bottle: bottle,
+                                       prefix: prefix(of: bottle),
+                                       baseEnvironment: ProcessInfo.processInfo.environment))
+            try backend.closeMacAccess(prefix: prefix(of: bottle))
+            try save(bottle, to: directory.appending(path: "bottle.json"))
+        } catch {
+            try? fm.removeItem(at: directory)
+            throw error
+        }
+        return bottle
+    }
+
+    /// Şişeyi kalıcı silmez, Çöp Sepeti'ne taşır.
+    public func trashBottle(named name: String) throws {
+        _ = try bottle(named: name)
+        try fm.trashItem(at: bottlesDir.appending(path: name), resultingItemURL: nil)
+    }
+
+    /// Şişede çalışan bütün Windows programlarını kapatır.
+    public func stopPrograms(inBottle name: String) throws {
+        let bottle = try bottle(named: name)
+        let stop = backend(for: try engine(named: bottle.engine))
+            .stopInvocation(prefix: prefix(of: bottle), baseEnvironment: ProcessInfo.processInfo.environment)
+        // wineserver, kapatılacak bir şey yoksa 1 döndürür; bu hata değildir.
+        do { try run(stop) } catch MahzenError.commandFailed(_, 1) {}
+    }
+
+    /// Şişeye kurulmuş programlar. Windows klasörü ve Wine'ın kendi programları listelenmez.
+    public func programs(inBottle name: String) throws -> [URL] {
+        let drive = prefix(of: try bottle(named: name)).appending(path: "drive_c", directoryHint: .isDirectory)
+        guard fm.fileExists(atPath: drive.path) else { return [] }
+        let skipped: Set = ["windows", "users", "programdata"]
+        var result: [URL] = []
+        for folder in try fm.contentsOfDirectory(at: drive, includingPropertiesForKeys: nil)
+        where !skipped.contains(folder.lastPathComponent.lowercased()) {
+            guard let items = fm.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
+            else { continue }
+            for case let file as URL in items {
+                if items.level >= 5 { items.skipDescendants() }
+                if file.pathExtension.lowercased() == "exe", !isWineBuiltin(file) { result.append(file) }
+            }
+        }
+        return result.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    /// Wine kendi dosyalarını DOS başlığından hemen sonra "Wine builtin/placeholder DLL" ile işaretler.
+    private func isWineBuiltin(_ file: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return false }
+        defer { try? handle.close() }
+        guard let head = try? handle.read(upToCount: 0x60), head.count > 0x45 else { return false }
+        return head[0x40...].starts(with: Data("Wine ".utf8))
+    }
+
+    /// Programı şişede başlatacak komutu hazırlar.
+    public func invocation(program: String, arguments: [String], bottleName: String,
+                           baseEnvironment: [String: String] = ProcessInfo.processInfo.environment) throws -> Invocation {
+        let bottle = try bottle(named: bottleName)
+        let backend = backend(for: try engine(named: bottle.engine))
+        try backend.checkRequirements()
+        return backend.invocation(program: program, arguments: arguments, bottle: bottle,
+                                  prefix: prefix(of: bottle), baseEnvironment: baseEnvironment)
+    }
+
+    // MARK: Yardımcılar
+
+    private func backend(for engine: Engine) -> any Backend {
+        WineBackend(wine: enginesDir.appending(path: engine.name).appending(path: engine.winePath))
+    }
+
+    static func validate(_ name: String) throws {
+        guard !name.isEmpty, !name.hasPrefix("."), !name.hasPrefix("-"),
+              !name.contains(where: { "/:\0\n".contains($0) })
+        else { throw MahzenError.invalidName(name) }
+    }
+
+    func run(_ invocation: Invocation) throws {
+        let process = Process()
+        process.executableURL = invocation.executable
+        process.arguments = invocation.arguments
+        process.environment = invocation.environment
+        process.currentDirectoryURL = invocation.workingDirectory
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            throw MahzenError.commandFailed(invocation.executable.lastPathComponent, process.terminationStatus)
+        }
+    }
+
+    func save(_ value: some Encodable, to url: URL) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(value).write(to: url, options: .atomic)
+    }
+
+    private func load<T: Decodable>(_ name: String, in directory: URL, manifest: String) throws -> T {
+        try Self.validate(name)
+        let url = directory.appending(path: name).appending(path: manifest)
+        guard fm.fileExists(atPath: url.path) else { throw MahzenError.notFound(name) }
+        return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+    }
+
+    private func loadAll<T: Decodable>(in directory: URL, manifest: String) throws -> [T] {
+        guard fm.fileExists(atPath: directory.path) else { return [] }
+        return try fm.contentsOfDirectory(atPath: directory.path).sorted()
+            .filter { !$0.hasPrefix(".") && fm.fileExists(atPath: directory.appending(path: $0).appending(path: manifest).path) }
+            .map { try load($0, in: directory, manifest: manifest) }
+    }
+}
