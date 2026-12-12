@@ -6,9 +6,11 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "MahzenCore", targets: ["MahzenCore"]),
+        .executable(name: "mahzen", targets: ["mahzen-cli"]),
     ],
     targets: [
         .target(name: "MahzenCore"),
+        .executableTarget(name: "mahzen-cli", dependencies: ["MahzenCore"]),
         .testTarget(name: "MahzenCoreTests", dependencies: ["MahzenCore"]),
     ]
 )
