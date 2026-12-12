@@ -1,0 +1,195 @@
+<div align="center">
+
+<h1>Mahzen</h1>
+
+**Windows programlarını Apple silicon Mac'lerde çalıştırmak için açık kaynaklı bir araç.**
+
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-8E2440)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138)
+![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-3D0C1C)
+![Durum: erken geliştirme](https://img.shields.io/badge/durum-erken%20geli%C5%9Ftirme-D98332)
+
+</div>
+
+> **English:** Mahzen ("cellar" in Turkish) is an open-source macOS app and command-line tool that runs Windows
+> programs through [Wine](https://www.winehq.org), keeps them in separate bottles and packages them as
+> double-clickable apps. The interface and documentation are in Turkish for now.
+
+Mahzen her Windows programını kendi **şişesinde** (ayrı bir Windows ortamında) çalıştırır ve istersen onu çift
+tıklanan bir Mac uygulamasına çevirir. Wine motoru ve grafik bileşenleri değiştirilebilir parçalardır; Mahzen'in
+kendi kodunun tamamı bu depodadır.
+
+## İçindekiler
+- [Özellikler](#özellikler)
+- [Durum](#durum)
+- [Gereksinimler](#gereksinimler)
+- [Kurulum](#kurulum)
+- [Komut satırı](#komut-satırı)
+- [Güvenlik](#güvenlik)
+- [Mimari](#mimari)
+- [Geliştirme](#geliştirme)
+- [Yol haritası](#yol-haritası)
+- [Sık sorulanlar](#sık-sorulanlar)
+- [Lisans ve teşekkür](#lisans-ve-teşekkür)
+
+## Özellikler
+- **Şişeler:** Programları birbirinden ayrı ortamlarda tutar. Silinen şişe Çöp Sepeti'ne gider.
+- **Mac klasörleri varsayılan olarak kapalı:** Yeni şişeler Masaüstü, Belgeler ve diskin kalanına bağlanmaz.
+  İstediğin klasörü sen paylaşırsın.
+- **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
+- **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
+- **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
+
+## Durum
+Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Intel) ile elde edilen sonuçlar:
+
+| Alan | Durum |
+|---|---|
+| 64 bit programlar | Çalışıyor |
+| 32 bit programlar | Basit bir konsol programı çalıştı |
+| 32 bit `.NET` programları | Takılıyor |
+| DirectX 11, 64 bit (DXVK) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
+| DirectX 10 ve 32 bit DXVK | Denenmedi |
+| DirectX 9 ve öncesi | Wine'ın kendi desteği kullanılır, denenmedi |
+| DirectX 12 | Desteklenmiyor |
+| `.msi` kurulum dosyaları | Henüz desteklenmiyor |
+
+## Gereksinimler
+- macOS 14 veya üzeri
+- Swift 6 (derlemek için; Xcode Command Line Tools yeterli)
+- Intel Wine motorları için Rosetta 2:
+  ```bash
+  softwareupdate --install-rosetta
+  ```
+- Bir Wine derlemesi, örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
+- İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
+
+Mahzen, Wine'ı ya da DXVK'yi kendisi indirmez ve dağıtmaz.
+
+## Kurulum
+Depo klasöründe:
+
+```bash
+./scripts/build-app.sh
+open build/Mahzen.app
+```
+
+Ardından:
+1. Sağ üstteki **Bileşenler**'den Wine arşivini ekle.
+2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
+3. **+** ile bir şişe oluştur.
+4. **Dosyadan Çalıştır…** ile bir kurulum programı ya da `.exe` seç.
+5. Kurulan program listede görünür. **Paketle…** ile çift tıklanan uygulamaya çevirebilirsin.
+
+## Komut satırı
+Araç, uygulama paketinin içindedir:
+
+```bash
+alias mahzen="$PWD/build/Mahzen.app/Contents/Helpers/mahzen"
+```
+
+Baştan sona bir örnek:
+
+```bash
+mahzen doctor
+mahzen engine add wine-11.23 ~/Downloads/wine-devel-11.23-macos-x64.tar.xz
+mahzen graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
+mahzen bottle create oyunlar wine-11.23
+mahzen bottle graphics oyunlar dxvk
+mahzen run oyunlar ~/Downloads/kurulum.exe
+mahzen app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
+```
+
+| Komut | İşlevi |
+|---|---|
+| `doctor` | Sistemi denetler |
+| `engine add <ad> <klasör\|arşiv>` | Wine motoru ekler |
+| `engine list` | Motorları listeler |
+| `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |
+| `bottle create <ad> <motor>` | Şişe oluşturur |
+| `bottle list` | Şişeleri listeler |
+| `bottle graphics <ad> dxvk\|wine` | DirectX bileşenini seçer |
+| `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
+| `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
+| `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
+| `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
+| `run <şişe> <program> [args…]` | Programı çalıştırır |
+| `app create <ad> <şişe> <exe> [args…]` | `.app` oluşturur |
+
+| Ortam değişkeni | Varsayılan |
+|---|---|
+| `MAHZEN_HOME` | `~/Library/Application Support/Mahzen` |
+| `MAHZEN_APPS` (yalnızca komut satırı) | `~/Applications` |
+
+Wine ve DXVK'nin kendi değişkenleri de (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVEL`…) geçerlidir.
+
+## Güvenlik
+**Şişe bir güvenlik sınırı değildir.** Mac klasörlerinin kapalı olması kazara değişiklikleri önler. Ama Windows
+programları senin kullanıcı yetkilerinle çalışır ve kötü niyetli bir program dosyalarına yine ulaşabilir.
+Güvenmediğin programları çalıştırma.
+
+## Mimari
+```mermaid
+flowchart TD
+    App["mahzen-app<br/>SwiftUI arayüzü"] --> Core
+    CLI["mahzen-cli<br/>komut satırı"] --> Core
+    Launcher["mahzen-launcher<br/>paketlenen .app'in başlatıcısı"] --> Core
+    Core["MahzenCore<br/>motorlar, şişeler, paketleme"] --> Backend{{"Backend protokolü"}}
+    Backend --> Wine["WineBackend<br/>Wine + Rosetta 2"]
+    Backend -.-> Future["İleride: ARM64 Wine"]
+```
+
+Tasarım kararları ve grafik notları: [docs/TASARIM.md](docs/TASARIM.md)
+
+```text
+Sources/MahzenCore       Çekirdek kitaplık
+Sources/mahzen-app       SwiftUI arayüzü
+Sources/mahzen-cli       Komut satırı aracı
+Sources/mahzen-launcher  Paketlenen uygulamaların başlatıcısı
+Tests                    Birim testleri ve elle çalıştırılan DirectX denemesi
+scripts                  Test, paketleme ve simge betikleri
+```
+
+## Geliştirme
+```bash
+swift build
+./scripts/test.sh
+```
+
+Testler gerçek Wine'a ihtiyaç duymaz. Ayrıntılar ve commit kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## Yol haritası
+- [x] Wine motoru ve şişe yönetimi
+- [x] `.app` paketleyici
+- [x] DXVK desteği
+- [x] SwiftUI arayüzü
+- [ ] `.msi` desteği
+- [ ] Kaynaktan, tekrarlanabilir Wine derlemesi
+- [ ] DXMT (yamalı Wine gerektirir)
+- [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket
+- [ ] macOS sandbox'ı ile gerçek yalıtım
+- [ ] Rosetta sonrası: ARM64 Wine
+
+## Sık sorulanlar
+**macOS "Wine Devel gelecekte çalışmayacak" diyor. Ne yapmalıyım?**
+Şimdilik bir şey yapman gerekmez. Wine motoru Intel için derlenmiştir ve Rosetta 2 kullanır.
+[Apple'a göre](https://support.apple.com/en-us/102527) Rosetta macOS 27'ye kadar kullanılabilir, macOS 28'den itibaren
+yalnızca bazı eski oyunlar için kalır. Bu motorla çalışıyorsan macOS 28'e geçmeden önce projenin durumuna bak.
+
+**Paketlediğim uygulamayı başkasına gönderebilir miyim?**
+Henüz hayır. Uygulama, bu Mac'teki şişeyi, motoru ve `.exe` dosyasını kullanır.
+
+**Kurulum dosyasını paketleyebilir miyim?**
+Önce çalıştırıp programı kur, sonra kurulan programı paketle.
+
+**Neden D3DMetal yok?**
+Apple'ın bileşeni kapalı kaynaktır ve lisansı kısıtlayıcıdır. Mahzen onu dağıtmaz.
+
+## Lisans ve teşekkür
+Mahzen [GPL-3.0](LICENSE) ile lisanslanmıştır. Ayrı indirilen bileşenler kendi lisanslarına tabidir:
+[Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
+[MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
+
+macOS derlemeleri için [Gcenx](https://github.com/Gcenx)'e teşekkürler. Mahzen,
+[Sikarugir](https://github.com/Sikarugir-App/Sikarugir) ve Wineskin'in açtığı yoldan ilham alır; onlarla bir bağı
+yoktur ve kodlarını içermez.
