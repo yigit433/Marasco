@@ -40,6 +40,11 @@ Kapsamlar: `core`, `cli`, `launcher`, `app`. Her commit derlenmeli ve testleri g
 `Tests/Manual/dx11.cs`, bir üçgen çizip iki pikselin rengini yazdırır. Wine'ın Mono'sundaki `mcs.exe` ile
 derlenir. Beklenen çıktı: `kose=ff800000 orta=ff0080ff`.
 
+## Elle kurulum denemesi
+`Tests/Manual/msi.cs`, aynı `mcs.exe` ile derlenir ve bulunduğu klasöre iki paket yazar: `gomulu.msi` ve dosyası
+`Yanda/` klasöründe duran `yanda.msi`. İkisini de şişeyle paylaşılmamış bir klasörden `/qn` ile kur; `Program Files`
+içinde `Gomulu/program.exe` ve `Yanda/program.exe` oluşmalıdır.
+
 ## Simge denemesi
 Simge okuyucuyu gerçek bir dosyayla ve bozulmuş kopyalarıyla sınamak için:
 ```bash

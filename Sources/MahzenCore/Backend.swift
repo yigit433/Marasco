@@ -71,9 +71,20 @@ public struct WineBackend: Backend {
         // değilse (ör. winecfg) adı Wine'ın bulmasına bırak.
         let file = URL(fileURLWithPath: program)
         let exists = FileManager.default.fileExists(atPath: file.path)
+        let command = if exists, let package = InstallerPackage(file) {
+            ["msiexec", package.option, Self.windowsPath(of: file)]
+        } else {
+            [exists ? file.path : program]
+        }
         return Invocation(executable: wine,
-                          arguments: [exists ? file.path : program] + arguments,
+                          arguments: command + arguments,
                           environment: env,
                           workingDirectory: exists ? file.deletingLastPathComponent() : nil)
+    }
+
+    /// Wine yalnızca programın kendi yolunu çevirir; msiexec Mac yolunu anlamaz. Bu biçim sürücü harfi
+    /// gerektirmediği için klasörü şişeyle paylaşmadan da çalışır.
+    static func windowsPath(of file: URL) -> String {
+        #"\\?\unix"# + file.standardizedFileURL.path.replacingOccurrences(of: "/", with: #"\"#)
     }
 }

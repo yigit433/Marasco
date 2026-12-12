@@ -10,6 +10,7 @@ public enum MahzenError: LocalizedError, Equatable {
     case invalidGraphics(String)
     case noFreeDrive
     case notAProgram(String)
+    case notRunnable(String)
     case commandFailed(String, Int32)
 
     public var errorDescription: String? {
@@ -24,6 +25,7 @@ public enum MahzenError: LocalizedError, Equatable {
         case .graphicsNotInstalled(let n): "\(n) kurulu değil. Önce: mahzen graphics add \(n) <arşiv>"
         case .invalidGraphics(let p): "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)"
         case .notAProgram(let n): "'\(n)' bir Windows programı (.exe) değil."
+        case .notRunnable(let n): "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp."
         case .noFreeDrive: "Boşta sürücü harfi kalmadı."
         case .commandFailed(let c, let s): "\(c) başarısız oldu (çıkış kodu \(s))."
         }

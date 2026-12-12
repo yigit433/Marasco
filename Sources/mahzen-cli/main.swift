@@ -16,7 +16,7 @@ let usage = """
     mahzen graphics add dxvk <klasör|arşiv>
                                            DXVK'yi (DirectX 10/11 → Vulkan) ekle
     mahzen bottle graphics <ad> dxvk|wine  Şişenin DirectX bileşenini seç
-    mahzen run <şişe> <program> [args...]  Programı çalıştır
+    mahzen run <şişe> <program> [args...]  Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır
     mahzen app create <ad> <şişe> <exe> [args...]
                                            Çift tıklanan .app oluştur (~/Applications)
     """

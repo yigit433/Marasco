@@ -28,7 +28,7 @@ struct BottleView: View {
                         .foregroundStyle(.secondary)
                 }
                 HStack {
-                    Button("Dosyadan Çalıştır…") { pick { store.run($0, in: bottle) } }
+                    Button("Dosyadan Çalıştır…") { pick(installers: true) { store.run($0, in: bottle) } }
                     Button("Dosyadan Paketle…") { pick { packaging = $0 } }
                 }
             }
@@ -129,10 +129,12 @@ struct BottleView: View {
         }
     }
 
-    private func pick(_ action: (URL) -> Void) {
-        guard let file = choose("Bir Windows programı (.exe) seç") else { return }
-        guard file.pathExtension.lowercased() == "exe" else {
-            store.show(MahzenError.notAProgram(file.lastPathComponent))
+    private func pick(installers: Bool = false, _ action: (URL) -> Void) {
+        let message = installers ? "Bir program ya da kurulum dosyası (.exe, .msi, .msp) seç" : "Bir Windows programı (.exe) seç"
+        guard let file = choose(message) else { return }
+        guard file.pathExtension.lowercased() == "exe" || (installers && InstallerPackage(file) != nil) else {
+            let name = file.lastPathComponent
+            store.show(installers ? MahzenError.notRunnable(name) : MahzenError.notAProgram(name))
             return
         }
         action(file)

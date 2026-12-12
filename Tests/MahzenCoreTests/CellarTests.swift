@@ -199,6 +199,35 @@ final class CellarTests {
         #expect(builtin.workingDirectory == nil)
     }
 
+    @Test func opensInstallerPackagesWithMsiexec() throws {
+        let folder = temp.appending(path: "Kurulum ığ")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let backend = WineBackend(wine: URL(fileURLWithPath: "/wine"))
+        func invocation(_ program: String) -> Invocation {
+            backend.invocation(program: program, arguments: ["/qn"], bottle: Bottle(name: "b", engine: "e"),
+                               prefix: URL(fileURLWithPath: "/p"), baseEnvironment: [:])
+        }
+        for (name, option) in [("a.MSI", "/i"), ("b.msp", "/p")] {
+            let file = folder.appending(path: name)
+            try Data().write(to: file)
+            let path = #"\\?\unix"# + file.path.replacingOccurrences(of: "/", with: #"\"#)
+            #expect(invocation(file.path).arguments == ["msiexec", option, path, "/qn"])
+            #expect(invocation(file.path).workingDirectory?.path == folder.path)
+        }
+        #expect(invocation("yok.msi").arguments == ["yok.msi", "/qn"])
+    }
+
+    @Test func refusesToPackageInstallers() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "b", engine: "test")
+        let file = temp.appending(path: "kurulum.msi")
+        try Data().write(to: file)
+        #expect(throws: MahzenError.notAProgram("kurulum.msi")) {
+            try cellar.createApp(named: "K", bottle: "b", program: file,
+                                 launcher: URL(fileURLWithPath: "/usr/bin/true"), in: temp.appending(path: "apps"))
+        }
+    }
+
     @Test func detectsArchitecture() throws {
         let intel = temp.appending(path: "intel")
         try Data([0xCF, 0xFA, 0xED, 0xFE, 0x07, 0, 0, 0x01]).write(to: intel)

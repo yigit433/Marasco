@@ -37,6 +37,7 @@ kendi kodunun tamamı bu depodadır.
 - **Mac klasörleri varsayılan olarak kapalı:** Yeni şişeler Masaüstü, Belgeler ve diskin kalanına bağlanmaz.
   İstediğin klasörü sen paylaşırsın.
 - **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
+- **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
 - **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
 - **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
 
@@ -52,7 +53,8 @@ Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Inte
 | DirectX 10 ve 32 bit DXVK | Denenmedi |
 | DirectX 9 ve öncesi | Wine'ın kendi desteği kullanılır, denenmedi |
 | DirectX 12 | Desteklenmiyor |
-| `.msi` kurulum dosyaları | Henüz desteklenmiyor |
+| `.msi` kurulum dosyaları | Küçük 64 bit deneme paketleriyle (sessiz kurulum) doğrulandı, gerçek kurulumlarla denenmedi |
+| `.msp` yamaları | Denenmedi |
 
 ## Gereksinimler
 - macOS 14 veya üzeri
@@ -78,7 +80,7 @@ Ardından:
 1. Sağ üstteki **Bileşenler**'den Wine arşivini ekle.
 2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
 3. **+** ile bir şişe oluştur.
-4. **Dosyadan Çalıştır…** ile bir kurulum programı ya da `.exe` seç.
+4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
 5. Kurulan program listede görünür. **Paketle…** ile çift tıklanan uygulamaya çevirebilirsin.
 
 ## Komut satırı
@@ -97,6 +99,7 @@ mahzen graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
 mahzen bottle create oyunlar wine-11.23
 mahzen bottle graphics oyunlar dxvk
 mahzen run oyunlar ~/Downloads/kurulum.exe
+mahzen run oyunlar ~/Downloads/kurulum.msi
 mahzen app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 ```
 
@@ -113,7 +116,7 @@ mahzen app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
 | `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
-| `run <şişe> <program> [args…]` | Programı çalıştırır |
+| `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |
 | `app create <ad> <şişe> <exe> [args…]` | `.app` oluşturur |
 
 | Ortam değişkeni | Varsayılan |
@@ -163,7 +166,7 @@ Testler gerçek Wine'a ihtiyaç duymaz. Ayrıntılar ve commit kuralları: [CONT
 - [x] `.app` paketleyici
 - [x] DXVK desteği
 - [x] SwiftUI arayüzü
-- [ ] `.msi` desteği
+- [x] `.msi` desteği
 - [ ] Kaynaktan, tekrarlanabilir Wine derlemesi
 - [ ] DXMT (yamalı Wine gerektirir)
 - [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket

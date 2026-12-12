@@ -33,6 +33,8 @@ extension Cellar {
         for file in [program, launcher] where !fm.fileExists(atPath: file.path) {
             throw MahzenError.notFound(file.path)
         }
+        // Kurulum dosyası her açılışta yeniden kurardı; paketlenecek olan, kurulan programdır.
+        guard InstallerPackage(program) == nil else { throw MahzenError.notAProgram(program.lastPathComponent) }
         let app = folder.appending(path: "\(name).app", directoryHint: .isDirectory)
         guard !fm.fileExists(atPath: app.path) else { throw MahzenError.alreadyExists(app.path) }
 

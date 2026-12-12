@@ -19,6 +19,21 @@ public enum Graphics: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// Doğrudan değil, Windows Installer (msiexec) ile açılan kurulum dosyaları.
+public enum InstallerPackage: String, CaseIterable, Sendable {
+    case msi, msp
+
+    public init?(_ file: URL) { self.init(rawValue: file.pathExtension.lowercased()) }
+
+    /// msi kurulum, msp ise kurulu programa uygulanan yamadır.
+    var option: String {
+        switch self {
+        case .msi: "/i"
+        case .msp: "/p"
+        }
+    }
+}
+
 /// Ayrı bir Windows ortamı (Wine prefix'i). Güvenlik sınırı değildir.
 public struct Bottle: Codable, Equatable, Sendable {
     public let name: String

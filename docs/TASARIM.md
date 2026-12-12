@@ -23,6 +23,12 @@ klasörleri gösterir. Mahzen, şişeyi oluşturduktan sonra bunları kapatır:
   açılmaz ve `wineboot -u`, görünmeyen bir kurulum penceresinde takılır.
 - Wine, `\\?\unix\` yollarıyla diske yine ulaşabilir. Bu yüzden şişe bir güvenlik sınırı sayılmaz.
 
+## Kurulum dosyaları
+`.msi` (`/i`) ve `.msp` (`/p`) dosyaları `msiexec` ile açılır. Wine yalnızca başlattığı programın Mac yolunu çevirir,
+argümanları olduğu gibi geçirir; Wine 11.23'te `msiexec`, `/Users/...` biçimindeki yolla çöküyor. Bu yüzden yol
+`\\?\unix\Users\...` biçimine çevrilir. Sürücü harfi gerekmediğinden kurulum klasörü şişeyle paylaşılmaz ve paketin
+yanındaki dosyalar da bulunur. Kurulum dosyası `.app` olarak paketlenemez; kurulan program paketlenir.
+
 ## Rosetta sonrası
 Wine 11.23, macOS'ta ARM64 desteği ekledi. Haberlere göre macOS 27 ve özel bir Apple izni gerektiriyor; burada
 denenmedi. Intel Windows programları için ayrıca bir çevirici (ör. FEX) gerekir.
