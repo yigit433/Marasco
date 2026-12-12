@@ -62,7 +62,7 @@ Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Inte
 
 ## Gereksinimler
 - macOS 14 veya üzeri
-- Swift 6 (derlemek için; Xcode Command Line Tools yeterli)
+- Swift 6 (yalnızca kaynaktan derlemek için; Xcode Command Line Tools yeterli)
 - Intel Wine motorları için Rosetta 2:
   ```bash
   softwareupdate --install-rosetta
@@ -73,6 +73,14 @@ Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Inte
 Marasco, Wine'ı ya da DXVK'yi kendisi indirmez ve dağıtmaz.
 
 ## Kurulum
+### İndirme
+[Releases](https://github.com/yigit433/Marasco/releases) sayfasından `.zip` dosyasını indir, aç ve Marasco'yu Uygulamalar
+klasörüne taşı. Yalnızca Apple silicon Mac'lerde çalışır.
+
+Uygulama Apple'ın onayından geçmediği için macOS ilk açılışta engeller. Güveniyorsan **Sistem Ayarları → Gizlilik ve
+Güvenlik**'te **Yine de Aç**'ı seç. İndirilen Marasco ile paketlediğin uygulamalar da aynı adımı isteyebilir.
+
+### Kaynaktan derleme
 Depo klasöründe:
 
 ```bash
@@ -80,7 +88,7 @@ Depo klasöründe:
 open build/Marasco.app
 ```
 
-Ardından:
+### İlk adımlar
 1. Sağ üstteki **Bileşenler**'den Wine arşivini ekle.
 2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
 3. **+** ile bir şişe oluştur.

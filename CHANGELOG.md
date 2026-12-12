@@ -3,6 +3,8 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-12
 ### Changed
 - The app is now called Marasco instead of Mahzen: the command is `marasco` and the environment variables are
   `MARASCO_HOME` and `MARASCO_APPS`. An existing `Application Support/Mahzen` folder stays in use

@@ -62,7 +62,7 @@ The project is in early development. These results are from an M4 Pro with macOS
 
 ## Requirements
 - macOS 14 or later
-- Swift 6 (to build; the Xcode Command Line Tools are enough)
+- Swift 6 (only to build from source; the Xcode Command Line Tools are enough)
 - Rosetta 2 for Intel Wine engines:
   ```bash
   softwareupdate --install-rosetta
@@ -73,6 +73,14 @@ The project is in early development. These results are from an M4 Pro with macOS
 Marasco does not download or distribute Wine or DXVK.
 
 ## Installation
+### Download
+Download the `.zip` from [Releases](https://github.com/yigit433/Marasco/releases), open it and move Marasco to your
+Applications folder. It runs only on Apple silicon.
+
+The app is not notarized by Apple, so macOS blocks it the first time. If you trust it, open **System Settings → Privacy &
+Security** and choose **Open Anyway**. Apps you package with a downloaded Marasco may need the same step.
+
+### Build from source
 In the repository folder:
 
 ```bash
@@ -80,7 +88,7 @@ In the repository folder:
 open build/Marasco.app
 ```
 
-Then:
+### First steps
 1. Add the Wine archive from **Components** at the top right.
 2. If you need DirectX 10/11, add DXVK in the same place.
 3. Create a bottle with **+**.
