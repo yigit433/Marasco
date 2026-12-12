@@ -1,52 +1,56 @@
-# Katkı rehberi
+# Contributing
 
-## Başlangıç
+**English** · [Türkçe](CONTRIBUTING-tr.md)
+
+## Getting started
 ```bash
 swift build
 ./scripts/test.sh
 ./scripts/build-app.sh
 ```
-Tam Xcode gerekmez. `test.sh`, yalnızca Command Line Tools kuruluysa Testing kütüphanesinin yolunu kendisi verir.
+You do not need the full Xcode. If only the Command Line Tools are installed, `test.sh` supplies the path to the Testing
+library itself.
 
-Gerçek verilerine dokunmadan denemek için ayrı bir depo kullan:
+To try things without touching your real data, use a separate store:
 ```bash
-export MARASCO_HOME=/tmp/marasco-deneme
+export MARASCO_HOME=/tmp/marasco-test
 ```
 
-## İlkeler
-- **Temiz geliştirme:** Kapalı kaynaklı programlar (Sikarugir Creator ve Launcher dahil) tersine mühendislikle
-  incelenmez, kodları kopyalanmaz.
-- **Katmanlar:** İş mantığı `MarascoCore`'da durur. Arayüz ve komut satırı yalnızca onu çağırır.
-- **Wine'a özgü kod** `Backend` protokolünün arkasında kalır.
-- **Dosyalar güvenilmezdir:** `.exe` okuyan her kod sınır denetimi yapar.
-- Yeni davranış için test eklenir. Denenmemiş bir özellik belgelerde "çalışıyor" diye yazılmaz.
+## Principles
+- **Clean development:** Closed-source programs (including Sikarugir Creator and Launcher) are not reverse engineered,
+  and their code is not copied.
+- **Layers:** Application logic lives in `MarascoCore`. The interface and the command line only call it.
+- **Wine-specific code** stays behind the `Backend` protocol.
+- **Files are untrusted:** All code that reads an `.exe` checks bounds.
+- New behavior comes with a test. The documents do not say an untested feature "works".
 
-## Commit kuralları
-[Conventional Commits](https://www.conventionalcommits.org/tr/v1.0.0/) kullanılır: `tür(kapsam): açıklama`
+## Commit rules
+We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): description`. Messages are
+written in English.
 
-| Tür | Kullanım |
+| Type | Use |
 |---|---|
-| `feat` | Yeni özellik |
-| `fix` | Hata düzeltmesi |
-| `refactor` | Davranışı değiştirmeyen düzenleme |
-| `test` | Testler |
-| `docs` | Belgeler |
-| `build`, `ci` | Derleme ve otomasyon |
-| `chore` | Diğer bakım işleri |
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `refactor` | Change that does not affect behavior |
+| `test` | Tests |
+| `docs` | Documentation |
+| `build`, `ci` | Build and automation |
+| `chore` | Other maintenance |
 
-Kapsamlar: `core`, `cli`, `launcher`, `app`. Her commit derlenmeli ve testleri geçmelidir.
+Scopes: `core`, `cli`, `launcher`, `app`. Every commit must build and pass the tests.
 
-## Elle DirectX denemesi
-`Tests/Manual/dx11.cs`, bir üçgen çizip iki pikselin rengini yazdırır. Wine'ın Mono'sundaki `mcs.exe` ile
-derlenir. Beklenen çıktı: `kose=ff800000 orta=ff0080ff`.
+## Manual DirectX test
+`Tests/Manual/dx11.cs` draws a triangle and prints the color of two pixels. Compile it with `mcs.exe` from Wine's Mono.
+Expected output (`kose` is the corner, `orta` the center): `kose=ff800000 orta=ff0080ff`.
 
-## Elle kurulum denemesi
-`Tests/Manual/msi.cs`, aynı `mcs.exe` ile derlenir ve bulunduğu klasöre iki paket yazar: `gomulu.msi` ve dosyası
-`Yanda/` klasöründe duran `yanda.msi`. İkisini de şişeyle paylaşılmamış bir klasörden `/qn` ile kur; `Program Files`
-içinde `Gomulu/program.exe` ve `Yanda/program.exe` oluşmalıdır.
+## Manual installer test
+`Tests/Manual/msi.cs` is compiled with the same `mcs.exe` and writes two packages to its own folder: `gomulu.msi`, with
+its file embedded, and `yanda.msi`, whose file is in the `Yanda/` folder. Install both with `/qn` from a folder that is
+not shared with the bottle. `Gomulu/program.exe` and `Yanda/program.exe` should appear in `Program Files`.
 
-## Simge denemesi
-Simge okuyucuyu gerçek bir dosyayla ve bozulmuş kopyalarıyla sınamak için:
+## Icon test
+To test the icon reader with a real file and corrupted copies of it:
 ```bash
-MARASCO_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
+MARASCO_TEST_EXE=/path/to/notepad.exe ./scripts/test.sh
 ```

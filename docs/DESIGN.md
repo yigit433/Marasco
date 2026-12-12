@@ -1,0 +1,48 @@
+# Design
+
+## Principles
+- **Every part is open.** The source and build recipe of everything Marasco distributes are published.
+- **Clean development.** Sikarugir's closed parts (Creator, Launcher) are not taken apart, examined or copied. If code
+  is taken from LGPL sources, its license and attribution are kept.
+- **D3DMetal is not distributed.** Apple's license is restrictive; users who want it add it themselves.
+- **The execution layer is replaceable.** Apple plans to remove most of Rosetta 2 starting with macOS 28. This is why
+  Wine-specific code sits behind the `Backend` protocol.
+
+## Parts
+- `MarascoCore`: engines, bottles and running programs. The interface and the command line use it.
+- `marasco-launcher`: the launcher copied into every packaged `.app`.
+- `marasco-app`: the SwiftUI interface. `scripts/build-app.sh` creates the `build/Marasco.app` bundle; the command-line
+  tool and the launcher are in its `Contents/Helpers` folder.
+- `marasco-cli`: the command-line tool (`marasco`).
+
+## Bottles and Mac files
+By default, Wine exposes the whole disk as `z:`, and folders such as Desktop and Documents through links in the user
+folder. Marasco closes these after it creates a bottle:
+- Links in the user folder that point outside are replaced with real folders inside the bottle.
+- `z:` shows only Wine's own folder. If it is removed completely, Wine cannot find Mono: `.NET` programs do not open, and
+  `wineboot -u` hangs on an invisible installation window.
+- Wine can still reach the disk through `\\?\unix\` paths. This is why a bottle is not considered a security boundary.
+
+## Installers
+`.msi` (`/i`) and `.msp` (`/p`) files are opened with `msiexec`. Wine converts the Mac path only of the program it starts
+and passes arguments through unchanged; in Wine 11.23, `msiexec` crashes when given a `/Users/...` path. The path is
+therefore converted to the form `\\?\unix\Users\...`. Since this needs no drive letter, the installer's folder is not
+shared with the bottle, and files next to the package are still found. An installer cannot be packaged as an `.app`; the
+program it installs is packaged instead.
+
+## After Rosetta
+Wine 11.23 added ARM64 support on macOS. According to reports, it requires macOS 27 and a special Apple entitlement; it
+has not been tested here. Intel Windows programs also need a translator (such as FEX).
+
+## Graphics notes
+To draw in a window, DXMT 0.81 (LGPL-2.1+) needs Wine's `winemac.so` to export `macdrv_functions`, or functions such as
+`get_win_data` and `macdrv_view_create_metal_view` (`src/winemetal/unix/winemetal_unix.c`). Gcenx's Wine 11.23 build does
+not export them; `nm -gU` shows only two public Wine symbols. DXMT therefore needs a patched Wine.
+
+DXVK-macOS 1.10.3 (zlib) works with unmodified Wine. Its DLLs are copied to the bottle's `system32` and `syswow64`
+folders and given priority with `WINEDLLOVERRIDES`. Turning it off restores the engine's original DLLs. The `builtin`
+version of the archive is not used: it relies on `WINEDLLPATH_PREPEND`, which Wine 11.23 does not have.
+
+Tested archive: `dxvk-macOS-async-v1.10.3-20230507-repack.tar.gz`
+SHA-256: `acd1520ad105d8ef124a09c8e11a259a5dc8bdc565ad18e0e52693f9807b2477` (calculated from the downloaded file; the
+publisher does not provide a checksum for it).

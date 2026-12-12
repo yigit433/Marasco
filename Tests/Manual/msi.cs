@@ -1,5 +1,5 @@
 // Deneme için iki küçük kurulum paketi üretir: gomulu.msi (dosyası cab içinde) ve
-// yanda.msi (dosyası Yanda/ klasöründe). Kullanımı: CONTRIBUTING.md
+// yanda.msi (dosyası Yanda/ klasöründe). Kullanımı: CONTRIBUTING-tr.md
 using System;
 using System.IO;
 using System.Runtime.InteropServices;

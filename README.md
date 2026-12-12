@@ -2,203 +2,204 @@
 
 <h1>Marasco</h1>
 
-**Windows programlarını Apple silicon Mac'lerde çalıştırmak için açık kaynaklı bir araç.**
+**An open-source tool for running Windows programs on Apple silicon Macs.**
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-74303F)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138)
-![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-2B1116)
-![Durum: erken geliştirme](https://img.shields.io/badge/durum-erken%20geli%C5%9Ftirme-D98332)
+![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2B1116)
+![Status: early development](https://img.shields.io/badge/status-early%20development-D98332)
+
+**English** · [Türkçe](README-tr.md)
 
 </div>
 
-> **English:** Marasco (from marasca, the sour cherry) is an open-source macOS app and command-line tool that runs Windows
-> programs through [Wine](https://www.winehq.org), keeps them in separate bottles and packages them as
-> double-clickable apps. The interface and documentation are in Turkish for now.
+Marasco (from *marasca*, the sour cherry) runs each Windows program in its own **bottle**, a separate Windows
+environment, and can turn it into a double-clickable Mac app. It uses [Wine](https://www.winehq.org). The Wine engine and
+graphics components are replaceable parts; all of Marasco's own code is in this repository.
 
-Marasco her Windows programını kendi **şişesinde** (ayrı bir Windows ortamında) çalıştırır ve istersen onu çift
-tıklanan bir Mac uygulamasına çevirir. Wine motoru ve grafik bileşenleri değiştirilebilir parçalardır; Marasco'nun
-kendi kodunun tamamı bu depodadır.
+The interface and the command-line output are in Turkish for now. This page gives the Turkish button names next to
+their English meaning.
 
-## İçindekiler
-- [Özellikler](#özellikler)
-- [Durum](#durum)
-- [Gereksinimler](#gereksinimler)
-- [Kurulum](#kurulum)
-- [Komut satırı](#komut-satırı)
-- [Güvenlik](#güvenlik)
-- [Mimari](#mimari)
-- [Geliştirme](#geliştirme)
-- [Yol haritası](#yol-haritası)
-- [Sık sorulanlar](#sık-sorulanlar)
-- [Lisans ve teşekkür](#lisans-ve-teşekkür)
+## Contents
+- [Features](#features)
+- [Status](#status)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Command line](#command-line)
+- [Security](#security)
+- [Architecture](#architecture)
+- [Development](#development)
+- [Roadmap](#roadmap)
+- [FAQ](#faq)
+- [License and credits](#license-and-credits)
 
-## Özellikler
-- **Şişeler:** Programları birbirinden ayrı ortamlarda tutar. Silinen şişe Çöp Sepeti'ne gider.
-- **Kendi listen:** Şişede yalnızca senin seçtiğin programlar görünür; adlarını, simgelerini ve başlatma
-  seçeneklerini değiştirebilirsin.
-- **Mac klasörleri varsayılan olarak kapalı:** Yeni şişeler Masaüstü, Belgeler ve diskin kalanına bağlanmaz.
-  İstediğin klasörü sen paylaşırsın.
-- **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
-- **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
-- **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
-- **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
+## Features
+- **Bottles:** Keep programs in separate environments. A deleted bottle goes to the Trash.
+- **Your own list:** A bottle shows only the programs you choose. You can change their names, icons and launch options.
+- **Mac folders are closed by default:** New bottles are not linked to your Desktop, Documents or the rest of the disk.
+  You share the folders you want.
+- **Packager:** Turns an `.exe` file into a double-clickable `.app` with its own icon.
+- **Installers:** Opens `.msi` and `.msp` files as well as `.exe`, without sharing their folder.
+- **DXVK:** Runs DirectX 10 and 11 through Vulkan and Metal. You turn it on or off per bottle.
+- **App and command line:** Both use the same core.
 
-## Durum
-Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Intel) ile elde edilen sonuçlar:
+## Status
+The project is in early development. These results are from an M4 Pro with macOS 26.6 and Wine 11.23 (Intel):
 
-| Alan | Durum |
+| Area | Status |
 |---|---|
-| 64 bit programlar | Çalışıyor |
-| 32 bit programlar | Basit bir konsol programı çalıştı |
-| 32 bit `.NET` programları | Takılıyor |
-| DirectX 11, 64 bit (DXVK) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
-| DirectX 10 ve 32 bit DXVK | Denenmedi |
-| DirectX 9 ve öncesi | Wine'ın kendi desteği kullanılır, denenmedi |
-| DirectX 12 | Desteklenmiyor |
-| `.msi` kurulum dosyaları | Küçük 64 bit deneme paketleriyle (sessiz kurulum) doğrulandı, gerçek kurulumlarla denenmedi |
-| `.msp` yamaları | Denenmedi |
+| 64-bit programs | Working |
+| 32-bit programs | A simple console program ran |
+| 32-bit `.NET` programs | Hang |
+| DirectX 11, 64-bit (DXVK) | Verified with a small test program, not tested with games |
+| DirectX 10 and 32-bit DXVK | Not tested |
+| DirectX 9 and earlier | Uses Wine's own support, not tested |
+| DirectX 12 | Not supported |
+| `.msi` installers | Verified with small 64-bit test packages (silent install). The SPSS Statistics 27 wizard hung; it installed after the package was edited by hand |
+| `.msp` patches | Not tested |
 
-## Gereksinimler
-- macOS 14 veya üzeri
-- Swift 6 (derlemek için; Xcode Command Line Tools yeterli)
-- Intel Wine motorları için Rosetta 2:
+## Requirements
+- macOS 14 or later
+- Swift 6 (to build; the Xcode Command Line Tools are enough)
+- Rosetta 2 for Intel Wine engines:
   ```bash
   softwareupdate --install-rosetta
   ```
-- Bir Wine derlemesi, örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
-- İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
+- A Wine build, for example [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
+- Optional: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), the archive **without** `builtin` in its name
 
-Marasco, Wine'ı ya da DXVK'yi kendisi indirmez ve dağıtmaz.
+Marasco does not download or distribute Wine or DXVK.
 
-## Kurulum
-Depo klasöründe:
+## Installation
+In the repository folder:
 
 ```bash
 ./scripts/build-app.sh
 open build/Marasco.app
 ```
 
-Ardından:
-1. Sağ üstteki **Bileşenler**'den Wine arşivini ekle.
-2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
-3. **+** ile bir şişe oluştur.
-4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
-5. **Program Ekle…** ile kurulan programlardan listede görmek istediklerini seç. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
+Then:
+1. Add the Wine archive from **Bileşenler** (Components) at the top right.
+2. If you need DirectX 10/11, add DXVK in the same place.
+3. Create a bottle with **+**.
+4. Use **Dosyadan Çalıştır…** (Run from File) to choose an installer (`.exe`, `.msi`, `.msp`) or a program.
+5. Use **Program Ekle…** (Add Program) to choose which installed programs appear in the list. In a card's **⋯** menu,
+   **Düzenle…** (Edit) changes its name, icon and launch options, and **Mac Uygulaması Yap…** (Make Mac App) turns it
+   into a double-clickable app.
 
-Şişeyi silmek için kenar çubuğunda sağ tıkla ya da Delete tuşuna bas.
+To delete a bottle, right-click it in the sidebar or press Delete.
 
-## Komut satırı
-Araç, uygulama paketinin içindedir:
+## Command line
+The tool is inside the app bundle:
 
 ```bash
 alias marasco="$PWD/build/Marasco.app/Contents/Helpers/marasco"
 ```
 
-Baştan sona bir örnek:
+A complete example:
 
 ```bash
 marasco doctor
 marasco engine add wine-11.23 ~/Downloads/wine-devel-11.23-macos-x64.tar.xz
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create oyunlar wine-11.23
-marasco bottle graphics oyunlar dxvk
-marasco run oyunlar ~/Downloads/kurulum.exe
-marasco run oyunlar ~/Downloads/kurulum.msi
-marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
+marasco bottle create games wine-11.23
+marasco bottle graphics games dxvk
+marasco run games ~/Downloads/setup.exe
+marasco run games ~/Downloads/setup.msi
+marasco app create "My Game" games ~/Games/game.exe
 ```
 
-| Komut | İşlevi |
+| Command | What it does |
 |---|---|
-| `doctor` | Sistemi denetler |
-| `engine add <ad> <klasör\|arşiv>` | Wine motoru ekler |
-| `engine list` | Motorları listeler |
-| `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |
-| `bottle create <ad> <motor>` | Şişe oluşturur |
-| `bottle list` | Şişeleri listeler |
-| `bottle graphics <ad> dxvk\|wine` | DirectX bileşenini seçer |
-| `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
-| `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
-| `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
-| `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
-| `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |
-| `app create <ad> <şişe> <exe> [args…]` | `.app` oluşturur |
+| `doctor` | Checks the system |
+| `engine add <name> <folder\|archive>` | Adds a Wine engine |
+| `engine list` | Lists engines |
+| `graphics add dxvk <folder\|archive>` | Adds DXVK |
+| `bottle create <name> <engine>` | Creates a bottle |
+| `bottle list` | Lists bottles |
+| `bottle graphics <name> dxvk\|wine` | Chooses the DirectX component |
+| `bottle share <name> <folder>` | Shares a Mac folder with the bottle |
+| `bottle drives <name>` | Lists the folders the bottle can see |
+| `bottle unshare <name> <letter>` | Stops sharing a folder |
+| `bottle trash <name>` | Moves the bottle to the Trash |
+| `run <bottle> <program> [args…]` | Runs a program or installer; for `.msi` and `.msp`, extra options go to `msiexec` (e.g. `/qn`) |
+| `app create <name> <bottle> <exe> [args…]` | Creates an `.app` |
 
-| Ortam değişkeni | Varsayılan |
+| Environment variable | Default |
 |---|---|
 | `MARASCO_HOME` | `~/Library/Application Support/Marasco` |
-| `MARASCO_APPS` (yalnızca komut satırı) | `~/Applications` |
+| `MARASCO_APPS` (command line only) | `~/Applications` |
 
-Wine ve DXVK'nin kendi değişkenleri de (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVEL`…) geçerlidir.
+Wine's and DXVK's own variables (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVEL`…) also work.
 
-Eski adıyla (Mahzen) kullanılmış Mac'lerde `~/Library/Application Support/Mahzen` klasörü yerinde kullanılmaya devam eder.
+On Macs that used the app under its old name (Mahzen), `~/Library/Application Support/Mahzen` stays in use where it is.
 
-## Güvenlik
-**Şişe bir güvenlik sınırı değildir.** Mac klasörlerinin kapalı olması kazara değişiklikleri önler. Ama Windows
-programları senin kullanıcı yetkilerinle çalışır ve kötü niyetli bir program dosyalarına yine ulaşabilir.
-Güvenmediğin programları çalıştırma.
+## Security
+**A bottle is not a security boundary.** Keeping Mac folders closed prevents accidental changes. But Windows programs
+run with your user permissions, and a malicious one can still reach your files. Do not run programs you do not trust.
 
-## Mimari
+## Architecture
 ```mermaid
 flowchart TD
-    App["marasco-app<br/>SwiftUI arayüzü"] --> Core
-    CLI["marasco-cli<br/>komut satırı"] --> Core
-    Launcher["marasco-launcher<br/>paketlenen .app'in başlatıcısı"] --> Core
-    Core["MarascoCore<br/>motorlar, şişeler, paketleme"] --> Backend{{"Backend protokolü"}}
+    App["marasco-app<br/>SwiftUI interface"] --> Core
+    CLI["marasco-cli<br/>command line"] --> Core
+    Launcher["marasco-launcher<br/>launcher inside packaged apps"] --> Core
+    Core["MarascoCore<br/>engines, bottles, packaging"] --> Backend{{"Backend protocol"}}
     Backend --> Wine["WineBackend<br/>Wine + Rosetta 2"]
-    Backend -.-> Future["İleride: ARM64 Wine"]
+    Backend -.-> Future["Later: ARM64 Wine"]
 ```
 
-Tasarım kararları ve grafik notları: [docs/TASARIM.md](docs/TASARIM.md)
+Design decisions and graphics notes: [docs/DESIGN.md](docs/DESIGN.md)
 
 ```text
-Sources/MarascoCore       Çekirdek kitaplık
-Sources/marasco-app       SwiftUI arayüzü
-Sources/marasco-cli       Komut satırı aracı
-Sources/marasco-launcher  Paketlenen uygulamaların başlatıcısı
-Tests                    Birim testleri ve elle çalıştırılan DirectX denemesi
-scripts                  Test, paketleme ve simge betikleri
+Sources/MarascoCore       Core library
+Sources/marasco-app       SwiftUI interface
+Sources/marasco-cli       Command-line tool
+Sources/marasco-launcher  Launcher for packaged apps
+Tests                     Unit tests and manual DirectX and installer trials
+scripts                   Test, packaging and icon scripts
 ```
 
-## Geliştirme
+## Development
 ```bash
 swift build
 ./scripts/test.sh
 ```
 
-Testler gerçek Wine'a ihtiyaç duymaz. Ayrıntılar ve commit kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
+The tests do not need a real Wine. Details and commit rules: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Yol haritası
-- [x] Wine motoru ve şişe yönetimi
-- [x] `.app` paketleyici
-- [x] DXVK desteği
-- [x] SwiftUI arayüzü
-- [x] `.msi` desteği
-- [ ] Kaynaktan, tekrarlanabilir Wine derlemesi
-- [ ] DXMT (yamalı Wine gerektirir)
-- [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket
-- [ ] macOS sandbox'ı ile gerçek yalıtım
-- [ ] Rosetta sonrası: ARM64 Wine
+## Roadmap
+- [x] Wine engine and bottle management
+- [x] `.app` packager
+- [x] DXVK support
+- [x] SwiftUI interface
+- [x] `.msi` support
+- [ ] Reproducible Wine build from source
+- [ ] DXMT (needs a patched Wine)
+- [ ] Packages that include Wine and can be shared with other Macs
+- [ ] Real isolation with the macOS sandbox
+- [ ] After Rosetta: ARM64 Wine
 
-## Sık sorulanlar
-**macOS "Wine Devel gelecekte çalışmayacak" diyor. Ne yapmalıyım?**
-Şimdilik bir şey yapman gerekmez. Wine motoru Intel için derlenmiştir ve Rosetta 2 kullanır.
-[Apple'a göre](https://support.apple.com/en-us/102527) Rosetta macOS 27'ye kadar kullanılabilir, macOS 28'den itibaren
-yalnızca bazı eski oyunlar için kalır. Bu motorla çalışıyorsan macOS 28'e geçmeden önce projenin durumuna bak.
+## FAQ
+**macOS says "Wine Devel" will not work in the future. What should I do?**
+Nothing for now. The Wine engine is built for Intel and uses Rosetta 2.
+[According to Apple](https://support.apple.com/en-us/102527), Rosetta is available through macOS 27; from macOS 28 it
+remains only for some older games. If you rely on this engine, check the project's status before moving to macOS 28.
 
-**Paketlediğim uygulamayı başkasına gönderebilir miyim?**
-Henüz hayır. Uygulama, bu Mac'teki şişeyi, motoru ve `.exe` dosyasını kullanır.
+**Can I send an app I packaged to someone else?**
+Not yet. The app uses the bottle, the engine and the `.exe` file on this Mac.
 
-**Kurulum dosyasını paketleyebilir miyim?**
-Önce çalıştırıp programı kur, sonra kurulan programı paketle.
+**Can I package an installer?**
+Run it to install the program first, then package the installed program.
 
-**Neden D3DMetal yok?**
-Apple'ın bileşeni kapalı kaynaktır ve lisansı kısıtlayıcıdır. Marasco onu dağıtmaz.
+**Why is there no D3DMetal?**
+Apple's component is closed source and its license is restrictive. Marasco does not distribute it.
 
-## Lisans ve teşekkür
-Marasco [GPL-3.0](LICENSE) ile lisanslanmıştır. Ayrı indirilen bileşenler kendi lisanslarına tabidir:
+## License and credits
+Marasco is licensed under [GPL-3.0](LICENSE). Components you download separately have their own licenses:
 [Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
 [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
 
-macOS derlemeleri için [Gcenx](https://github.com/Gcenx)'e teşekkürler. Marasco,
-[Sikarugir](https://github.com/Sikarugir-App/Sikarugir) ve Wineskin'in açtığı yoldan ilham alır; onlarla bir bağı
-yoktur ve kodlarını içermez.
+Thanks to [Gcenx](https://github.com/Gcenx) for the macOS builds. Marasco is inspired by the path opened by
+[Sikarugir](https://github.com/Sikarugir-App/Sikarugir) and Wineskin; it is not affiliated with them and contains none of
+their code.

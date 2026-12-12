@@ -1,20 +1,21 @@
-# Değişiklikler
+# Changelog
 
-Biçim [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) düzenini izler.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Yayımlanmadı]
-### Değişti
-- Uygulamanın adı Mahzen'den Marasco'ya çevrildi: komut `marasco`, ortam değişkenleri `MARASCO_HOME` ve
-  `MARASCO_APPS`. Var olan `Application Support/Mahzen` klasörü kullanılmaya devam eder.
-- Arayüz ve simge vişne çürüğü renge geçti
-- Şişede kurulu programlar kendiliğinden listelenmez; görünecekleri kullanıcı **Program Ekle…** ile seçer
-- Şişeler kenar çubuğundan da (sağ tık ya da Delete tuşu) Çöp Sepeti'ne taşınabilir
+## [Unreleased]
+### Changed
+- The app is now called Marasco instead of Mahzen: the command is `marasco` and the environment variables are
+  `MARASCO_HOME` and `MARASCO_APPS`. An existing `Application Support/Mahzen` folder stays in use
+- The interface and the icon now use a dark cherry color
+- Programs installed in a bottle are no longer listed automatically; the user chooses which ones appear with
+  **Program Ekle…** (Add Program)
+- Bottles can also be moved to the Trash from the sidebar, with a right-click or the Delete key
 
-### Eklendi
-- Programların adını, simgesini ve başlatma seçeneklerini düzenleme; paketlenen uygulamalar da bunları kullanır
-- Wine motoru ve şişe yönetimi
-- Yeni şişelerde Mac klasörlerinin varsayılan olarak kapalı olması ve klasör paylaşımı
-- `.exe` dosyalarını simgeleriyle `.app` haline getiren paketleyici
-- `.msi` ve `.msp` kurulum dosyalarını açma
-- Şişe başına DXVK desteği
-- SwiftUI arayüzü ve `marasco` komut satırı aracı
+### Added
+- Editing a program's name, icon and launch options; packaged apps use them too
+- Wine engine and bottle management
+- Mac folders closed by default in new bottles, and folder sharing
+- Packager that turns `.exe` files into `.app` bundles with their own icons
+- Opening `.msi` and `.msp` installers
+- DXVK support per bottle
+- SwiftUI interface and the `marasco` command-line tool
