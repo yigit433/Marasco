@@ -16,6 +16,8 @@ struct MarascoApp: App {
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("Marasco Hakkında") { showAboutPanel() }
+                Button("Güncellemeleri Denetle…") { Task { await store.checkUpdates() } }
+                    .disabled(!store.canUpdate || store.busy != nil)
             }
         }
 
@@ -91,9 +93,11 @@ struct ContentView: View {
         .onAppear {
             store.reload()
             selection = selection ?? store.bottles.first?.name
+            store.checkUpdatesIfDue()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             store.reload()
+            store.checkUpdatesIfDue()
         }
     }
 

@@ -12,6 +12,9 @@ public enum MarascoError: LocalizedError, Equatable {
     case notAProgram(String)
     case notRunnable(String)
     case commandFailed(String, Int32)
+    case updateCheckFailed
+    case updateInvalid
+    case updateLocation
 
     public var errorDescription: String? {
         switch self {
@@ -28,6 +31,11 @@ public enum MarascoError: LocalizedError, Equatable {
         case .notRunnable(let n): String(localized: "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp.", bundle: Translations.bundle)
         case .noFreeDrive: String(localized: "Boşta sürücü harfi kalmadı.", bundle: Translations.bundle)
         case .commandFailed(let c, let s): String(localized: "\(c) başarısız oldu (çıkış kodu \(s)).", bundle: Translations.bundle)
+        case .updateCheckFailed:
+            String(localized: "Güncelleme alınamadı. İnternet bağlantını denetleyip daha sonra yeniden dene.", bundle: Translations.bundle)
+        case .updateInvalid: String(localized: "İndirilen güncelleme doğrulanamadığı için kurulmadı.", bundle: Translations.bundle)
+        case .updateLocation:
+            String(localized: "Marasco bulunduğu yerde güncellenemiyor. Uygulamalar klasörüne taşıyıp yeniden dene.", bundle: Translations.bundle)
         }
     }
 }

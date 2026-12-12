@@ -42,12 +42,12 @@ final class Store: ObservableObject {
 
     /// İşi arka planda yapar. Başarılıysa true döner, değilse hatayı gösterir.
     @discardableResult
-    func perform(_ message: LocalizedStringResource, _ work: @escaping @Sendable (Cellar) throws -> Void) async -> Bool {
+    func perform(_ message: LocalizedStringResource, _ work: @escaping @Sendable (Cellar) async throws -> Void) async -> Bool {
         guard busy == nil else { return false }
         busy = String(localized: message)
         defer { busy = nil }
         let root = cellar.root
-        let result = await Task.detached { Result { try work(Cellar(root: root)) } }.value
+        let result = await Task.detached { try await work(Cellar(root: root)) }.result
         reload()
         if case .failure(let error) = result {
             show(error)

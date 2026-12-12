@@ -31,6 +31,7 @@ struct SettingsView: View {
     @State private var language = AppLanguage.choice
     /// Bu ekrandan bir seçim yapıldı, ama uygulama hâlâ eski dilde.
     @State private var needsReopen = false
+    @AppStorage(Store.checksUpdatesKey) private var checksUpdates = true
 
     var body: some View {
         Form {
@@ -41,10 +42,14 @@ struct SettingsView: View {
             }
             if needsReopen {
                 LabeledContent {
-                    Button("Yeniden Aç", action: reopen).tint(.primary).disabled(isBusy)
+                    Button("Yeniden Aç", action: store.reopen).tint(.primary).disabled(isBusy)
                 } label: {
                     Text(isBusy ? "Yeniden açmadan önce açık programları kapat." : "Yeni dil, Marasco yeniden açılınca geçerli olur.")
                 }
+            }
+            Toggle(isOn: $checksUpdates) {
+                Text("Güncellemeleri otomatik denetle")
+                Text("Günde en fazla bir kez GitHub'a bakar. Kurmadan önce sorar.")
             }
         }
         .formStyle(.grouped)
@@ -58,17 +63,4 @@ struct SettingsView: View {
     }
 
     private var isBusy: Bool { store.busy != nil || !store.running.isEmpty }
-
-    private func reopen() {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.createsNewApplicationInstance = true
-        Task {
-            do {
-                _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
-                NSApp.terminate(nil)
-            } catch {
-                store.show(error)
-            }
-        }
-    }
 }
