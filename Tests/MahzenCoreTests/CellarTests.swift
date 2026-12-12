@@ -1,0 +1,208 @@
+import Foundation
+import Testing
+@testable import MahzenCore
+
+/// Gerçek Wine yerine aldığı argümanları prefix'e yazan bir betik kullanır.
+final class CellarTests {
+    let temp: URL
+    let cellar: Cellar
+
+    init() throws {
+        temp = FileManager.default.temporaryDirectory.appending(path: "mahzen-\(UUID().uuidString)")
+        cellar = Cellar(root: temp.appending(path: "home"))
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+    }
+
+    deinit { try? FileManager.default.removeItem(at: temp) }
+
+    func fakeEngine(exitCode: Int = 0) throws -> URL {
+        let source = temp.appending(path: "src-\(UUID().uuidString)")
+        let bin = source.appending(path: "Wine.app/Contents/Resources/wine/bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let wine = bin.appending(path: "wine")
+        try "#!/bin/sh\nmkdir -p \"$WINEPREFIX/dosdevices\"\necho \"$@\" > \"$WINEPREFIX/log\"\nexit \(exitCode)\n".write(to: wine, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        return source
+    }
+
+    @Test func createsBottleFromFolderEngine() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let bottle = try cellar.createBottle(named: "Oyun Şişesi", engine: "test")
+        #expect(try cellar.bottles() == [bottle])
+        let log = try String(contentsOf: cellar.prefix(of: bottle).appending(path: "log"), encoding: .utf8)
+        #expect(log == "wineboot --init\n")
+    }
+
+    @Test func closesMacAccessAndSharesOnRequest() throws {
+        let fm = FileManager.default
+        let mac = temp.appending(path: "mac")
+        let url = temp.appending(path: "prefix")
+        let user = url.appending(path: "drive_c/users/ben")
+        try fm.createDirectory(at: mac, withIntermediateDirectories: true)
+        try "x".write(to: mac.appending(path: "dosya"), atomically: true, encoding: .utf8)
+        try fm.createDirectory(at: url.appending(path: "dosdevices"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: user, withIntermediateDirectories: true)
+        try fm.createSymbolicLink(atPath: url.path + "/dosdevices/c:", withDestinationPath: "../drive_c")
+        try fm.createSymbolicLink(atPath: url.path + "/dosdevices/z:", withDestinationPath: "/")
+        try fm.createSymbolicLink(at: user.appending(path: "Documents"), withDestinationURL: mac)
+        try fm.createSymbolicLink(atPath: user.path + "/ic", withDestinationPath: "../ben")
+
+        let prefix = WinePrefix(url)
+        try prefix.closeMacAccess(wineRoot: URL(fileURLWithPath: "/motor"))
+        #expect(try prefix.drives() == ["z": "/motor"])
+        #expect(try fm.contentsOfDirectory(atPath: user.path + "/Documents").isEmpty)
+        #expect(try fm.destinationOfSymbolicLink(atPath: user.path + "/ic") == "../ben")  // iç bağlantı kalır
+        #expect(try fm.destinationOfSymbolicLink(atPath: url.path + "/dosdevices/c:") == "../drive_c")
+
+        #expect(try prefix.share(mac) == "d")
+        #expect(try prefix.share(mac) == "d")
+        #expect(throws: MahzenError.notFound("z")) { try prefix.unshare("Z:") }
+        try prefix.unshare("D:")
+        #expect(try prefix.drives() == ["z": "/motor"])
+        #expect(fm.fileExists(atPath: mac.path + "/dosya"))  // Mac dosyaları silinmez
+    }
+
+    @Test func switchesGraphicsAndRestoresWine() throws {
+        let fm = FileManager.default
+        func write(_ text: String, _ url: URL) throws {
+            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: url)
+        }
+        let source = try fakeEngine()
+        let dxvk = temp.appending(path: "dxvk")
+        for dll in Graphics.dxvk.dlls {
+            for arch in ["x86_64", "i386"] {
+                try write("wine", source.appending(path: "Wine.app/Contents/Resources/wine/lib/wine/\(arch)-windows/\(dll).dll"))
+            }
+            for arch in ["x64", "x32"] { try write("dxvk-\(arch)", dxvk.appending(path: "dxvk-1/\(arch)/\(dll).dll")) }
+        }
+        try cellar.addEngine(from: source, name: "test")
+        let bottle = try cellar.createBottle(named: "b", engine: "test")
+        let windows = cellar.prefix(of: bottle).appending(path: "drive_c/windows")
+        for folder in ["system32", "syswow64"] { try write("wine", windows.appending(path: "\(folder)/d3d11.dll")) }
+        func installed(_ folder: String) throws -> String {
+            try String(contentsOf: windows.appending(path: "\(folder)/d3d11.dll"), encoding: .utf8)
+        }
+
+        #expect(throws: MahzenError.graphicsNotInstalled("dxvk")) { try cellar.setGraphics(.dxvk, bottle: "b") }
+        #expect(throws: MahzenError.invalidGraphics(source.path)) { try cellar.addGraphics(.dxvk, from: source) }
+        try cellar.addGraphics(.dxvk, from: dxvk)
+
+        try cellar.setGraphics(.dxvk, bottle: "b")
+        #expect(try installed("system32") == "dxvk-x64")
+        #expect(try installed("syswow64") == "dxvk-x32")
+        let env = try cellar.invocation(program: "x", arguments: [], bottleName: "b",
+                                        baseEnvironment: ["WINEDLLOVERRIDES": "d3d11=b"]).environment
+        #expect(env["WINEDLLOVERRIDES"] == "d3d11,d3d10core=n,b;d3d11=b")
+
+        try cellar.setGraphics(nil, bottle: "b")
+        #expect(try installed("system32") == "wine")
+        #expect(try installed("syswow64") == "wine")
+        #expect(try cellar.bottle(named: "b").graphics == nil)
+    }
+
+    @Test func listsInstalledPrograms() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let bottle = try cellar.createBottle(named: "b", engine: "test")
+        let drive = cellar.prefix(of: bottle).appending(path: "drive_c")
+        let builtin = Data(count: 0x40) + Data("Wine builtin DLL".utf8) + Data(count: 32)
+        let files = ["Program Files/Oyun/oyun.EXE": Data("MZ".utf8), "GOG Games/B/a.exe": Data("MZ".utf8),
+                     "windows/x.exe": Data("MZ".utf8), "Program Files/IE/iexplore.exe": builtin,
+                     "Program Files/Oyun/veri.dll": Data("MZ".utf8)]
+        for (path, data) in files {
+            let url = drive.appending(path: path)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url)
+        }
+        #expect(try cellar.programs(inBottle: "b").map(\.lastPathComponent) == ["a.exe", "oyun.EXE"])
+    }
+
+    @Test func createsSignedApp() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "b", engine: "test")
+        let exe = temp.appending(path: "oyun.exe")
+        try Data("MZ bozuk".utf8).write(to: exe)  // Simgesi okunamayan dosya da paketlenebilmeli.
+        func create() throws -> URL {
+            try cellar.createApp(named: "Oyun & Co", bottle: "b", program: exe, arguments: ["-w"],
+                                 launcher: URL(fileURLWithPath: "/usr/bin/true"), in: temp.appending(path: "apps"))
+        }
+        let app = try create()
+        let bundle = try #require(Bundle(url: app))
+        #expect(bundle.infoDictionary?["CFBundleName"] as? String == "Oyun & Co")
+        #expect(bundle.infoDictionary?["CFBundleIconFile"] == nil)
+        let config = try AppConfig.load(from: bundle)
+        #expect(config == AppConfig(home: cellar.root.path, bottle: "b", program: exe.path, arguments: ["-w"]))
+        #expect(try config.invocation().arguments == [exe.path, "-w"])
+        try cellar.run(Invocation(executable: URL(fileURLWithPath: "/usr/bin/codesign"),
+                                  arguments: ["--verify", "--strict", app.path], environment: [:]))
+        #expect(throws: MahzenError.alreadyExists(app.path)) { try create() }
+    }
+
+    /// Gerçek bir .exe verilirse simgeyi ve bozulmuş kopyalarda çökmemeyi sınar:
+    /// MAHZEN_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MAHZEN_TEST_EXE"] != nil))
+    func readsIconAndSurvivesCorruption() throws {
+        let original = try Data(contentsOf: URL(fileURLWithPath: ProcessInfo.processInfo.environment["MAHZEN_TEST_EXE"]!))
+        let file = temp.appending(path: "p.exe")
+        try original.write(to: file)
+        #expect(ProgramIcon.icns(fromProgram: file)?.prefix(4) == Data("icns".utf8))
+        for _ in 0..<300 {
+            var broken = original
+            for _ in 0..<40 { broken[Int.random(in: 0..<min(1024, broken.count))] = .random(in: 0...255) }
+            try broken.prefix(Int.random(in: 0...broken.count)).write(to: file)
+            _ = ProgramIcon.icns(fromProgram: file)
+        }
+    }
+
+    @Test func importsTarArchive() throws {
+        let archive = temp.appending(path: "engine.tar.xz")
+        let tar = try Process.run(URL(fileURLWithPath: "/usr/bin/tar"),
+                                  arguments: ["-cJf", archive.path, "-C", fakeEngine().path, "."])
+        tar.waitUntilExit()
+        let engine = try cellar.addEngine(from: archive, name: "arsiv")
+        #expect(engine.winePath.hasSuffix("bin/wine"))
+    }
+
+    @Test func failedBottleLeavesNothingBehind() throws {
+        try cellar.addEngine(from: fakeEngine(exitCode: 3), name: "bozuk")
+        #expect(throws: MahzenError.commandFailed("wine", 3)) { try cellar.createBottle(named: "a", engine: "bozuk") }
+        #expect(try cellar.bottles().isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: cellar.root.appending(path: "Bottles/a").path))
+    }
+
+    @Test func rejectsEngineWithoutWine() throws {
+        let empty = temp.appending(path: "empty")
+        try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+        #expect(throws: MahzenError.noWineBinary(empty.path)) { try cellar.addEngine(from: empty, name: "x") }
+        #expect(try cellar.engines().isEmpty)
+    }
+
+    @Test(arguments: ["", "..", "../x", "a/b", "-x", "a:b"])
+    func rejectsUnsafeNames(_ name: String) {
+        #expect(throws: MahzenError.invalidName(name)) { try cellar.bottle(named: name) }
+    }
+
+    @Test func invocationUsesProgramFolderAndProtectsPrefix() throws {
+        let exe = temp.appending(path: "oyun.exe")
+        try Data().write(to: exe)
+        let bottle = Bottle(name: "b", engine: "e", environment: ["WINEPREFIX": "/baska", "X": "1"])
+        let backend = WineBackend(wine: URL(fileURLWithPath: "/wine"))
+        let prefix = URL(fileURLWithPath: "/p")
+
+        let file = backend.invocation(program: exe.path, arguments: ["-w"], bottle: bottle, prefix: prefix, baseEnvironment: [:])
+        #expect(file.arguments == [exe.path, "-w"])
+        #expect(file.workingDirectory?.path == temp.path)
+        #expect(file.environment == ["WINEPREFIX": "/p", "X": "1", "WINEDEBUG": "-all", "MVK_CONFIG_LOG_LEVEL": "1"])
+
+        let builtin = backend.invocation(program: "winecfg", arguments: [], bottle: bottle, prefix: prefix, baseEnvironment: [:])
+        #expect(builtin.arguments == ["winecfg"])
+        #expect(builtin.workingDirectory == nil)
+    }
+
+    @Test func detectsArchitecture() throws {
+        let intel = temp.appending(path: "intel")
+        try Data([0xCF, 0xFA, 0xED, 0xFE, 0x07, 0, 0, 0x01]).write(to: intel)
+        #expect(try Host.isIntelOnly(intel))
+        #expect(try !Host.isIntelOnly(URL(fileURLWithPath: "/bin/ls")))  // universal
+    }
+}

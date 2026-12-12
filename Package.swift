@@ -9,5 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "MahzenCore"),
+        .testTarget(name: "MahzenCoreTests", dependencies: ["MahzenCore"]),
     ]
 )
