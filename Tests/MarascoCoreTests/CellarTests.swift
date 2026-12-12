@@ -127,6 +127,26 @@ final class CellarTests {
         #expect(try cellar.programs(inBottle: "b").map(\.lastPathComponent) == ["a.exe", "oyun.EXE"])
     }
 
+    @Test func listsOnlyChosenPrograms() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let inside = cellar.prefix(of: try cellar.createBottle(named: "b", engine: "test")).appending(path: "drive_c/Oyun/a.exe")
+        let outside = temp.appending(path: "dis.exe")
+        try fm.createDirectory(at: inside.deletingLastPathComponent(), withIntermediateDirectories: true)
+        for file in [inside, outside] { try Data("MZ".utf8).write(to: file) }
+        func listed() throws -> [String] { cellar.listedPrograms(of: try cellar.bottle(named: "b")).map(\.lastPathComponent) }
+
+        #expect(try listed().isEmpty)  // Kurulu olsa da seçilmeden görünmez.
+        try cellar.setListedPrograms([inside, outside, inside], bottle: "b")
+        #expect(try cellar.bottle(named: "b").programs?.first == "Oyun/a.exe")
+        #expect(try listed() == ["a.exe", "dis.exe"])
+        try fm.removeItem(at: outside)
+        #expect(try listed() == ["a.exe"])
+        try cellar.setListedPrograms([], bottle: "b")
+        #expect(try listed().isEmpty)
+        #expect(fm.fileExists(atPath: inside.path))
+    }
+
     @Test func createsSignedApp() throws {
         try cellar.addEngine(from: fakeEngine(), name: "test")
         try cellar.createBottle(named: "b", engine: "test")

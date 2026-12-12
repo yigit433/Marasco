@@ -21,6 +21,8 @@ struct ContentView: View {
     @State private var selection: String?
     @State private var showsNewBottle = false
     @State private var showsComponents = false
+    /// Çöp Sepeti'ne taşınması için onay bekleyen şişe.
+    @State private var trashing: String?
 
     var body: some View {
         NavigationSplitView {
@@ -29,10 +31,15 @@ struct ContentView: View {
                     Section("Şişeler") {
                         ForEach(store.bottles, id: \.name) { bottle in
                             BottleRow(bottle: bottle, count: store.running.count { $0.bottle == bottle.name })
+                                .contextMenu {
+                                    Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trashing = bottle.name }
+                                        .disabled(store.busy != nil)
+                                }
                         }
                     }
                 }
             }
+            .onDeleteCommand { if store.busy == nil { trashing = selection } }
             .navigationSplitViewColumnWidth(min: 180, ideal: 210)
             .toolbar {
                 Button("Yeni Şişe", systemImage: "plus") { showsNewBottle = true }
@@ -61,6 +68,12 @@ struct ContentView: View {
                 .padding(.bottom, 14)
             }
         }
+        .confirmationDialog("“\(trashing ?? "")” Çöp Sepeti'ne taşınsın mı?", isPresented: confirmsTrash,
+                            presenting: trashing) { name in
+            Button("Çöp Sepeti'ne Taşı", role: .destructive) { trash(name) }
+        } message: { _ in
+            Text("Şişeye kurulan programlar da gider ve açık olanlar kapatılır. Bu şişeden paketlenen uygulamalar artık açılmaz.")
+        }
         .sheet(isPresented: $showsNewBottle) { NewBottleView { selection = $0 } }
         .sheet(isPresented: $showsComponents) { ComponentsView() }
         .errorAlert(store, enabled: !showsComponents)  // Açık sayfa kendi uyarısını gösterir.
@@ -73,6 +86,20 @@ struct ContentView: View {
         }
     }
 
+    private var confirmsTrash: Binding<Bool> {
+        Binding { trashing != nil } set: { if !$0 { trashing = nil } }
+    }
+
+    private func trash(_ name: String) {
+        Task {
+            let done = await store.perform("Çöp Sepeti'ne taşınıyor…") {
+                try $0.stopPrograms(inBottle: name)
+                try $0.trashBottle(named: name)
+            }
+            if done, selection == name { selection = store.bottles.first?.name }
+        }
+    }
+
     @ViewBuilder private var detail: some View {
         if store.needsRosetta {
             Welcome(title: "Rosetta 2 gerekli",
@@ -82,7 +109,7 @@ struct ContentView: View {
                 Button("Bileşenleri Aç") { showsComponents = true }.buttonStyle(.borderedProminent)
             }
         } else if let bottle = store.bottles.first(where: { $0.name == selection }) {
-            BottleView(bottle: bottle).id(bottle.name)
+            BottleView(bottle: bottle) { trashing = bottle.name }.id(bottle.name)
         } else {
             Welcome(title: store.bottles.isEmpty ? "İlk şişeni oluştur" : "Bir şişe seç",
                     message: "Şişe, Windows programlarını kurduğun ayrı bir ortamdır.",

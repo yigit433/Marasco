@@ -41,6 +41,9 @@ public struct Bottle: Codable, Equatable, Sendable {
     public var environment: [String: String]
     /// nil ise Wine'ın kendi DirectX'i kullanılır.
     public var graphics: Graphics?
+    /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.
+    /// Eski şişelerde bulunmaz.
+    var programs: [String]?
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name

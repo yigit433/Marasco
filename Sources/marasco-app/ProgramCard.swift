@@ -7,6 +7,7 @@ struct ProgramCard: View {
     let isRunning: Bool
     let run: () -> Void
     let package: () -> Void
+    let remove: () -> Void
 
     @State private var hovers = false
 
@@ -67,5 +68,6 @@ struct ProgramCard: View {
         Button("Mac Uygulaması Yap…", action: package)
         Divider()
         Button("Finder'da Göster") { NSWorkspace.shared.activateFileViewerSelecting([program]) }
+        Button("Listeden Kaldır", action: remove)
     }
 }

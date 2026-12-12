@@ -180,6 +180,28 @@ public struct Cellar {
         do { try run(stop) } catch MarascoError.commandFailed(_, 1) {}
     }
 
+    /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
+    public func listedPrograms(of bottle: Bottle) -> [URL] {
+        let drive = prefix(of: bottle).appending(path: "drive_c", directoryHint: .isDirectory)
+        return (bottle.programs ?? [])
+            .map { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : drive.appending(path: $0, directoryHint: .notDirectory) }
+            .filter { fm.fileExists(atPath: $0.path) }
+            .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    /// Listede görünecek programları belirler; dosyalara dokunmaz.
+    public func setListedPrograms(_ programs: [URL], bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        let drive = prefix(of: bottle).appending(path: "drive_c").standardizedFileURL.path + "/"
+        var paths: [String] = []
+        for path in programs.map(\.standardizedFileURL.path) {
+            let stored = path.hasPrefix(drive) ? String(path.dropFirst(drive.count)) : path
+            if !paths.contains(stored) { paths.append(stored) }
+        }
+        bottle.programs = paths
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
     /// Şişeye kurulmuş programlar. Windows klasörü ve Wine'ın kendi programları listelenmez.
     public func programs(inBottle name: String) throws -> [URL] {
         let drive = prefix(of: try bottle(named: name)).appending(path: "drive_c", directoryHint: .isDirectory)

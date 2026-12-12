@@ -4,11 +4,13 @@ import SwiftUI
 struct BottleView: View {
     @EnvironmentObject private var store: Store
     let bottle: Bottle
+    /// Onayı, kenar çubuğuyla ortak olduğu için üst görünüm sorar.
+    let trash: () -> Void
 
     @State private var programs: [URL] = []
     @State private var drives: [(letter: String, path: String)] = []
     @State private var packaging: URL?
-    @State private var confirmsTrash = false
+    @State private var picksPrograms = false
     @State private var isDropTarget = false
     /// Sürüklenip bırakılan, onay bekleyen dosya.
     @State private var dropped: URL?
@@ -43,14 +45,9 @@ struct BottleView: View {
                 Button("C: Sürücüsünü Finder'da Aç") { NSWorkspace.shared.open(prefix.appending(path: "drive_c")) }
                 Button("Programları Kapat") { stop() }
                 Divider()
-                Button("Çöp Sepeti'ne Taşı…", role: .destructive) { confirmsTrash = true }
+                Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trash() }
             }
             .disabled(store.busy != nil)
-        }
-        .confirmationDialog("“\(bottle.name)” Çöp Sepeti'ne taşınsın mı?", isPresented: $confirmsTrash) {
-            Button("Çöp Sepeti'ne Taşı", role: .destructive) { trash() }
-        } message: {
-            Text("İçindeki programlar kapatılır. Bu şişeden paketlenen uygulamalar artık açılmaz.")
         }
         .confirmationDialog("“\(dropped?.lastPathComponent ?? "")” çalıştırılsın mı?", isPresented: confirmsDrop,
                             presenting: dropped) { file in
@@ -59,6 +56,9 @@ struct BottleView: View {
             Text("“\(bottle.name)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
         }
         .sheet(item: $packaging) { PackageView(bottle: bottle, program: $0) }
+        .sheet(isPresented: $picksPrograms) {
+            ProgramPickerView(bottle: bottle, listed: programs, location: location, save: list)
+        }
         .onAppear(perform: refresh)
         .onChange(of: running.count) { refresh() }
     }
@@ -129,14 +129,18 @@ struct BottleView: View {
             HStack {
                 Text("Programlar").font(.title3.weight(.semibold))
                 Spacer()
+                Button("Program Ekle…", systemImage: "plus") { picksPrograms = true }
+                    .help("Bu listede görünecek programları seç")
                 Button("Dosyadan Uygulama Yap…") { pick { packaging = $0 } }
                     .help("Bir .exe dosyasını çift tıklanan Mac uygulamasına çevir")
             }
             if programs.isEmpty {
                 VStack(spacing: 6) {
-                    Image(systemName: "arrow.down.doc").font(.title).foregroundStyle(Theme.amberText).padding(.bottom, 4)
-                    Text("Henüz program yok").font(.headline)
-                    Text("Bir kurulum dosyasını ya da programı buraya sürükle.").foregroundStyle(.secondary)
+                    Image(systemName: "plus.square.dashed").font(.title).foregroundStyle(Theme.amberText).padding(.bottom, 4)
+                    Text("Liste boş").font(.headline)
+                    Text("Kurulu programlardan istediklerini Program Ekle ile seç.\nKurulum dosyasını buraya sürükleyip çalıştırabilirsin.")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 36)
@@ -152,6 +156,8 @@ struct BottleView: View {
                             store.run(program, in: bottle)
                         } package: {
                             packaging = program
+                        } remove: {
+                            list(programs.filter { $0 != program })
                         }
                     }
                 }
@@ -245,11 +251,16 @@ struct BottleView: View {
 
     private func refresh() {
         store.attempt {
-            programs = try store.cellar.programs(inBottle: bottle.name)
+            programs = store.cellar.listedPrograms(of: try store.cellar.bottle(named: bottle.name))
             // Z: Wine'ın kendi sürücüsüdür.
             drives = try WinePrefix(prefix).drives().filter { $0.key != "z" }
                 .sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
         }
+    }
+
+    private func list(_ programs: [URL]) {
+        store.attempt { try store.cellar.setListedPrograms(programs, bottle: bottle.name) }
+        refresh()
     }
 
     private func pick(installers: Bool = false, _ action: (URL) -> Void) {
@@ -271,16 +282,6 @@ struct BottleView: View {
     private func stop() {
         let name = bottle.name
         Task { await store.perform("Programlar kapatılıyor…") { try $0.stopPrograms(inBottle: name) } }
-    }
-
-    private func trash() {
-        let name = bottle.name
-        Task {
-            await store.perform("Çöp Sepeti'ne taşınıyor…") {
-                try $0.stopPrograms(inBottle: name)
-                try $0.trashBottle(named: name)
-            }
-        }
     }
 }
 

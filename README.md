@@ -34,6 +34,7 @@ kendi kodunun tamamı bu depodadır.
 
 ## Özellikler
 - **Şişeler:** Programları birbirinden ayrı ortamlarda tutar. Silinen şişe Çöp Sepeti'ne gider.
+- **Kendi listen:** Şişede yalnızca senin seçtiğin programlar görünür.
 - **Mac klasörleri varsayılan olarak kapalı:** Yeni şişeler Masaüstü, Belgeler ve diskin kalanına bağlanmaz.
   İstediğin klasörü sen paylaşırsın.
 - **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
@@ -81,7 +82,9 @@ Ardından:
 2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
 3. **+** ile bir şişe oluştur.
 4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
-5. Kurulan program listede görünür. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
+5. **Program Ekle…** ile kurulan programlardan listede görmek istediklerini seç. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
+
+Şişeyi silmek için kenar çubuğunda sağ tıkla ya da Delete tuşuna bas.
 
 ## Komut satırı
 Araç, uygulama paketinin içindedir:

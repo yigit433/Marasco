@@ -52,6 +52,109 @@ struct NewBottleView: View {
     }
 }
 
+/// Şişedeki programlardan listede görünecekleri seçtirir.
+struct ProgramPickerView: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
+    let bottle: Bottle
+    let listed: [URL]
+    let location: (URL) -> String
+    let save: ([URL]) -> Void
+
+    @State private var found: [URL]?
+    /// Yollar karşılaştırılır; aynı dosyanın URL'leri farklı yazılabilir.
+    @State private var chosen: Set<String> = []
+    @State private var search = ""
+    @State private var problem: String?
+
+    private var visible: [URL] {
+        (found ?? []).filter { search.isEmpty || $0.lastPathComponent.localizedCaseInsensitiveContains(search) }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetHeader(title: "Program Ekle", message: "Yalnızca işaretlediklerin “\(bottle.name)” listesinde görünür.") {
+                BottleTile(glass: .of(bottle.name), size: 52)
+            }
+            HStack {
+                TextField("Ara", text: $search, prompt: Text("Programlarda ara")).textFieldStyle(.roundedBorder).labelsHidden()
+                Button("Dosyadan Ekle…", action: addFile).help("Listede olmayan bir .exe dosyası seç")
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            List(visible, id: \.path) { program in
+                Toggle(isOn: isChosen(program)) {
+                    HStack(spacing: 10) {
+                        ProgramArtwork(program: program, glass: .cherry, size: 28)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(program.deletingPathExtension().lastPathComponent).lineLimit(1)
+                            Text(location(program)).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        }
+                    }
+                    .padding(.leading, 4)
+                }
+                .padding(.vertical, 2)
+            }
+            .overlay {
+                if found == nil {
+                    ProgressView()
+                } else if visible.isEmpty {
+                    Text(search.isEmpty ? "Bu şişede kurulu program bulunamadı." : "Eşleşen program yok.").foregroundStyle(.secondary)
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            if let problem {
+                Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.amberText).padding(10)
+            }
+        }
+        .frame(width: 520, height: 520)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Kaydet") {
+                    save((found ?? []).filter { chosen.contains($0.path) })
+                    dismiss()
+                }
+                .disabled(found == nil)
+            }
+        }
+        .task(load)
+    }
+
+    private func isChosen(_ program: URL) -> Binding<Bool> {
+        Binding { chosen.contains(program.path) } set: {
+            if $0 { chosen.insert(program.path) } else { chosen.remove(program.path) }
+        }
+    }
+
+    @Sendable private func load() async {
+        let root = store.cellar.root, name = bottle.name
+        let result = await Task.detached { Result { try Cellar(root: root).programs(inBottle: name) } }.value
+        // Şişe dışından eklenenler taramada çıkmaz.
+        var all = listed
+        do {
+            all += try result.get().filter { program in !listed.contains { $0.path == program.path } }
+        } catch {
+            problem = error.localizedDescription
+        }
+        chosen = Set(listed.map(\.path))
+        found = all
+    }
+
+    private func addFile() {
+        guard let file = choose("Bir Windows programı (.exe) seç") else { return }
+        guard file.pathExtension.lowercased() == "exe" else {
+            problem = MarascoError.notAProgram(file.lastPathComponent).localizedDescription
+            return
+        }
+        problem = nil
+        if found?.contains(where: { $0.path == file.path }) != true { found = [file] + (found ?? []) }
+        chosen.insert(file.path)
+        search = ""
+    }
+}
+
 struct PackageView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
