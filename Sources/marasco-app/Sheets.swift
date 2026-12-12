@@ -160,7 +160,7 @@ struct ProgramPickerView: View {
 /// Ad ve simge seçimi. Simge, resmi üstüne bırakarak da değiştirilir.
 private struct IdentityFields: View {
     @Binding var program: ListedProgram
-    let nameLabel: String
+    let nameLabel: LocalizedStringKey
     @State private var problem: String?
 
     var body: some View {
@@ -180,7 +180,7 @@ private struct IdentityFields: View {
 
     private func use(_ file: URL) -> Bool {
         guard let icon = ProgramIcon.icns(fromFile: file) else {
-            problem = "“\(file.lastPathComponent)” dosyasından simge okunamadı."
+            problem = String(localized: "“\(file.lastPathComponent)” dosyasından simge okunamadı.")
             return false
         }
         program.icon = icon

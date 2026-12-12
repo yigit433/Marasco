@@ -8,10 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `MARASCO_HOME` and `MARASCO_APPS`. An existing `Application Support/Mahzen` folder stays in use
 - The interface and the icon now use a dark cherry color
 - Programs installed in a bottle are no longer listed automatically; the user chooses which ones appear with
-  **Program Ekle…** (Add Program)
+  **Add Programs…**
 - Bottles can also be moved to the Trash from the sidebar, with a right-click or the Delete key
 
 ### Added
+- Interface in Turkish, English, German, Albanian, Azerbaijani, Spanish, Italian and Russian, with a language setting
 - An About window with the developer, version and license
 - Editing a program's name, icon and launch options; packaged apps use them too
 - Wine engine and bottle management

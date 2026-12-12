@@ -6,7 +6,7 @@ import MarascoCore
     NSApp.activate()
     let alert = NSAlert()
     alert.alertStyle = .critical
-    alert.messageText = "Uygulama açılamadı"
+    alert.messageText = String(localized: "Uygulama açılamadı")
     alert.informativeText = error.localizedDescription
     alert.runModal()
     exit(1)

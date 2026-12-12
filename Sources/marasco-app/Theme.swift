@@ -189,8 +189,8 @@ struct BottleTile: View {
 
 /// Boş durumlar için kemerli karşılama.
 struct Welcome<Actions: View>: View {
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     var glass: Glass?
     @ViewBuilder let actions: Actions
 
@@ -222,8 +222,8 @@ struct Welcome<Actions: View>: View {
 
 /// Açılan pencerelerin başlığı.
 struct SheetHeader<Artwork: View>: View {
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     @ViewBuilder let artwork: Artwork
 
     var body: some View {
@@ -292,13 +292,13 @@ struct ProgramArtwork: View {
 
 /// Başlıklı ayar kutusu.
 struct Panel<Content: View>: View {
-    let title: String
+    let title: LocalizedStringResource
     let symbol: String
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(title, systemImage: symbol).font(.headline)
+            Label { Text(title) } icon: { Image(systemName: symbol) }.font(.headline)
             content
         }
         .padding(16)

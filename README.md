@@ -17,8 +17,8 @@ Marasco (from *marasca*, the sour cherry) runs each Windows program in its own *
 environment, and can turn it into a double-clickable Mac app. It uses [Wine](https://www.winehq.org). The Wine engine and
 graphics components are replaceable parts; all of Marasco's own code is in this repository.
 
-The interface and the command-line output are in Turkish for now. This page gives the Turkish button names next to
-their English meaning.
+The app is available in Turkish, English, German, Albanian, Azerbaijani, Spanish, Italian and Russian. It follows your
+Mac's language; you can choose another one in **Settings** (⌘,). The command-line output is in Turkish for now.
 
 ## Contents
 - [Features](#features)
@@ -79,12 +79,12 @@ open build/Marasco.app
 ```
 
 Then:
-1. Add the Wine archive from **Bileşenler** (Components) at the top right.
+1. Add the Wine archive from **Components** at the top right.
 2. If you need DirectX 10/11, add DXVK in the same place.
 3. Create a bottle with **+**.
-4. Use **Dosyadan Çalıştır…** (Run from File) to choose an installer (`.exe`, `.msi`, `.msp`) or a program.
-5. Use **Program Ekle…** (Add Program) to choose which installed programs appear in the list. In a card's **⋯** menu,
-   **Düzenle…** (Edit) changes its name, icon and launch options, and **Mac Uygulaması Yap…** (Make Mac App) turns it
+4. Use **Run from File…** to choose an installer (`.exe`, `.msi`, `.msp`) or a program.
+5. Use **Add Programs…** to choose which installed programs appear in the list. In a card's **⋯** menu,
+   **Edit…** changes its name, icon and launch options, and **Make Mac App…** turns it
    into a double-clickable app.
 
 To delete a bottle, right-click it in the sidebar or press Delete.

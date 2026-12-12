@@ -39,6 +39,8 @@ kendi kodunun tamamı bu depodadır.
 - **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
 - **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
 - **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
+- **Sekiz dil:** Türkçe, İngilizce, Almanca, Arnavutça, Azerice, İspanyolca, İtalyanca ve Rusça. Uygulama Mac'in
+  dilini izler; **Ayarlar**'dan (⌘,) başka bir dil seçebilirsin. Komut satırı çıktıları şimdilik Türkçedir.
 - **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
 
 ## Durum

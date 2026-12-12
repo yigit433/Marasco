@@ -18,6 +18,12 @@ struct MarascoApp: App {
                 Button("Marasco Hakkında") { showAboutPanel() }
             }
         }
+
+        Settings {
+            SettingsView()
+                .environmentObject(store)
+                .tint(Glass.cherry.accent)
+        }
     }
 }
 
@@ -136,7 +142,7 @@ private struct BottleRow: View {
             BottleTile(glass: .of(bottle.name))
             VStack(alignment: .leading, spacing: 1) {
                 Text(bottle.name).lineLimit(1)
-                Text(count == 0 ? bottle.engine : "\(count) program açık")
+                (count == 0 ? Text(bottle.engine) : Text("\(count) program açık"))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             if count > 0 {

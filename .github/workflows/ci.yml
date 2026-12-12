@@ -15,5 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Testler
         run: ./scripts/test.sh
+      - name: Çeviriler
+        run: ./scripts/check-strings.sh
       - name: Uygulama paketi
         run: ./scripts/build-app.sh

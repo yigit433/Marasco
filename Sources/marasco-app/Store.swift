@@ -42,9 +42,9 @@ final class Store: ObservableObject {
 
     /// İşi arka planda yapar. Başarılıysa true döner, değilse hatayı gösterir.
     @discardableResult
-    func perform(_ message: String, _ work: @escaping @Sendable (Cellar) throws -> Void) async -> Bool {
+    func perform(_ message: LocalizedStringResource, _ work: @escaping @Sendable (Cellar) throws -> Void) async -> Bool {
         guard busy == nil else { return false }
-        busy = message
+        busy = String(localized: message)
         defer { busy = nil }
         let root = cellar.root
         let result = await Task.detached { Result { try work(Cellar(root: root)) } }.value
@@ -82,10 +82,10 @@ final class Store: ObservableObject {
 }
 
 @MainActor
-func choose(_ message: String, folders: Bool = false, files: Bool = true) -> URL? {
+func choose(_ message: LocalizedStringResource, folders: Bool = false, files: Bool = true) -> URL? {
     let panel = NSOpenPanel()
-    panel.message = message
-    panel.prompt = "Seç"
+    panel.message = String(localized: message)
+    panel.prompt = String(localized: "Seç")
     panel.canChooseDirectories = folders
     panel.canChooseFiles = files
     return panel.runModal() == .OK ? panel.url : nil

@@ -67,6 +67,12 @@ extension Cellar {
             // Dock simgesini Wine penceresi gösterir; başlatıcı ikinci bir simge eklemesin.
             "LSUIElement": true,
         ]
+        // Başlatıcının hata pencereleri, paketleyen uygulamanın dilinde açılır.
+        if let language = Bundle.main.preferredLocalizations.first,
+           let strings = Bundle.main.url(forResource: language, withExtension: "lproj") {
+            try fm.copyItem(at: strings, to: resources.appending(path: strings.lastPathComponent))
+            info["CFBundleDevelopmentRegion"] = language
+        }
         if let icon = icon ?? ProgramIcon.icns(fromProgram: program) {
             try icon.write(to: resources.appending(path: "icon.icns"))
             info["CFBundleIconFile"] = "icon"

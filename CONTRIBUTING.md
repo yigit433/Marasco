@@ -24,6 +24,13 @@ export MARASCO_HOME=/tmp/marasco-test
 - **Files are untrusted:** All code that reads an `.exe` checks bounds.
 - New behavior comes with a test. The documents do not say an untested feature "works".
 
+## Translations
+The Turkish text in the code is the key; translations are in `Resources/<language>.lproj/Localizable.strings`. When you
+add or change interface text, update every language and check them with:
+```bash
+./scripts/check-strings.sh
+```
+
 ## Commit rules
 We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): description`. Messages are
 written in English.

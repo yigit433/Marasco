@@ -23,6 +23,13 @@ export MARASCO_HOME=/tmp/marasco-deneme
 - **Dosyalar güvenilmezdir:** `.exe` okuyan her kod sınır denetimi yapar.
 - Yeni davranış için test eklenir. Denenmemiş bir özellik belgelerde "çalışıyor" diye yazılmaz.
 
+## Çeviriler
+Koddaki Türkçe metin anahtardır; çeviriler `Resources/<dil>.lproj/Localizable.strings` dosyalarındadır. Arayüze metin
+ekleyince ya da değiştirince bütün dilleri güncelle ve şununla denetle:
+```bash
+./scripts/check-strings.sh
+```
+
 ## Commit kuralları
 [Conventional Commits](https://www.conventionalcommits.org/tr/v1.0.0/) kullanılır: `tür(kapsam): açıklama`. Mesajlar
 İngilizce yazılır.

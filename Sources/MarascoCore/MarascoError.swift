@@ -16,18 +16,18 @@ public enum MarascoError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidName(let n):
-            "Geçersiz ad: '\(n)'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez."
-        case .alreadyExists(let n): "'\(n)' zaten var."
-        case .notFound(let n): "'\(n)' bulunamadı."
-        case .noWineBinary(let p): "Bu konumda bin/wine bulunamadı: \(p)"
+            String(localized: "Geçersiz ad: '\(n)'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez.")
+        case .alreadyExists(let n): String(localized: "'\(n)' zaten var.")
+        case .notFound(let n): String(localized: "'\(n)' bulunamadı.")
+        case .noWineBinary(let p): String(localized: "Bu konumda bin/wine bulunamadı: \(p)")
         case .rosettaMissing:
-            "Bu motor Intel (x86_64) için derlenmiş ama Rosetta 2 kurulu değil. Kurmak için: softwareupdate --install-rosetta"
-        case .graphicsNotInstalled(let n): "\(n) kurulu değil. Önce: marasco graphics add \(n) <arşiv>"
-        case .invalidGraphics(let p): "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)"
-        case .notAProgram(let n): "'\(n)' bir Windows programı (.exe) değil."
-        case .notRunnable(let n): "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp."
-        case .noFreeDrive: "Boşta sürücü harfi kalmadı."
-        case .commandFailed(let c, let s): "\(c) başarısız oldu (çıkış kodu \(s))."
+            String(localized: "Bu motor Intel (x86_64) için derlenmiş ama Rosetta 2 kurulu değil. Kurmak için: softwareupdate --install-rosetta")
+        case .graphicsNotInstalled(let n): String(localized: "\(n) kurulu değil. Önce: marasco graphics add \(n) <arşiv>")
+        case .invalidGraphics(let p): String(localized: "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)")
+        case .notAProgram(let n): String(localized: "'\(n)' bir Windows programı (.exe) değil.")
+        case .notRunnable(let n): String(localized: "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp.")
+        case .noFreeDrive: String(localized: "Boşta sürücü harfi kalmadı.")
+        case .commandFailed(let c, let s): String(localized: "\(c) başarısız oldu (çıkış kodu \(s)).")
         }
     }
 }

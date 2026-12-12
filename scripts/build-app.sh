@@ -11,6 +11,7 @@ cp "$bin/marasco-app" "$app/Contents/MacOS/Marasco"
 # Komut satırı aracı ayrı klasörde: macOS'ta "Marasco" ve "marasco" aynı dosya sayılır.
 cp "$bin/marasco" "$bin/marasco-launcher" "$app/Contents/Helpers/"
 cp Resources/Marasco.icns LICENSE "$app/Contents/Resources/"
+cp -R Resources/*.lproj "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -21,7 +22,7 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleIconFile</key><string>Marasco</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleDevelopmentRegion</key><string>tr</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>NSHumanReadableCopyright</key><string>© 2026 Yiğit Efe Avcı</string>

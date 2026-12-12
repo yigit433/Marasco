@@ -122,7 +122,7 @@ struct BottleView: View {
 
     private var summary: String {
         var parts = [bottle.engine, bottle.graphics == nil ? "Wine DirectX" : "DXVK"]
-        if !running.isEmpty { parts.append("\(running.count) program açık") }
+        if !running.isEmpty { parts.append(String(localized: "\(running.count) program açık")) }
         return parts.joined(separator: "  ·  ")
     }
 
@@ -172,7 +172,7 @@ struct BottleView: View {
     private var graphicsPanel: some View {
         Panel(title: "Grafik", symbol: "display") {
             Picker("DirectX", selection: graphics) {
-                Text("Wine").tag(Graphics?.none)
+                Text(verbatim: "Wine").tag(Graphics?.none)
                 ForEach(store.installedGraphics, id: \.self) { Text($0.title).tag(Graphics?.some($0)) }
             }
             .disabled(store.busy != nil || !running.isEmpty)
@@ -180,7 +180,7 @@ struct BottleView: View {
         }
     }
 
-    private var graphicsNote: String {
+    private var graphicsNote: LocalizedStringResource {
         if store.installedGraphics.isEmpty { return "DirectX 10 ve 11 oyunları için Bileşenler'den DXVK ekle." }
         if !running.isEmpty { return "Değiştirmek için önce açık programları kapat." }
         return "DirectX 10 ve 11 oyunlarında DXVK'yi seç."
@@ -190,7 +190,7 @@ struct BottleView: View {
         Panel(title: "Paylaşılan klasörler", symbol: "folder") {
             ForEach(drives, id: \.letter) { drive in
                 HStack {
-                    Text("\(drive.letter.uppercased()):").fontWeight(.semibold).monospaced()
+                    Text(verbatim: "\(drive.letter.uppercased()):").fontWeight(.semibold).monospaced()
                     Text(drive.path).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(drive.path)
                     Spacer()
                     Button("Paylaşımı kaldır", systemImage: "minus.circle") {
@@ -273,7 +273,7 @@ struct BottleView: View {
     }
 
     private func pick(installers: Bool = false, _ action: (URL) -> Void) {
-        let message = installers ? "Bir program ya da kurulum dosyası (.exe, .msi, .msp) seç" : "Bir Windows programı (.exe) seç"
+        let message: LocalizedStringResource = installers ? "Bir program ya da kurulum dosyası (.exe, .msi, .msp) seç" : "Bir Windows programı (.exe) seç"
         guard let file = choose(message) else { return }
         _ = accept(file, installers: installers, action)
     }
@@ -295,7 +295,7 @@ struct BottleView: View {
 }
 
 extension Graphics {
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .dxvk: "DXVK (DirectX 10 ve 11)"
         }
