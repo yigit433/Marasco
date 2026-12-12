@@ -2,16 +2,17 @@ import MarascoCore
 import SwiftUI
 
 struct ProgramCard: View {
-    let program: URL
+    let program: ListedProgram
     let location: String
     let isRunning: Bool
     let run: () -> Void
+    let edit: () -> Void
     let package: () -> Void
     let remove: () -> Void
 
     @State private var hovers = false
 
-    private var name: String { program.deletingPathExtension().lastPathComponent }
+    private var name: String { program.name }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -65,9 +66,10 @@ struct ProgramCard: View {
 
     @ViewBuilder private var actions: some View {
         Button("Çalıştır", action: run)
+        Button("Düzenle…", action: edit)
         Button("Mac Uygulaması Yap…", action: package)
         Divider()
-        Button("Finder'da Göster") { NSWorkspace.shared.activateFileViewerSelecting([program]) }
+        Button("Finder'da Göster") { NSWorkspace.shared.activateFileViewerSelecting([program.url]) }
         Button("Listeden Kaldır", action: remove)
     }
 }

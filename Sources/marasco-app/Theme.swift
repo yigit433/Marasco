@@ -240,20 +240,28 @@ struct SheetHeader<Artwork: View>: View {
     }
 }
 
-/// Programın kendi simgesi; yoksa baş harfi.
+/// Kullanıcının seçtiği simge, yoksa programınki, o da yoksa baş harfi.
 struct ProgramArtwork: View {
-    let program: URL
+    let program: ListedProgram
     let glass: Glass
     var size: CGFloat = 48
 
     @State private var icon: NSImage?
+
+    /// Aynı .exe dosyası her görünümde yeniden okunmasın.
+    @MainActor private static let cache = NSCache<NSString, NSImage>()
+
+    private struct Source: Equatable {
+        let path: String
+        let icon: Data?
+    }
 
     var body: some View {
         Group {
             if let icon {
                 Image(nsImage: icon).resizable().interpolation(.high)
             } else {
-                Text(program.lastPathComponent.prefix(1).uppercased())
+                Text(program.name.prefix(1).uppercased())
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Theme.cream)
                     .frame(width: size, height: size)
@@ -262,11 +270,23 @@ struct ProgramArtwork: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-        .task(id: program) {
-            let program = program
-            let data = await Task.detached { ProgramIcon.icns(fromProgram: program) }.value
-            icon = data.flatMap(NSImage.init(data:))
+        .task(id: Source(path: program.id, icon: program.icon)) { await load() }
+    }
+
+    private func load() async {
+        if let custom = program.icon {
+            icon = NSImage(data: custom)
+            return
         }
+        let url = program.url, key = url.path as NSString
+        if let cached = Self.cache.object(forKey: key) {
+            icon = cached
+            return
+        }
+        let image = await Task.detached(priority: .utility) { ProgramIcon.thumbnail(ofProgram: url, side: 128) }.value
+        guard !Task.isCancelled else { return }
+        icon = image.map { NSImage(cgImage: $0, size: .zero) }
+        if let icon { Self.cache.setObject(icon, forKey: key) }
     }
 }
 

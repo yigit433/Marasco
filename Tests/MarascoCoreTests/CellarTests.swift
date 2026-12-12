@@ -134,7 +134,7 @@ final class CellarTests {
         let outside = temp.appending(path: "dis.exe")
         try fm.createDirectory(at: inside.deletingLastPathComponent(), withIntermediateDirectories: true)
         for file in [inside, outside] { try Data("MZ".utf8).write(to: file) }
-        func listed() throws -> [String] { cellar.listedPrograms(of: try cellar.bottle(named: "b")).map(\.lastPathComponent) }
+        func listed() throws -> [String] { cellar.listedPrograms(of: try cellar.bottle(named: "b")).map(\.url.lastPathComponent) }
 
         #expect(try listed().isEmpty)  // Kurulu olsa da seçilmeden görünmez.
         try cellar.setListedPrograms([inside, outside, inside], bottle: "b")
@@ -145,6 +145,37 @@ final class CellarTests {
         try cellar.setListedPrograms([], bottle: "b")
         #expect(try listed().isEmpty)
         #expect(fm.fileExists(atPath: inside.path))
+    }
+
+    @Test func savesProgramSettings() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let bottle = try cellar.createBottle(named: "b", engine: "test")
+        let exe = cellar.prefix(of: bottle).appending(path: "drive_c/stats.exe")
+        try FileManager.default.createDirectory(at: exe.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("MZ".utf8).write(to: exe)
+        try cellar.setListedPrograms([exe], bottle: "b")
+        func listed() throws -> ListedProgram { try #require(cellar.listedPrograms(of: try cellar.bottle(named: "b")).first) }
+        func icons() throws -> Int {
+            try FileManager.default.contentsOfDirectory(atPath: cellar.root.appending(path: "Bottles/b/Icons").path).count
+        }
+        #expect(try listed().name == "stats")
+
+        var program = try listed()
+        (program.name, program.icon, program.arguments) = (" SPSS ", Data("1".utf8), ["-a", "b c"])
+        try cellar.saveSettings(of: program, bottle: "b")
+        #expect(try listed() == ListedProgram(url: try listed().url, name: "SPSS", icon: Data("1".utf8), arguments: ["-a", "b c"]))
+        program.icon = Data("2".utf8)
+        try cellar.saveSettings(of: program, bottle: "b")
+        #expect(try icons() == 1)  // Eski simge dosyası kalmaz.
+
+        try cellar.saveSettings(of: ListedProgram(url: exe), bottle: "b")
+        #expect(try listed().name == "stats" && listed().icon == nil && icons() == 0)
+    }
+
+    @Test func parsesArgumentLine() {
+        #expect(ArgumentLine.split(#"  -w  "C:\Veri Dosyam\a.sav" "" --x="1 2" "#) == ["-w", #"C:\Veri Dosyam\a.sav"#, "", "--x=1 2"])
+        #expect(ArgumentLine.split(" ").isEmpty)
+        for arguments in [["-a", "b c", ""], []] { #expect(ArgumentLine.split(ArgumentLine.join(arguments)) == arguments) }
     }
 
     @Test func createsSignedApp() throws {

@@ -44,12 +44,65 @@ public struct Bottle: Codable, Equatable, Sendable {
     /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.
     /// Eski şişelerde bulunmaz.
     var programs: [String]?
+    /// Programların kullanıcı tarafından değiştirilen ayarları; anahtarlar `programs` ile aynı biçimdedir.
+    var settings: [String: ProgramSettings]?
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name
         self.engine = engine
         self.environment = environment
         self.graphics = graphics
+    }
+}
+
+/// Bir programın kaydedilen ayarları. Değiştirilmemiş olanlar nil kalır.
+struct ProgramSettings: Codable, Equatable, Sendable {
+    var name: String?
+    /// Şişenin Icons klasöründeki dosya.
+    var icon: String?
+    var arguments: [String]?
+}
+
+/// Listede görünen program, ayarları uygulanmış haliyle.
+public struct ListedProgram: Identifiable, Equatable, Sendable {
+    public let url: URL
+    public var name: String
+    /// Kullanıcının seçtiği simge (icns); nil ise programın kendi simgesi kullanılır.
+    public var icon: Data?
+    public var arguments: [String]
+
+    public var id: String { url.path }
+    public static func defaultName(of url: URL) -> String { url.deletingPathExtension().lastPathComponent }
+
+    public init(url: URL, name: String? = nil, icon: Data? = nil, arguments: [String] = []) {
+        self.url = url
+        self.name = name ?? Self.defaultName(of: url)
+        self.icon = icon
+        self.arguments = arguments
+    }
+}
+
+/// Başlatma seçeneklerinin tek satırlık yazımı. Boşluk içeren seçenek çift tırnağa alınır.
+public enum ArgumentLine {
+    public static func split(_ line: String) -> [String] {
+        var result: [String] = [], current = "", quoted = false, started = false
+        for character in line {
+            if character == "\"" {
+                quoted.toggle()
+                started = true
+            } else if character.isWhitespace, !quoted {
+                if started { result.append(current) }
+                (current, started) = ("", false)
+            } else {
+                current.append(character)
+                started = true
+            }
+        }
+        return started ? result + [current] : result
+    }
+
+    public static func join(_ arguments: [String]) -> String {
+        arguments.map { $0.isEmpty || $0.contains(where: \.isWhitespace) ? "\"\($0)\"" : $0 }.joined(separator: " ")
     }
 }
 

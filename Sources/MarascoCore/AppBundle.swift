@@ -25,7 +25,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
 
 extension Cellar {
     /// Programı çift tıklanan bir .app haline getirir. Wine içine gömülmez; uygulama bu depoyu kullanır.
-    public func createApp(named name: String, bottle bottleName: String, program: URL, arguments: [String] = [],
+    public func createApp(named name: String, bottle bottleName: String, program: URL, arguments: [String] = [], icon: Data? = nil,
                           launcher: URL, in folder: URL) throws -> URL {
         try Self.validate(name)
         let bottle = try bottle(named: bottleName)
@@ -67,7 +67,7 @@ extension Cellar {
             // Dock simgesini Wine penceresi gösterir; başlatıcı ikinci bir simge eklemesin.
             "LSUIElement": true,
         ]
-        if let icon = ProgramIcon.icns(fromProgram: program) {
+        if let icon = icon ?? ProgramIcon.icns(fromProgram: program) {
             try icon.write(to: resources.appending(path: "icon.icns"))
             info["CFBundleIconFile"] = "icon"
         }

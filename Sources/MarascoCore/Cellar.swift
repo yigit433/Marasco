@@ -181,23 +181,55 @@ public struct Cellar {
     }
 
     /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
-    public func listedPrograms(of bottle: Bottle) -> [URL] {
+    public func listedPrograms(of bottle: Bottle) -> [ListedProgram] {
         let drive = prefix(of: bottle).appending(path: "drive_c", directoryHint: .isDirectory)
-        return (bottle.programs ?? [])
-            .map { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : drive.appending(path: $0, directoryHint: .notDirectory) }
-            .filter { fm.fileExists(atPath: $0.path) }
-            .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        return (bottle.programs ?? []).compactMap { path in
+            let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : drive.appending(path: path, directoryHint: .notDirectory)
+            guard fm.fileExists(atPath: url.path) else { return nil }
+            let settings = bottle.settings?[path]
+            return ListedProgram(url: url, name: settings?.name,
+                                 icon: settings?.icon.flatMap { try? Data(contentsOf: iconsDir(of: bottle.name).appending(path: $0)) },
+                                 arguments: settings?.arguments ?? [])
+        }
+        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    private func iconsDir(of bottle: String) -> URL {
+        bottlesDir.appending(path: bottle).appending(path: "Icons", directoryHint: .isDirectory)
+    }
+
+    /// Programın bottle.json'daki yolu.
+    private func storedPath(of program: URL, in bottle: Bottle) -> String {
+        let drive = prefix(of: bottle).appending(path: "drive_c").standardizedFileURL.path + "/"
+        let path = program.standardizedFileURL.path
+        return path.hasPrefix(drive) ? String(path.dropFirst(drive.count)) : path
+    }
+
+    /// Programın listedeki adını, simgesini ve başlatma seçeneklerini kaydeder. Programın dosyası değişmez.
+    public func saveSettings(of program: ListedProgram, bottle bottleName: String) throws {
+        var bottle = try bottle(named: bottleName)
+        let path = storedPath(of: program.url, in: bottle)
+        let old = bottle.settings?[path]?.icon
+        let name = program.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var settings = ProgramSettings()
+        if !name.isEmpty, name != ListedProgram.defaultName(of: program.url) { settings.name = name }
+        if !program.arguments.isEmpty { settings.arguments = program.arguments }
+        if let icon = program.icon {
+            let folder = iconsDir(of: bottleName), file = "\(UUID().uuidString).icns"
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            try icon.write(to: folder.appending(path: file), options: .atomic)
+            settings.icon = file
+        }
+        bottle.settings = (bottle.settings ?? [:]).merging([path: settings]) { _, new in new }
+        try save(bottle, to: bottlesDir.appending(path: bottleName).appending(path: "bottle.json"))
+        if let old { try? fm.removeItem(at: iconsDir(of: bottleName).appending(path: old)) }
     }
 
     /// Listede görünecek programları belirler; dosyalara dokunmaz.
     public func setListedPrograms(_ programs: [URL], bottle name: String) throws {
         var bottle = try bottle(named: name)
-        let drive = prefix(of: bottle).appending(path: "drive_c").standardizedFileURL.path + "/"
         var paths: [String] = []
-        for path in programs.map(\.standardizedFileURL.path) {
-            let stored = path.hasPrefix(drive) ? String(path.dropFirst(drive.count)) : path
-            if !paths.contains(stored) { paths.append(stored) }
-        }
+        for path in programs.map({ storedPath(of: $0, in: bottle) }) where !paths.contains(path) { paths.append(path) }
         bottle.programs = paths
         try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }

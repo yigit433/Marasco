@@ -7,9 +7,10 @@ struct BottleView: View {
     /// Onayı, kenar çubuğuyla ortak olduğu için üst görünüm sorar.
     let trash: () -> Void
 
-    @State private var programs: [URL] = []
+    @State private var programs: [ListedProgram] = []
     @State private var drives: [(letter: String, path: String)] = []
-    @State private var packaging: URL?
+    @State private var packaging: ListedProgram?
+    @State private var editing: ListedProgram?
     @State private var picksPrograms = false
     @State private var isDropTarget = false
     /// Sürüklenip bırakılan, onay bekleyen dosya.
@@ -55,6 +56,7 @@ struct BottleView: View {
         } message: { _ in
             Text("“\(bottle.name)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
         }
+        .sheet(item: $editing) { ProgramSettingsView(program: $0, save: saveSettings) }
         .sheet(item: $packaging) { PackageView(bottle: bottle, program: $0) }
         .sheet(isPresented: $picksPrograms) {
             ProgramPickerView(bottle: bottle, listed: programs, location: location, save: list)
@@ -131,7 +133,7 @@ struct BottleView: View {
                 Spacer()
                 Button("Program Ekle…", systemImage: "plus") { picksPrograms = true }
                     .help("Bu listede görünecek programları seç")
-                Button("Dosyadan Uygulama Yap…") { pick { packaging = $0 } }
+                Button("Dosyadan Uygulama Yap…") { pick { packaging = ListedProgram(url: $0) } }
                     .help("Bir .exe dosyasını çift tıklanan Mac uygulamasına çevir")
             }
             if programs.isEmpty {
@@ -150,14 +152,16 @@ struct BottleView: View {
                 }
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 14)], spacing: 14) {
-                    ForEach(programs, id: \.self) { program in
-                        ProgramCard(program: program, location: location(of: program),
-                                    isRunning: running.contains { $0.program == program }) {
-                            store.run(program, in: bottle)
+                    ForEach(programs) { program in
+                        ProgramCard(program: program, location: location(of: program.url),
+                                    isRunning: running.contains { $0.program == program.url }) {
+                            store.run(program.url, arguments: program.arguments, in: bottle)
+                        } edit: {
+                            editing = program
                         } package: {
                             packaging = program
                         } remove: {
-                            list(programs.filter { $0 != program })
+                            list(programs.map(\.url).filter { $0 != program.url })
                         }
                     }
                 }
@@ -258,6 +262,11 @@ struct BottleView: View {
         }
     }
 
+    private func saveSettings(_ program: ListedProgram) {
+        store.attempt { try store.cellar.saveSettings(of: program, bottle: bottle.name) }
+        refresh()
+    }
+
     private func list(_ programs: [URL]) {
         store.attempt { try store.cellar.setListedPrograms(programs, bottle: bottle.name) }
         refresh()
@@ -291,8 +300,4 @@ extension Graphics {
         case .dxvk: "DXVK (DirectX 10 ve 11)"
         }
     }
-}
-
-extension URL: @retroactive Identifiable {
-    public var id: String { absoluteString }
 }

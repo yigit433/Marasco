@@ -11,6 +11,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) düzenini izler.
 - Şişeler kenar çubuğundan da (sağ tık ya da Delete tuşu) Çöp Sepeti'ne taşınabilir
 
 ### Eklendi
+- Programların adını, simgesini ve başlatma seçeneklerini düzenleme; paketlenen uygulamalar da bunları kullanır
 - Wine motoru ve şişe yönetimi
 - Yeni şişelerde Mac klasörlerinin varsayılan olarak kapalı olması ve klasör paylaşımı
 - `.exe` dosyalarını simgeleriyle `.app` haline getiren paketleyici

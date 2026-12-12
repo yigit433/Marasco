@@ -57,18 +57,20 @@ struct ProgramPickerView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
     let bottle: Bottle
-    let listed: [URL]
+    let listed: [ListedProgram]
     let location: (URL) -> String
     let save: ([URL]) -> Void
 
-    @State private var found: [URL]?
+    @State private var found: [ListedProgram]?
     /// Yollar karşılaştırılır; aynı dosyanın URL'leri farklı yazılabilir.
     @State private var chosen: Set<String> = []
     @State private var search = ""
     @State private var problem: String?
 
-    private var visible: [URL] {
-        (found ?? []).filter { search.isEmpty || $0.lastPathComponent.localizedCaseInsensitiveContains(search) }
+    private var visible: [ListedProgram] {
+        (found ?? []).filter { program in
+            search.isEmpty || [program.name, program.url.lastPathComponent].contains { $0.localizedCaseInsensitiveContains(search) }
+        }
     }
 
     var body: some View {
@@ -82,13 +84,13 @@ struct ProgramPickerView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            List(visible, id: \.path) { program in
+            List(visible) { program in
                 Toggle(isOn: isChosen(program)) {
                     HStack(spacing: 10) {
                         ProgramArtwork(program: program, glass: .cherry, size: 28)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(program.deletingPathExtension().lastPathComponent).lineLimit(1)
-                            Text(location(program)).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            Text(program.name).lineLimit(1)
+                            Text(location(program.url)).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                         }
                     }
                     .padding(.leading, 4)
@@ -113,7 +115,7 @@ struct ProgramPickerView: View {
             ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Kaydet") {
-                    save((found ?? []).filter { chosen.contains($0.path) })
+                    save((found ?? []).map(\.url).filter { chosen.contains($0.path) })
                     dismiss()
                 }
                 .disabled(found == nil)
@@ -122,9 +124,9 @@ struct ProgramPickerView: View {
         .task(load)
     }
 
-    private func isChosen(_ program: URL) -> Binding<Bool> {
-        Binding { chosen.contains(program.path) } set: {
-            if $0 { chosen.insert(program.path) } else { chosen.remove(program.path) }
+    private func isChosen(_ program: ListedProgram) -> Binding<Bool> {
+        Binding { chosen.contains(program.id) } set: {
+            if $0 { chosen.insert(program.id) } else { chosen.remove(program.id) }
         }
     }
 
@@ -134,11 +136,11 @@ struct ProgramPickerView: View {
         // Şişe dışından eklenenler taramada çıkmaz.
         var all = listed
         do {
-            all += try result.get().filter { program in !listed.contains { $0.path == program.path } }
+            all += try result.get().filter { program in !listed.contains { $0.id == program.path } }.map { ListedProgram(url: $0) }
         } catch {
             problem = error.localizedDescription
         }
-        chosen = Set(listed.map(\.path))
+        chosen = Set(listed.map(\.id))
         found = all
     }
 
@@ -149,9 +151,77 @@ struct ProgramPickerView: View {
             return
         }
         problem = nil
-        if found?.contains(where: { $0.path == file.path }) != true { found = [file] + (found ?? []) }
+        if found?.contains(where: { $0.id == file.path }) != true { found = [ListedProgram(url: file)] + (found ?? []) }
         chosen.insert(file.path)
         search = ""
+    }
+}
+
+/// Ad ve simge seçimi. Simge, resmi üstüne bırakarak da değiştirilir.
+private struct IdentityFields: View {
+    @Binding var program: ListedProgram
+    let nameLabel: String
+    @State private var problem: String?
+
+    var body: some View {
+        TextField(nameLabel, text: $program.name, prompt: Text(ListedProgram.defaultName(of: program.url)))
+        LabeledContent("Simge") {
+            HStack {
+                ProgramArtwork(program: program, glass: .cherry, size: 40)
+                Button("Değiştir…") {
+                    if let file = choose("Bir resim (PNG, JPEG, icns, ico) ya da simgesi alınacak bir .exe seç") { _ = use(file) }
+                }
+                if program.icon != nil { Button("Özgün Simge") { program.icon = nil } }
+            }
+        }
+        .dropDestination(for: URL.self) { files, _ in files.first.map(use) ?? false }
+        if let problem { Text(problem).font(.callout).foregroundStyle(Theme.amberText) }
+    }
+
+    private func use(_ file: URL) -> Bool {
+        guard let icon = ProgramIcon.icns(fromFile: file) else {
+            problem = "“\(file.lastPathComponent)” dosyasından simge okunamadı."
+            return false
+        }
+        program.icon = icon
+        problem = nil
+        return true
+    }
+}
+
+struct ProgramSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var program: ListedProgram
+    let save: (ListedProgram) -> Void
+
+    @State private var arguments = ""
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetHeader(title: "Programı Düzenle", message: "Listedeki görünümü değişir, programın dosyası aynı kalır.") {
+                ProgramArtwork(program: program, glass: .cherry, size: 52)
+            }
+            Form {
+                IdentityFields(program: $program, nameLabel: "Ad")
+                TextField("Başlatma seçenekleri", text: $arguments, prompt: Text("İsteğe bağlı"))
+                    .help("Programa verilecek seçenekler. Boşluk içerenleri çift tırnağa al.")
+                LabeledContent("Dosya", value: program.url.lastPathComponent)
+            }
+            .formStyle(.grouped)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(width: 460)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Kaydet") {
+                    program.arguments = ArgumentLine.split(arguments)
+                    save(program)
+                    dismiss()
+                }
+            }
+        }
+        .onAppear { arguments = ArgumentLine.join(program.arguments) }
     }
 }
 
@@ -159,18 +229,16 @@ struct PackageView: View {
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
     let bottle: Bottle
-    let program: URL
-
-    @State private var name = ""
+    @State var program: ListedProgram
 
     var body: some View {
         VStack(spacing: 0) {
             SheetHeader(title: "Mac Uygulaması Yap", message: "Programı çift tıklayarak açılan bir uygulamaya çevir.") {
-                ProgramArtwork(program: program, glass: .of(bottle.name), size: 52)
+                ProgramArtwork(program: program, glass: .cherry, size: 52)
             }
             Form {
-                TextField("Uygulama adı", text: $name)
-                LabeledContent("Program", value: program.lastPathComponent)
+                IdentityFields(program: $program, nameLabel: "Uygulama adı")
+                LabeledContent("Program", value: program.url.lastPathComponent)
                 LabeledContent("Şişe", value: bottle.name)
                 Text("Uygulama, ev klasöründeki Uygulamalar'a konur ve yalnızca bu Mac'te çalışır.")
                     .font(.callout).foregroundStyle(.secondary)
@@ -178,24 +246,24 @@ struct PackageView: View {
             .formStyle(.grouped)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(width: 420)
+        .frame(width: 460)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Paketle", action: package).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Paketle", action: package).disabled(program.name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .onAppear { name = program.deletingPathExtension().lastPathComponent }
     }
 
     private func package() {
-        let name = name.trimmingCharacters(in: .whitespaces)
+        let name = program.name.trimmingCharacters(in: .whitespaces)
         let bottle = bottle.name, program = program, launcher = store.launcher
         let folder = URL.homeDirectory.appending(path: "Applications", directoryHint: .isDirectory)
         dismiss()
         Task {
             let done = await store.perform("“\(name)” paketleniyor…") {
-                _ = try $0.createApp(named: name, bottle: bottle, program: program, launcher: launcher, in: folder)
+                _ = try $0.createApp(named: name, bottle: bottle, program: program.url, arguments: program.arguments,
+                                     icon: program.icon, launcher: launcher, in: folder)
             }
             if done { NSWorkspace.shared.activateFileViewerSelecting([folder.appending(path: "\(name).app")]) }
         }

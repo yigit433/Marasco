@@ -6,17 +6,41 @@ import ImageIO
 /// Dosyalar güvenilmez sayılır: her okuma sınır denetiminden geçer, bozuk veride nil döner.
 public enum ProgramIcon {
     public static func icns(fromProgram url: URL) -> Data? {
-        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe),
-              let ico = PEFile(data)?.largestIcon(),
-              let source = CGImageSourceCreateWithData(ico as CFData, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
-        else { return nil }
+        guard let source = source(ofProgram: url), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         return icns(from: image)
+    }
+
+    /// Ekranda göstermek için yalnızca gereken boyutta küçük resim; icns üretmekten çok daha ucuzdur.
+    public static func thumbnail(ofProgram url: URL, side: Int) -> CGImage? {
+        source(ofProgram: url).flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: side,
+        ] as CFDictionary) }
+    }
+
+    /// Resim (PNG, JPEG, icns, ico…) ya da .exe dosyasından icns üretir.
+    public static func icns(fromFile url: URL) -> Data? {
+        if url.pathExtension.lowercased() == "exe" { return icns(fromProgram: url) }
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        // icns ve ico birden çok boyut içerir; en büyüğünü al. Çok büyük fotoğraflar küçültülerek okunur.
+        let width = { (index: Int) in
+            (CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any])?[kCGImagePropertyPixelWidth] as? Int ?? 0
+        }
+        guard let index = (0..<CGImageSourceGetCount(source)).max(by: { width($0) < width($1) }) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, index, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 512,
+        ] as CFDictionary).flatMap(icns(from:))
+    }
+
+    private static func source(ofProgram url: URL) -> CGImageSource? {
+        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe), let ico = PEFile(data)?.largestIcon() else { return nil }
+        return CGImageSourceCreateWithData(ico as CFData, nil)
     }
 
     private static func icns(from image: CGImage) -> Data? {
         // Küçük simgeyi gereksiz büyütme, ama Finder için en az 128 piksel üret.
-        let sizes = [16, 32, 128, 256, 512].filter { $0 <= max(image.width, 128) }
+        let longest = max(image.width, image.height)
+        let sizes = [16, 32, 128, 256, 512].filter { $0 <= max(longest, 128) }
         let output = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(output, "com.apple.icns" as CFString, sizes.count, nil),
               let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
@@ -25,7 +49,9 @@ public enum ProgramIcon {
                                           space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
             else { return nil }
             context.interpolationQuality = .high
-            context.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+            // Kare olmayan resmi ezmeden ortala.
+            let width = CGFloat(size * image.width) / CGFloat(longest), height = CGFloat(size * image.height) / CGFloat(longest)
+            context.draw(image, in: CGRect(x: (CGFloat(size) - width) / 2, y: (CGFloat(size) - height) / 2, width: width, height: height))
             guard let scaled = context.makeImage() else { return nil }
             CGImageDestinationAddImage(destination, scaled, nil)
         }

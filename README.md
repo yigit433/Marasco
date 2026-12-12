@@ -34,7 +34,8 @@ kendi kodunun tamamı bu depodadır.
 
 ## Özellikler
 - **Şişeler:** Programları birbirinden ayrı ortamlarda tutar. Silinen şişe Çöp Sepeti'ne gider.
-- **Kendi listen:** Şişede yalnızca senin seçtiğin programlar görünür.
+- **Kendi listen:** Şişede yalnızca senin seçtiğin programlar görünür; adlarını, simgelerini ve başlatma
+  seçeneklerini değiştirebilirsin.
 - **Mac klasörleri varsayılan olarak kapalı:** Yeni şişeler Masaüstü, Belgeler ve diskin kalanına bağlanmaz.
   İstediğin klasörü sen paylaşırsın.
 - **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.

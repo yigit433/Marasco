@@ -56,9 +56,9 @@ final class Store: ObservableObject {
         return true
     }
 
-    func run(_ program: URL, in bottle: Bottle) {
+    func run(_ program: URL, arguments: [String] = [], in bottle: Bottle) {
         attempt {
-            let invocation = try cellar.invocation(program: program.path, arguments: [], bottleName: bottle.name)
+            let invocation = try cellar.invocation(program: program.path, arguments: arguments, bottleName: bottle.name)
             let entry = Running(bottle: bottle.name, program: program)
             let process = Process()
             process.executableURL = invocation.executable
