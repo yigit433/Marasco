@@ -67,10 +67,12 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
   ```bash
   softwareupdate --install-rosetta
   ```
-- Bir Wine derlemesi, örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
+- Wine: Marasco senin için indirebilir (226 MB, kurulunca yaklaşık 850 MB); istersen başka bir derleme de ekleyebilirsin,
+  örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
 
-Marasco, Wine'ı ya da DXVK'yi kendisi indirmez ve dağıtmaz.
+Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen Gcenx'in GitHub sürümlerinden indirilir ve kaynak
+koddaki SHA-256 ile karşılaştırılır.
 
 ## Kurulum
 ### İndirme
@@ -93,7 +95,7 @@ open build/Marasco.app
 ```
 
 ### İlk adımlar
-1. Sağ üstteki **Bileşenler**'den Wine arşivini ekle.
+1. Açılış ekranında **Wine İndir ve Kur**'u seç. Kendi derlemeni kullanacaksan sağ üstteki **Bileşenler**'den ekle.
 2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
 3. **+** ile bir şişe oluştur.
 4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
@@ -112,7 +114,7 @@ Baştan sona bir örnek:
 
 ```bash
 marasco doctor
-marasco engine add wine-11.23 ~/Downloads/wine-devel-11.23-macos-x64.tar.xz
+marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
 marasco bottle create oyunlar wine-11.23
 marasco bottle graphics oyunlar dxvk
@@ -124,6 +126,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | Komut | İşlevi |
 |---|---|
 | `doctor` | Sistemi denetler |
+| `engine install` | Denenmiş Wine derlemesini indirir ve kurar |
 | `engine add <ad> <klasör\|arşiv>` | Wine motoru ekler |
 | `engine list` | Motorları listeler |
 | `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |

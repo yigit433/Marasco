@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+### Added
+- Wine can be downloaded and installed from the welcome screen, **Components** or `marasco engine install`. The file is
+  checked against a SHA-256 in the source code, and the download can be canceled in the app
+
+### Fixed
+- Adding an engine now cleans up the hidden folder left behind when an earlier attempt was interrupted
+
 ## [0.3.0] - 2026-12-13
 ### Added
 - Automatic update checks: the app looks for a new version on GitHub at most once a day, asks, then downloads, verifies and

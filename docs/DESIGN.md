@@ -30,6 +30,12 @@ therefore converted to the form `\\?\unix\Users\...`. Since this needs no drive 
 shared with the bottle, and files next to the package are still found. An installer cannot be packaged as an `.app`; the
 program it installs is packaged instead.
 
+## Downloading Wine
+The app and `marasco engine install` download one pinned build: the URL and SHA-256 are in `Download.wine`. A newer Wine is
+offered only after it has been tried with Marasco and the values have been changed. The archive comes directly from Gcenx's
+GitHub releases; Marasco does not host or repackage it. Downloads made by the app do not get macOS's quarantine flag, so
+the pinned SHA-256 is what ties the file to the build that was chosen.
+
 ## Updates
 The app reads GitHub's `releases/latest` and installs the asset named `Marasco-<version>-arm64.zip`. Before replacing
 itself it checks the SHA-256 that GitHub reports for the file, the code signature's integrity, the bundle identifier and

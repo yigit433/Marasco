@@ -67,10 +67,12 @@ The project is in early development, and not every Windows program works. These 
   ```bash
   softwareupdate --install-rosetta
   ```
-- A Wine build, for example [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
+- Wine: Marasco can download it for you (226 MB, about 850 MB installed), or you can add another build, for example from
+  [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - Optional: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), the archive **without** `builtin` in its name
 
-Marasco does not download or distribute Wine or DXVK.
+Marasco does not include Wine or DXVK. When you choose to install Wine, it is downloaded from Gcenx's GitHub releases and
+checked against a SHA-256 in the source code.
 
 ## Installation
 ### Download
@@ -94,8 +96,9 @@ open build/Marasco.app
 ```
 
 ### First steps
-1. Add the Wine archive from **Components** at the top right.
-2. If you need DirectX 10/11, add DXVK in the same place.
+1. Choose **Download and Install Wine** on the welcome screen. To use your own build, add it from **Components** at the top
+   right.
+2. If you need DirectX 10/11, add DXVK in **Components**.
 3. Create a bottle with **+**.
 4. Use **Run from File…** to choose an installer (`.exe`, `.msi`, `.msp`) or a program.
 5. Use **Add Programs…** to choose which installed programs appear in the list. In a card's **⋯** menu,
@@ -115,7 +118,7 @@ A complete example:
 
 ```bash
 marasco doctor
-marasco engine add wine-11.23 ~/Downloads/wine-devel-11.23-macos-x64.tar.xz
+marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
 marasco bottle create games wine-11.23
 marasco bottle graphics games dxvk
@@ -127,6 +130,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | Command | What it does |
 |---|---|
 | `doctor` | Checks the system |
+| `engine install` | Downloads and installs the tested Wine build |
 | `engine add <name> <folder\|archive>` | Adds a Wine engine |
 | `engine list` | Lists engines |
 | `graphics add dxvk <folder\|archive>` | Adds DXVK |
