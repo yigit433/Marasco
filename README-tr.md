@@ -42,11 +42,11 @@ kendi kodunun tamamı bu depodadır.
 - **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
 - **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
 - **Sekiz dil:** Türkçe, İngilizce, Almanca, Arnavutça, Azerice, İspanyolca, İtalyanca ve Rusça. Uygulama Mac'in
-  dilini izler; **Ayarlar**'dan (⌘,) başka bir dil seçebilirsin. Komut satırı çıktıları şimdilik Türkçedir.
+  dilini izler; **Ayarlar**'dan (⌘,) başka bir dil seçebilirsin. Komut satırı aracı da aynı dili kullanır.
 - **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
 
 ## Durum
-Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Intel) ile elde edilen sonuçlar:
+Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M4 Pro, macOS 26.6 ve Wine 11.23 (Intel) ile elde edilen sonuçlar:
 
 | Alan | Durum |
 |---|---|
@@ -137,6 +137,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 |---|---|
 | `MARASCO_HOME` | `~/Library/Application Support/Marasco` |
 | `MARASCO_APPS` (yalnızca komut satırı) | `~/Applications` |
+| `MARASCO_LANG` (yalnızca komut satırı): `tr`, `en`, `de`, `sq`, `az`, `es`, `it` ya da `ru` | Uygulamanın dili |
 
 Wine ve DXVK'nin kendi değişkenleri de (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVEL`…) geçerlidir.
 

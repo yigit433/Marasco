@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+### Added
+- The command-line tool speaks the same eight languages as the app. It follows the language chosen in the app's settings,
+  then the Mac's language; `MARASCO_LANG` overrides both
+
+### Fixed
+- Error windows of apps packaged from the command line were always in Turkish
+
 ## [0.1.0] - 2026-12-12
 ### Changed
 - The app is now called Marasco instead of Mahzen: the command is `marasco` and the environment variables are

@@ -20,7 +20,7 @@ environment, and can turn it into a double-clickable Mac app. It uses [Wine](htt
 graphics components are replaceable parts; all of Marasco's own code is in this repository.
 
 The app is available in Turkish, English, German, Albanian, Azerbaijani, Spanish, Italian and Russian. It follows your
-Mac's language; you can choose another one in **Settings** (⌘,). The command-line output is in Turkish for now.
+Mac's language; you can choose another one in **Settings** (⌘,). The command-line tool uses the same language.
 
 ## Contents
 - [Features](#features)
@@ -46,7 +46,7 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
 - **App and command line:** Both use the same core.
 
 ## Status
-The project is in early development. These results are from an M4 Pro with macOS 26.6 and Wine 11.23 (Intel):
+The project is in early development, and not every Windows program works. These results are from an M4 Pro with macOS 26.6 and Wine 11.23 (Intel):
 
 | Area | Status |
 |---|---|
@@ -139,6 +139,7 @@ marasco app create "My Game" games ~/Games/game.exe
 |---|---|
 | `MARASCO_HOME` | `~/Library/Application Support/Marasco` |
 | `MARASCO_APPS` (command line only) | `~/Applications` |
+| `MARASCO_LANG` (command line only): `tr`, `en`, `de`, `sq`, `az`, `es`, `it` or `ru` | The app's language |
 
 Wine's and DXVK's own variables (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVEL`…) also work.
 
