@@ -80,7 +80,7 @@ struct ProgramPickerView: View {
             }
             HStack {
                 TextField("Ara", text: $search, prompt: Text("Programlarda ara")).textFieldStyle(.roundedBorder).labelsHidden()
-                Button("Dosyadan Ekle…", action: addFile).help("Listede olmayan bir .exe dosyası seç")
+                Button("Dosyadan Ekle…", action: addFile).tint(.primary).help("Listede olmayan bir .exe dosyası seç")
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -173,6 +173,7 @@ private struct IdentityFields: View {
                 }
                 if program.icon != nil { Button("Özgün Simge") { program.icon = nil } }
             }
+            .tint(.primary)
         }
         .dropDestination(for: URL.self) { files, _ in files.first.map(use) ?? false }
         if let problem { Text(problem).font(.callout).foregroundStyle(Theme.amberText) }
@@ -304,7 +305,7 @@ struct ComponentsView: View {
         Form {
             Section("Wine motorları") {
                 ForEach(store.engines, id: \.name) { installed($0.name) }
-                Button("Motor Ekle…", action: addEngine)
+                Button("Motor Ekle…", action: addEngine).tint(.primary)
                 Link("Wine derlemelerini indir (Gcenx, GitHub)",
                      destination: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases")!)
             }
@@ -312,7 +313,7 @@ struct ComponentsView: View {
                 if store.installedGraphics.contains(.dxvk) {
                     installed("DXVK")
                 } else {
-                    Button("DXVK Ekle…", action: addDXVK)
+                    Button("DXVK Ekle…", action: addDXVK).tint(.primary)
                     Link("DXVK-macOS'u indir (adında “builtin” olmayan arşiv)",
                          destination: URL(string: "https://github.com/Gcenx/DXVK-macOS/releases")!)
                 }

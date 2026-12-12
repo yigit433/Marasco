@@ -30,6 +30,7 @@ struct BottleView: View {
                     foldersPanel
                 }
             }
+            .tint(.primary)  // Vişne rengi yazı, koyu düğmelerin üstünde okunmuyor.
             .padding(.horizontal, 20)
             .padding(.top, 4)
             .padding(.bottom, 20)
@@ -48,6 +49,7 @@ struct BottleView: View {
                 Divider()
                 Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trash() }
             }
+            .tint(.primary)
             .disabled(store.busy != nil)
         }
         .confirmationDialog("“\(dropped?.lastPathComponent ?? "")” çalıştırılsın mı?", isPresented: confirmsDrop,

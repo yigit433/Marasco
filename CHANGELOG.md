@@ -21,3 +21,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Opening `.msi` and `.msp` installers
 - DXVK support per bottle
 - SwiftUI interface and the `marasco` command-line tool
+
+### Fixed
+- Secondary buttons were hard to read, with dark cherry text on a dark background

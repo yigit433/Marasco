@@ -41,7 +41,7 @@ struct SettingsView: View {
             }
             if needsReopen {
                 LabeledContent {
-                    Button("Yeniden Aç", action: reopen).disabled(isBusy)
+                    Button("Yeniden Aç", action: reopen).tint(.primary).disabled(isBusy)
                 } label: {
                     Text(isBusy ? "Yeniden açmadan önce açık programları kapat." : "Yeni dil, Marasco yeniden açılınca geçerli olur.")
                 }
