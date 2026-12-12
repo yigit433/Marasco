@@ -287,8 +287,7 @@ struct ComponentsView: View {
             }
             form
         }
-        .disabled(store.busy != nil)
-        .frame(width: 480, height: 460)
+        .frame(width: 480, height: 480)
         .errorAlert(store)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
@@ -305,10 +304,19 @@ struct ComponentsView: View {
         Form {
             Section("Wine motorları") {
                 ForEach(store.engines, id: \.name) { installed($0.name) }
-                Button("Motor Ekle…", action: addEngine).tint(.primary)
-                Link("Wine derlemelerini indir (Gcenx, GitHub)",
+                if !store.hasRecommendedWine {
+                    LabeledContent {
+                        Button("İndir ve Kur") { Task { await store.installWine() } }.tint(.primary)
+                    } label: {
+                        Text(verbatim: "Wine \(Download.wine.version)")
+                        Text("Gcenx'in GitHub'daki derlemesi, \(Download.wine.size.formatted(.byteCount(style: .file))).")
+                    }
+                }
+                Button("Dosyadan Motor Ekle…", action: addEngine).tint(.primary)
+                Link("Diğer Wine derlemeleri (Gcenx, GitHub)",
                      destination: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases")!)
             }
+            .disabled(store.busy != nil)
             Section("Grafik") {
                 if store.installedGraphics.contains(.dxvk) {
                     installed("DXVK")
@@ -318,12 +326,8 @@ struct ComponentsView: View {
                          destination: URL(string: "https://github.com/Gcenx/DXVK-macOS/releases")!)
                 }
             }
-            if let busy = store.busy {
-                HStack {
-                    ProgressView().controlSize(.small)
-                    Text(busy)
-                }
-            }
+            .disabled(store.busy != nil)
+            if store.busy != nil { BusyStatus() }
         }
         .formStyle(.grouped)
     }

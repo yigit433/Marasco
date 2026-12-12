@@ -10,6 +10,7 @@ func usage() -> String {
     let folder = text("<klasör>"), source = text("<klasör|arşiv>"), letter = text("<harf>")
     let commands = [
         ("doctor", text("Sistemi denetle")),
+        ("engine install", text("Wine \(Download.wine.version) indir ve kur")),
         ("engine add \(name) \(source)", text("Wine motoru ekle")),
         ("engine list", text("Motorları listele")),
         ("graphics add dxvk \(source)", text("DXVK'yi (DirectX 10/11 → Vulkan) ekle")),
@@ -77,6 +78,18 @@ do {
         try doctor(cellar)
     case ("engine", "list", 2):
         for engine in try cellar.engines() { print(engine.name) }
+    case ("engine", "install", 2):
+        let wine = Download.wine
+        guard try !cellar.engines().contains(where: { $0.name == wine.name }) else { throw MarascoError.alreadyExists(wine.name) }
+        let archive = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).tar.xz")
+        defer { try? FileManager.default.removeItem(at: archive) }
+        let showsProgress = isatty(STDERR_FILENO) == 1
+        try await wine.fetch(to: archive) { value in
+            if showsProgress { FileHandle.standardError.write(Data("\r\(Int(value * 100))%".utf8)) }
+        }
+        if showsProgress { FileHandle.standardError.write(Data("\r".utf8)) }
+        try cellar.addEngine(from: archive, name: wine.name)
+        print(text("Motor eklendi: \(wine.name)"))
     case ("engine", "add", 4):
         try cellar.addEngine(from: URL(fileURLWithPath: args[3]), name: args[2])
         print(text("Motor eklendi: \(args[2])"))

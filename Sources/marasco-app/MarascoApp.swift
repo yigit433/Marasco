@@ -68,17 +68,14 @@ struct ContentView: View {
                 }
         }
         .safeAreaInset(edge: .bottom) {
-            if let busy = store.busy {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text(busy)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(.regularMaterial, in: .capsule)
-                .overlay { Capsule().strokeBorder(.separator) }
-                .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-                .padding(.bottom, 14)
+            if store.busy != nil {
+                BusyStatus()
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: .capsule)
+                    .overlay { Capsule().strokeBorder(.separator) }
+                    .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+                    .padding(.bottom, 14)
             }
         }
         .confirmationDialog("“\(trashing ?? "")” Çöp Sepeti'ne taşınsın mı?", isPresented: confirmsTrash,
@@ -120,8 +117,13 @@ struct ContentView: View {
             Welcome(title: "Rosetta 2 gerekli",
                     message: "Terminal'de şu komutu çalıştırıp lisansı kabul et:\nsoftwareupdate --install-rosetta") {}
         } else if store.engines.isEmpty {
-            Welcome(title: "Marasco'ya hoş geldin", message: "Windows programlarını çalıştırmak için önce bir Wine motoru ekle.") {
-                Button("Bileşenleri Aç") { showsComponents = true }.buttonStyle(.borderedProminent)
+            Welcome(title: "Marasco'ya hoş geldin", message: "Windows programlarını çalıştırmak için önce Wine gerekir.") {
+                Button("Wine \(Download.wine.version) İndir ve Kur") { Task { await store.installWine() } }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(store.busy != nil)
+                Text("Gcenx'in GitHub'daki derlemesi, \(Download.wine.size.formatted(.byteCount(style: .file))).")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Elimde Wine var…") { showsComponents = true }.buttonStyle(.link)
             }
         } else if let bottle = store.bottles.first(where: { $0.name == selection }) {
             BottleView(bottle: bottle) { trashing = bottle.name }.id(bottle.name)
@@ -132,6 +134,25 @@ struct ContentView: View {
                 Button("Yeni Şişe") { showsNewBottle = true }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.busy != nil)
+            }
+        }
+    }
+}
+
+/// Süren işin açıklaması; indirmelerde yüzde ve iptal düğmesi de gösterir.
+struct BusyStatus: View {
+    @EnvironmentObject private var store: Store
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let progress = store.progress {
+                ProgressView(value: progress).frame(width: 90)
+                Text(store.busy ?? "")
+                Text(progress.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit().foregroundStyle(.secondary)
+                Button("Vazgeç") { store.cancelDownload() }.controlSize(.small).tint(.primary)
+            } else {
+                ProgressView().controlSize(.small)
+                Text(store.busy ?? "")
             }
         }
     }

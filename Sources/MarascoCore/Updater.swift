@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// GitHub'da yayınlanmış bir Marasco sürümü.
@@ -61,8 +60,7 @@ public enum Updater {
 
     static func install(archive: URL, of release: Release, over app: URL) throws {
         let fm = FileManager.default
-        let hash = SHA256.hash(data: try Data(contentsOf: archive)).map { String(format: "%02x", $0) }.joined()
-        guard hash == release.sha256.lowercased() else { throw MarascoError.updateInvalid }
+        guard try Download.sha256(of: archive) == release.sha256.lowercased() else { throw MarascoError.updateInvalid }
 
         // Aynı diskte aç ki son adım tek bir yer değiştirme olsun.
         let staging = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)

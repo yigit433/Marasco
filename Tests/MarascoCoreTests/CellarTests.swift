@@ -289,6 +289,16 @@ final class CellarTests {
         }
     }
 
+    @Test func removesAbandonedEngines() throws {
+        let fm = FileManager.default
+        let engines = cellar.root.appending(path: "Engines")
+        let old = engines.appending(path: ".\(UUID().uuidString)"), recent = engines.appending(path: ".\(UUID().uuidString)")
+        for folder in [old, recent] { try fm.createDirectory(at: folder, withIntermediateDirectories: true) }
+        try fm.setAttributes([.creationDate: Date(timeIntervalSinceNow: -7200)], ofItemAtPath: old.path)
+        try cellar.addEngine(from: fakeEngine(), name: "w")
+        #expect(!fm.fileExists(atPath: old.path) && fm.fileExists(atPath: recent.path))
+    }
+
     @Test func detectsArchitecture() throws {
         let intel = temp.appending(path: "intel")
         try Data([0xCF, 0xFA, 0xED, 0xFE, 0x07, 0, 0, 0x01]).write(to: intel)

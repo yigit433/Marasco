@@ -43,6 +43,7 @@ public struct Cellar {
 
         // Önce geçici klasörde hazırla ki yarım kalan işlem bozuk motor bırakmasın.
         try fm.createDirectory(at: enginesDir, withIntermediateDirectories: true)
+        removeAbandonedEngines()
         let staging = enginesDir.appending(path: ".\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? fm.removeItem(at: staging) }
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -55,6 +56,16 @@ public struct Cellar {
         try save(engine, to: staging.appending(path: "engine.json"))
         try fm.moveItem(at: staging, to: destination)
         return engine
+    }
+
+    /// Ekleme sürerken kapanan uygulamanın bıraktığı geçici klasörleri siler. Yeniler, süren başka bir eklemeye ait olabilir.
+    private func removeAbandonedEngines() {
+        let items = (try? fm.contentsOfDirectory(at: enginesDir, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        for item in items where UUID(uuidString: String(item.lastPathComponent.dropFirst())) != nil
+            && item.lastPathComponent.hasPrefix(".") {
+            let created = try? item.resourceValues(forKeys: [.creationDateKey]).creationDate
+            if let created, created.timeIntervalSinceNow < -60 * 60 { try? fm.removeItem(at: item) }
+        }
     }
 
     /// Klasörü kopyalar ya da tar arşivini açar.

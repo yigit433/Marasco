@@ -17,10 +17,13 @@ final class Store: ObservableObject {
     @Published private(set) var needsRosetta = false
     /// Süren işin açıklaması; nil ise boşta.
     @Published private(set) var busy: String?
+    /// Süren indirmenin 0 ile 1 arasındaki ilerlemesi; indirme yoksa nil.
+    @Published private(set) var progress: Double?
     @Published private(set) var errorMessage: String?
     @Published var showsError = false
 
     let cellar = Cellar.standard()
+    private var download: Task<Void, any Error>?
 
     func reload() {
         needsRosetta = Host.isAppleSilicon && !Host.isRosettaInstalled
@@ -55,6 +58,35 @@ final class Store: ObservableObject {
         }
         return true
     }
+
+    /// Arayüzden kurulan Wine var mı? Aynı arşivi elle ekleyenlere ikinci kez önerilmez.
+    var hasRecommendedWine: Bool {
+        engines.contains { $0.name == Download.wine.name || $0.name.hasPrefix("wine-devel-\(Download.wine.version)") }
+    }
+
+    func installWine() async {
+        guard busy == nil else { return }
+        let wine = Download.wine
+        let archive = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).tar.xz")
+        defer { try? FileManager.default.removeItem(at: archive) }
+        busy = String(localized: "Wine indiriliyor…")
+        progress = 0
+        let task = Task.detached {
+            try await wine.fetch(to: archive) { value in
+                Task { @MainActor in if self.progress != nil { self.progress = value } }
+            }
+        }
+        download = task
+        let result = await task.result
+        (busy, progress, download) = (nil, nil, nil)
+        switch result {
+        case .success: await perform("Motor ekleniyor…") { try $0.addEngine(from: archive, name: wine.name) }
+        case .failure(is CancellationError): break
+        case .failure(let error): show(error)
+        }
+    }
+
+    func cancelDownload() { download?.cancel() }
 
     func run(_ program: URL, arguments: [String] = [], in bottle: Bottle) {
         attempt {
