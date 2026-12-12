@@ -12,6 +12,7 @@ let package = Package(
         .target(name: "MahzenCore"),
         .executableTarget(name: "mahzen-cli", dependencies: ["MahzenCore"]),
         .executableTarget(name: "mahzen-launcher", dependencies: ["MahzenCore"]),
+        .executableTarget(name: "mahzen-app", dependencies: ["MahzenCore"]),
         .testTarget(name: "MahzenCoreTests", dependencies: ["MahzenCore"]),
     ]
 )
