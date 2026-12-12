@@ -4,14 +4,18 @@ set -e
 cd "$(dirname "$0")/.."
 keys=$(mktemp -d)
 trap 'rm -rf "$keys"' EXIT
-swift build --scratch-path "$keys/build" \
-    -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$keys" >"$keys/log" 2>&1 ||
-    { cat "$keys/log"; exit 1; }
+# Her hedefin metinleri ayrı klasöre: aynı adlı dosyalar (main.swift) birbirinin çıktısını ezmesin.
+for target in marasco-app marasco-cli marasco-launcher; do
+    mkdir "$keys/$target"
+    swift build --target "$target" --scratch-path "$keys/build" \
+        -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$keys/$target" >"$keys/log" 2>&1 ||
+        { cat "$keys/log"; exit 1; }
+done
 python3 - "$keys" <<'P'
 import glob, json, plistlib, re, subprocess, sys
 
 used = set()
-for path in glob.glob(sys.argv[1] + "/*.stringsdata"):
+for path in glob.glob(sys.argv[1] + "/marasco-*/*.stringsdata"):
     with open(path) as file:
         for entries in json.load(file).get("tables", {}).values():
             used |= {entry["key"] for entry in entries}

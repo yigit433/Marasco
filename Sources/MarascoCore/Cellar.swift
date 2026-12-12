@@ -282,12 +282,13 @@ public struct Cellar {
         else { throw MarascoError.invalidName(name) }
     }
 
-    func run(_ invocation: Invocation) throws {
+    func run(_ invocation: Invocation, quiet: Bool = false) throws {
         let process = Process()
         process.executableURL = invocation.executable
         process.arguments = invocation.arguments
         process.environment = invocation.environment
         process.currentDirectoryURL = invocation.workingDirectory
+        if quiet { process.standardError = FileHandle.nullDevice }
         try process.run()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {

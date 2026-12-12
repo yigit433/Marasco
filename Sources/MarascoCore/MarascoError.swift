@@ -16,18 +16,18 @@ public enum MarascoError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidName(let n):
-            String(localized: "Geçersiz ad: '\(n)'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez.")
-        case .alreadyExists(let n): String(localized: "'\(n)' zaten var.")
-        case .notFound(let n): String(localized: "'\(n)' bulunamadı.")
-        case .noWineBinary(let p): String(localized: "Bu konumda bin/wine bulunamadı: \(p)")
+            String(localized: "Geçersiz ad: '\(n)'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez.", bundle: Translations.bundle)
+        case .alreadyExists(let n): String(localized: "'\(n)' zaten var.", bundle: Translations.bundle)
+        case .notFound(let n): String(localized: "'\(n)' bulunamadı.", bundle: Translations.bundle)
+        case .noWineBinary(let p): String(localized: "Bu konumda bin/wine bulunamadı: \(p)", bundle: Translations.bundle)
         case .rosettaMissing:
-            String(localized: "Bu motor Intel (x86_64) için derlenmiş ama Rosetta 2 kurulu değil. Kurmak için: softwareupdate --install-rosetta")
-        case .graphicsNotInstalled(let n): String(localized: "\(n) kurulu değil. Önce: marasco graphics add \(n) <arşiv>")
-        case .invalidGraphics(let p): String(localized: "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)")
-        case .notAProgram(let n): String(localized: "'\(n)' bir Windows programı (.exe) değil.")
-        case .notRunnable(let n): String(localized: "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp.")
-        case .noFreeDrive: String(localized: "Boşta sürücü harfi kalmadı.")
-        case .commandFailed(let c, let s): String(localized: "\(c) başarısız oldu (çıkış kodu \(s)).")
+            String(localized: "Bu motor Intel (x86_64) için derlenmiş ama Rosetta 2 kurulu değil. Kurmak için: softwareupdate --install-rosetta", bundle: Translations.bundle)
+        case .graphicsNotInstalled(let n): String(localized: "\(n) kurulu değil. Önce: marasco graphics add \(n) <arşiv>", bundle: Translations.bundle)
+        case .invalidGraphics(let p): String(localized: "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)", bundle: Translations.bundle)
+        case .notAProgram(let n): String(localized: "'\(n)' bir Windows programı (.exe) değil.", bundle: Translations.bundle)
+        case .notRunnable(let n): String(localized: "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp.", bundle: Translations.bundle)
+        case .noFreeDrive: String(localized: "Boşta sürücü harfi kalmadı.", bundle: Translations.bundle)
+        case .commandFailed(let c, let s): String(localized: "\(c) başarısız oldu (çıkış kodu \(s)).", bundle: Translations.bundle)
         }
     }
 }

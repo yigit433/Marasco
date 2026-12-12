@@ -67,11 +67,10 @@ extension Cellar {
             // Dock simgesini Wine penceresi gösterir; başlatıcı ikinci bir simge eklemesin.
             "LSUIElement": true,
         ]
-        // Başlatıcının hata pencereleri, paketleyen uygulamanın dilinde açılır.
-        if let language = Bundle.main.preferredLocalizations.first,
-           let strings = Bundle.main.url(forResource: language, withExtension: "lproj") {
+        // Başlatıcının hata pencereleri, paketlendiği dilde açılır.
+        if let strings = Translations.folder {
             try fm.copyItem(at: strings, to: resources.appending(path: strings.lastPathComponent))
-            info["CFBundleDevelopmentRegion"] = language
+            info["CFBundleDevelopmentRegion"] = strings.deletingPathExtension().lastPathComponent
         }
         if let icon = icon ?? ProgramIcon.icns(fromProgram: program) {
             try icon.write(to: resources.appending(path: "icon.icns"))
@@ -80,9 +79,10 @@ extension Cellar {
         try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
             .write(to: contents.appending(path: "Info.plist"))
 
+        // codesign her seferinde "replacing existing signature" yazar; sonucu çıkış kodundan anlarız.
         try run(Invocation(executable: URL(fileURLWithPath: "/usr/bin/codesign"),
                            arguments: ["--force", "--sign", "-", draft.path],
-                           environment: ProcessInfo.processInfo.environment))
+                           environment: ProcessInfo.processInfo.environment), quiet: true)
         try fm.moveItem(at: draft, to: app)
         return app
     }

@@ -1,25 +1,37 @@
 import Foundation
 import MarascoCore
 
-let usage = """
-    Marasco: Windows programlarını macOS'ta çalıştırır.
+func text(_ message: String.LocalizationValue) -> String {
+    String(localized: message, bundle: Translations.bundle)
+}
 
-    marasco doctor                          Sistemi denetle
-    marasco engine add <ad> <klasör|arşiv>  Wine motoru ekle
-    marasco engine list                     Motorları listele
-    marasco bottle create <ad> <motor>      Yeni şişe oluştur
-    marasco bottle list                     Şişeleri listele
-    marasco bottle trash <ad>               Şişeyi Çöp Sepeti'ne taşı
-    marasco bottle drives <ad>              Şişenin gördüğü Mac klasörlerini listele
-    marasco bottle share <ad> <klasör>      Mac klasörünü şişeyle paylaş
-    marasco bottle unshare <ad> <harf>      Paylaşımı kaldır
-    marasco graphics add dxvk <klasör|arşiv>
-                                           DXVK'yi (DirectX 10/11 → Vulkan) ekle
-    marasco bottle graphics <ad> dxvk|wine  Şişenin DirectX bileşenini seç
-    marasco run <şişe> <program> [args...]  Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır
-    marasco app create <ad> <şişe> <exe> [args...]
-                                           Çift tıklanan .app oluştur (~/Applications)
-    """
+func usage() -> String {
+    let name = text("<ad>"), bottle = text("<şişe>"), engine = text("<motor>"), program = text("<program>")
+    let folder = text("<klasör>"), source = text("<klasör|arşiv>"), letter = text("<harf>")
+    let commands = [
+        ("doctor", text("Sistemi denetle")),
+        ("engine add \(name) \(source)", text("Wine motoru ekle")),
+        ("engine list", text("Motorları listele")),
+        ("graphics add dxvk \(source)", text("DXVK'yi (DirectX 10/11 → Vulkan) ekle")),
+        ("bottle create \(name) \(engine)", text("Yeni şişe oluştur")),
+        ("bottle list", text("Şişeleri listele")),
+        ("bottle graphics \(bottle) dxvk|wine", text("Şişenin DirectX bileşenini seç")),
+        ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
+        ("bottle drives \(bottle)", text("Şişenin gördüğü Mac klasörlerini listele")),
+        ("bottle unshare \(bottle) \(letter)", text("Klasör paylaşımını kaldır")),
+        ("bottle trash \(bottle)", text("Şişeyi Çöp Sepeti'ne taşı")),
+        ("run \(bottle) \(program) [args...]", text("Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır")),
+        ("app create \(name) \(bottle) <exe> [args...]", text("Çift tıklanan .app oluştur (~/Applications)")),
+    ]
+    return "Marasco: \(text("Windows programlarını Mac'te çalıştırır."))\n\n"
+        + columns(commands.map { ("  marasco \($0)", $1) })
+}
+
+/// İkinci sütunu, dildeki en uzun ilk sütuna göre hizalar.
+func columns(_ rows: [(String, String)]) -> String {
+    let width = (rows.map(\.0.count).max() ?? 0) + 2
+    return rows.map { $0 + String(repeating: " ", count: width - $0.count) + $1 }.joined(separator: "\n")
+}
 
 func fail(_ message: String, code: Int32 = 1) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
@@ -29,24 +41,31 @@ func fail(_ message: String, code: Int32 = 1) -> Never {
 /// Bu süreci Wine ile değiştirir; böylece Ctrl-C, terminal girdisi ve çıkış kodu doğrudan çalışır.
 func replaceProcess(with invocation: Invocation) -> Never {
     if let directory = invocation.workingDirectory, chdir(directory.path) != 0 {
-        fail("Klasöre geçilemedi: \(directory.path)")
+        fail(text("Klasöre geçilemedi: \(directory.path)"))
     }
     let argv = ([invocation.executable.path] + invocation.arguments).map { strdup($0) } + [nil]
     let envp = invocation.environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
     execve(invocation.executable.path, argv, envp)
-    fail("Wine başlatılamadı: \(String(cString: strerror(errno)))")
+    fail(text("Wine başlatılamadı: \(String(cString: strerror(errno)))"))
 }
 
 func doctor(_ cellar: Cellar) throws {
     let engines = try cellar.engines()
-    print("macOS:    \(ProcessInfo.processInfo.operatingSystemVersionString)")
-    print("İşlemci:  \(Host.isAppleSilicon ? "Apple silicon" : "Intel")")
+    let system = ProcessInfo.processInfo.operatingSystemVersion
+    var rows = [
+        ("macOS:", "\(system.majorVersion).\(system.minorVersion).\(system.patchVersion)"),
+        (text("İşlemci:"), Host.isAppleSilicon ? "Apple silicon" : "Intel"),
+    ]
     if Host.isAppleSilicon {
-        print("Rosetta:  \(Host.isRosettaInstalled ? "kurulu" : "KURULU DEĞİL (softwareupdate --install-rosetta)")")
+        rows.append(("Rosetta:", Host.isRosettaInstalled
+            ? text("kurulu") : text("KURULU DEĞİL (softwareupdate --install-rosetta)")))
     }
-    print("Depo:     \(cellar.root.path)")
-    print("Motorlar: \(engines.isEmpty ? "yok" : engines.map(\.name).joined(separator: ", "))")
-    print("Şişeler:  \(try cellar.bottles().count)")
+    rows += [
+        (text("Depo:"), cellar.root.path),
+        (text("Motorlar:"), engines.isEmpty ? text("yok") : engines.map(\.name).joined(separator: ", ")),
+        (text("Şişeler:"), String(try cellar.bottles().count)),
+    ]
+    print(columns(rows))
 }
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -60,15 +79,15 @@ do {
         for engine in try cellar.engines() { print(engine.name) }
     case ("engine", "add", 4):
         try cellar.addEngine(from: URL(fileURLWithPath: args[3]), name: args[2])
-        print("Motor eklendi: \(args[2])")
+        print(text("Motor eklendi: \(args[2])"))
     case ("bottle", "list", 2):
         for bottle in try cellar.bottles() { print("\(bottle.name)\t\(bottle.engine)\t\(bottle.graphics?.rawValue ?? "wine")") }
     case ("bottle", "create", 4):
         try cellar.createBottle(named: args[2], engine: args[3])
-        print("Şişe hazır: \(args[2])")
+        print(text("Şişe hazır: \(args[2])"))
     case ("bottle", "trash", 3):
         try cellar.trashBottle(named: args[2])
-        print("Çöp Sepeti'ne taşındı: \(args[2])")
+        print(text("Çöp Sepeti'ne taşındı: \(args[2])"))
     case ("bottle", "drives", 3):
         let prefix = WinePrefix(cellar.prefix(of: try cellar.bottle(named: args[2])))
         for (letter, path) in try prefix.drives().sorted(by: { $0.key < $1.key }) {
@@ -77,24 +96,24 @@ do {
     case ("bottle", "share", 4):
         let prefix = WinePrefix(cellar.prefix(of: try cellar.bottle(named: args[2])))
         let letter = try prefix.share(URL(fileURLWithPath: args[3], isDirectory: true))
-        print("Paylaşıldı: \(letter.uppercased()):")
+        print(text("Paylaşıldı: \(letter.uppercased() + ":")"))
     case ("bottle", "unshare", 4):
         try WinePrefix(cellar.prefix(of: try cellar.bottle(named: args[2]))).unshare(args[3])
-        print("Paylaşım kaldırıldı: \(args[3])")
+        print(text("Paylaşım kaldırıldı: \(args[3])"))
     case ("graphics", "add", 4):
-        guard let graphics = Graphics(rawValue: args[2]) else { fail(usage, code: 64) }
+        guard let graphics = Graphics(rawValue: args[2]) else { fail(usage(), code: 64) }
         try cellar.addGraphics(graphics, from: URL(fileURLWithPath: args[3]))
-        print("Eklendi: \(graphics.rawValue)")
+        print(text("Eklendi: \(graphics.rawValue)"))
     case ("bottle", "graphics", 4):
         let graphics = Graphics(rawValue: args[3])
-        guard graphics != nil || args[3] == "wine" else { fail(usage, code: 64) }
+        guard graphics != nil || args[3] == "wine" else { fail(usage(), code: 64) }
         try cellar.setGraphics(graphics, bottle: args[2])
-        print("\(args[2]) artık \(args[3]) kullanıyor.")
+        print(text("\(args[2]) artık \(args[3]) kullanıyor."))
     case ("run", _, 3...):
         replaceProcess(with: try cellar.invocation(program: args[2], arguments: Array(args.dropFirst(3)), bottleName: args[1]))
     case ("app", "create", 5...):
         // Başlatıcı, marasco ile aynı klasörde derlenir.
-        guard let tool = Bundle.main.executableURL?.resolvingSymlinksInPath() else { fail("marasco'nun yeri bulunamadı.") }
+        guard let tool = Bundle.main.executableURL?.resolvingSymlinksInPath() else { fail(text("marasco'nun yeri bulunamadı.")) }
         let custom = ProcessInfo.processInfo.environment["MARASCO_APPS"] ?? ""
         let folder = custom.isEmpty
             ? URL.homeDirectory.appending(path: "Applications", directoryHint: .isDirectory)
@@ -103,12 +122,12 @@ do {
                                        arguments: Array(args.dropFirst(5)),
                                        launcher: tool.deletingLastPathComponent().appending(path: "marasco-launcher"),
                                        in: folder)
-        print("Uygulama hazır: \(app.path)")
+        print(text("Uygulama hazır: \(app.path)"))
     case (nil, _, _), ("help", _, _), ("--help", _, _), ("-h", _, _):
-        print(usage)
+        print(usage())
     default:
-        fail(usage, code: 64)
+        fail(usage(), code: 64)
     }
 } catch {
-    fail("Hata: \(error.localizedDescription)")
+    fail(text("Hata: \(error.localizedDescription)"))
 }
