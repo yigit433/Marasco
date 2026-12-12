@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MahzenCore
+@testable import MarascoCore
 
 /// Gerçek Wine yerine aldığı argümanları prefix'e yazan bir betik kullanır.
 final class CellarTests {
@@ -8,7 +8,7 @@ final class CellarTests {
     let cellar: Cellar
 
     init() throws {
-        temp = FileManager.default.temporaryDirectory.appending(path: "mahzen-\(UUID().uuidString)")
+        temp = FileManager.default.temporaryDirectory.appending(path: "marasco-\(UUID().uuidString)")
         cellar = Cellar(root: temp.appending(path: "home"))
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
     }
@@ -23,6 +23,16 @@ final class CellarTests {
         try "#!/bin/sh\nmkdir -p \"$WINEPREFIX/dosdevices\"\necho \"$@\" > \"$WINEPREFIX/log\"\nexit \(exitCode)\n".write(to: wine, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
         return source
+    }
+
+    @Test func keepsUsingLegacyFolder() throws {
+        let fm = FileManager.default
+        func root() -> String { Cellar.standard(environment: [:], support: temp).root.lastPathComponent }
+        #expect(root() == "Marasco")
+        try fm.createDirectory(at: temp.appending(path: "Mahzen"), withIntermediateDirectories: true)
+        #expect(root() == "Mahzen")
+        try fm.createDirectory(at: temp.appending(path: "Marasco"), withIntermediateDirectories: true)
+        #expect(root() == "Marasco")
     }
 
     @Test func createsBottleFromFolderEngine() throws {
@@ -56,7 +66,7 @@ final class CellarTests {
 
         #expect(try prefix.share(mac) == "d")
         #expect(try prefix.share(mac) == "d")
-        #expect(throws: MahzenError.notFound("z")) { try prefix.unshare("Z:") }
+        #expect(throws: MarascoError.notFound("z")) { try prefix.unshare("Z:") }
         try prefix.unshare("D:")
         #expect(try prefix.drives() == ["z": "/motor"])
         #expect(fm.fileExists(atPath: mac.path + "/dosya"))  // Mac dosyaları silinmez
@@ -84,8 +94,8 @@ final class CellarTests {
             try String(contentsOf: windows.appending(path: "\(folder)/d3d11.dll"), encoding: .utf8)
         }
 
-        #expect(throws: MahzenError.graphicsNotInstalled("dxvk")) { try cellar.setGraphics(.dxvk, bottle: "b") }
-        #expect(throws: MahzenError.invalidGraphics(source.path)) { try cellar.addGraphics(.dxvk, from: source) }
+        #expect(throws: MarascoError.graphicsNotInstalled("dxvk")) { try cellar.setGraphics(.dxvk, bottle: "b") }
+        #expect(throws: MarascoError.invalidGraphics(source.path)) { try cellar.addGraphics(.dxvk, from: source) }
         try cellar.addGraphics(.dxvk, from: dxvk)
 
         try cellar.setGraphics(.dxvk, bottle: "b")
@@ -135,14 +145,14 @@ final class CellarTests {
         #expect(try config.invocation().arguments == [exe.path, "-w"])
         try cellar.run(Invocation(executable: URL(fileURLWithPath: "/usr/bin/codesign"),
                                   arguments: ["--verify", "--strict", app.path], environment: [:]))
-        #expect(throws: MahzenError.alreadyExists(app.path)) { try create() }
+        #expect(throws: MarascoError.alreadyExists(app.path)) { try create() }
     }
 
     /// Gerçek bir .exe verilirse simgeyi ve bozulmuş kopyalarda çökmemeyi sınar:
-    /// MAHZEN_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["MAHZEN_TEST_EXE"] != nil))
+    /// MARASCO_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MARASCO_TEST_EXE"] != nil))
     func readsIconAndSurvivesCorruption() throws {
-        let original = try Data(contentsOf: URL(fileURLWithPath: ProcessInfo.processInfo.environment["MAHZEN_TEST_EXE"]!))
+        let original = try Data(contentsOf: URL(fileURLWithPath: ProcessInfo.processInfo.environment["MARASCO_TEST_EXE"]!))
         let file = temp.appending(path: "p.exe")
         try original.write(to: file)
         #expect(ProgramIcon.icns(fromProgram: file)?.prefix(4) == Data("icns".utf8))
@@ -165,7 +175,7 @@ final class CellarTests {
 
     @Test func failedBottleLeavesNothingBehind() throws {
         try cellar.addEngine(from: fakeEngine(exitCode: 3), name: "bozuk")
-        #expect(throws: MahzenError.commandFailed("wine", 3)) { try cellar.createBottle(named: "a", engine: "bozuk") }
+        #expect(throws: MarascoError.commandFailed("wine", 3)) { try cellar.createBottle(named: "a", engine: "bozuk") }
         #expect(try cellar.bottles().isEmpty)
         #expect(!FileManager.default.fileExists(atPath: cellar.root.appending(path: "Bottles/a").path))
     }
@@ -173,13 +183,13 @@ final class CellarTests {
     @Test func rejectsEngineWithoutWine() throws {
         let empty = temp.appending(path: "empty")
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-        #expect(throws: MahzenError.noWineBinary(empty.path)) { try cellar.addEngine(from: empty, name: "x") }
+        #expect(throws: MarascoError.noWineBinary(empty.path)) { try cellar.addEngine(from: empty, name: "x") }
         #expect(try cellar.engines().isEmpty)
     }
 
     @Test(arguments: ["", "..", "../x", "a/b", "-x", "a:b"])
     func rejectsUnsafeNames(_ name: String) {
-        #expect(throws: MahzenError.invalidName(name)) { try cellar.bottle(named: name) }
+        #expect(throws: MarascoError.invalidName(name)) { try cellar.bottle(named: name) }
     }
 
     @Test func invocationUsesProgramFolderAndProtectsPrefix() throws {
@@ -222,7 +232,7 @@ final class CellarTests {
         try cellar.createBottle(named: "b", engine: "test")
         let file = temp.appending(path: "kurulum.msi")
         try Data().write(to: file)
-        #expect(throws: MahzenError.notAProgram("kurulum.msi")) {
+        #expect(throws: MarascoError.notAProgram("kurulum.msi")) {
             try cellar.createApp(named: "K", bottle: "b", program: file,
                                  launcher: URL(fileURLWithPath: "/usr/bin/true"), in: temp.appending(path: "apps"))
         }

@@ -1,10 +1,9 @@
-import MahzenCore
+import MarascoCore
 import SwiftUI
 
 struct ProgramCard: View {
     let program: URL
     let location: String
-    let glass: Glass
     let isRunning: Bool
     let run: () -> Void
     let package: () -> Void
@@ -16,7 +15,7 @@ struct ProgramCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
-                ProgramArtwork(program: program, glass: glass)
+                ProgramArtwork(program: program, glass: .cherry)
                 Spacer()
                 Menu("Diğer", systemImage: "ellipsis") { actions }
                     .labelStyle(.iconOnly)
@@ -46,7 +45,7 @@ struct ProgramCard: View {
                         .font(.system(size: 12))
                         .foregroundStyle(.white)
                         .frame(width: 30, height: 30)
-                        .background(glass.accent, in: .circle)
+                        .background(Glass.cherry.accent, in: .circle)
                         .contentShape(.circle)
                 }
                 .buttonStyle(.plain)

@@ -7,12 +7,19 @@ public struct Cellar {
 
     public init(root: URL) { self.root = root }
 
-    /// MAHZEN_HOME ya da ~/Library/Application Support/Mahzen
-    public static func standard(environment: [String: String] = ProcessInfo.processInfo.environment) -> Cellar {
-        if let custom = environment["MAHZEN_HOME"], !custom.isEmpty {
+    /// MARASCO_HOME ya da ~/Library/Application Support/Marasco
+    ///
+    /// Uygulamanın eski adı Mahzen'di. Eski klasör varsa taşınmadan kullanılır: şişelerin sürücü bağlantıları
+    /// ve paketlenmiş uygulamalar onun tam yolunu tutar.
+    public static func standard(environment: [String: String] = ProcessInfo.processInfo.environment,
+                                support: URL = .applicationSupportDirectory) -> Cellar {
+        if let custom = environment["MARASCO_HOME"], !custom.isEmpty {
             return Cellar(root: URL(fileURLWithPath: custom, isDirectory: true))
         }
-        return Cellar(root: URL.applicationSupportDirectory.appending(path: "Mahzen", directoryHint: .isDirectory))
+        let current = support.appending(path: "Marasco", directoryHint: .isDirectory)
+        let legacy = support.appending(path: "Mahzen", directoryHint: .isDirectory)
+        let exists = FileManager.default.fileExists(atPath:)
+        return Cellar(root: !exists(current.path) && exists(legacy.path) ? legacy : current)
     }
 
     private var enginesDir: URL { root.appending(path: "Engines", directoryHint: .isDirectory) }
@@ -30,9 +37,9 @@ public struct Cellar {
     @discardableResult
     public func addEngine(from source: URL, name: String) throws -> Engine {
         try Self.validate(name)
-        guard fm.fileExists(atPath: source.path) else { throw MahzenError.notFound(source.path) }
+        guard fm.fileExists(atPath: source.path) else { throw MarascoError.notFound(source.path) }
         let destination = enginesDir.appending(path: name, directoryHint: .isDirectory)
-        guard !fm.fileExists(atPath: destination.path) else { throw MahzenError.alreadyExists(name) }
+        guard !fm.fileExists(atPath: destination.path) else { throw MarascoError.alreadyExists(name) }
 
         // Önce geçici klasörde hazırla ki yarım kalan işlem bozuk motor bırakmasın.
         try fm.createDirectory(at: enginesDir, withIntermediateDirectories: true)
@@ -43,7 +50,7 @@ public struct Cellar {
 
         try unpack(source, to: files)
 
-        guard let wine = findWine(in: files) else { throw MahzenError.noWineBinary(source.path) }
+        guard let wine = findWine(in: files) else { throw MarascoError.noWineBinary(source.path) }
         let engine = Engine(name: name, winePath: "files/" + wine)
         try save(engine, to: staging.appending(path: "engine.json"))
         try fm.moveItem(at: staging, to: destination)
@@ -85,8 +92,8 @@ public struct Cellar {
 
     /// Bileşeni klasörden ya da tar arşivinden ekler.
     public func addGraphics(_ graphics: Graphics, from source: URL) throws {
-        guard fm.fileExists(atPath: source.path) else { throw MahzenError.notFound(source.path) }
-        guard !isInstalled(graphics) else { throw MahzenError.alreadyExists(graphics.rawValue) }
+        guard fm.fileExists(atPath: source.path) else { throw MarascoError.notFound(source.path) }
+        guard !isInstalled(graphics) else { throw MarascoError.alreadyExists(graphics.rawValue) }
         let parent = root.appending(path: "Graphics", directoryHint: .isDirectory)
         let staging = parent.appending(path: ".\(UUID().uuidString)", directoryHint: .isDirectory)
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -100,7 +107,7 @@ public struct Cellar {
             ["x64", "x32"].allSatisfy { arch in
                 graphics.dlls.allSatisfy { fm.fileExists(atPath: folder.appending(path: "\(arch)/\($0).dll").path) }
             }
-        }) else { throw MahzenError.invalidGraphics(source.path) }
+        }) else { throw MarascoError.invalidGraphics(source.path) }
         try fm.moveItem(at: found, to: directory(of: graphics))
     }
 
@@ -108,7 +115,7 @@ public struct Cellar {
     public func setGraphics(_ graphics: Graphics?, bottle name: String) throws {
         var bottle = try bottle(named: name)
         let backend = backend(for: try engine(named: bottle.engine))
-        if let graphics, !isInstalled(graphics) { throw MahzenError.graphicsNotInstalled(graphics.rawValue) }
+        if let graphics, !isInstalled(graphics) { throw MarascoError.graphicsNotInstalled(graphics.rawValue) }
         if let old = bottle.graphics { try backend.installGraphics(old, files: nil, prefix: prefix(of: bottle)) }
         if let graphics {
             do {
@@ -142,7 +149,7 @@ public struct Cellar {
         try backend.checkRequirements()
 
         let directory = bottlesDir.appending(path: name, directoryHint: .isDirectory)
-        guard !fm.fileExists(atPath: directory.path) else { throw MahzenError.alreadyExists(name) }
+        guard !fm.fileExists(atPath: directory.path) else { throw MarascoError.alreadyExists(name) }
         let bottle = Bottle(name: name, engine: engineName)
         do {
             try fm.createDirectory(at: prefix(of: bottle), withIntermediateDirectories: true)
@@ -170,7 +177,7 @@ public struct Cellar {
         let stop = backend(for: try engine(named: bottle.engine))
             .stopInvocation(prefix: prefix(of: bottle), baseEnvironment: ProcessInfo.processInfo.environment)
         // wineserver, kapatılacak bir şey yoksa 1 döndürür; bu hata değildir.
-        do { try run(stop) } catch MahzenError.commandFailed(_, 1) {}
+        do { try run(stop) } catch MarascoError.commandFailed(_, 1) {}
     }
 
     /// Şişeye kurulmuş programlar. Windows klasörü ve Wine'ın kendi programları listelenmez.
@@ -218,7 +225,7 @@ public struct Cellar {
     static func validate(_ name: String) throws {
         guard !name.isEmpty, !name.hasPrefix("."), !name.hasPrefix("-"),
               !name.contains(where: { "/:\0\n".contains($0) })
-        else { throw MahzenError.invalidName(name) }
+        else { throw MarascoError.invalidName(name) }
     }
 
     func run(_ invocation: Invocation) throws {
@@ -230,7 +237,7 @@ public struct Cellar {
         try process.run()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {
-            throw MahzenError.commandFailed(invocation.executable.lastPathComponent, process.terminationStatus)
+            throw MarascoError.commandFailed(invocation.executable.lastPathComponent, process.terminationStatus)
         }
     }
 
@@ -243,7 +250,7 @@ public struct Cellar {
     private func load<T: Decodable>(_ name: String, in directory: URL, manifest: String) throws -> T {
         try Self.validate(name)
         let url = directory.appending(path: name).appending(path: manifest)
-        guard fm.fileExists(atPath: url.path) else { throw MahzenError.notFound(name) }
+        guard fm.fileExists(atPath: url.path) else { throw MarascoError.notFound(name) }
         return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
     }
 

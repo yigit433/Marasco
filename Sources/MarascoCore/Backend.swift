@@ -21,7 +21,7 @@ public struct WineBackend: Backend {
 
     public func checkRequirements() throws {
         if Host.isAppleSilicon, try Host.isIntelOnly(wine), !Host.isRosettaInstalled {
-            throw MahzenError.rosettaMissing
+            throw MarascoError.rosettaMissing
         }
     }
 

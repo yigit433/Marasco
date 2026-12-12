@@ -1,6 +1,6 @@
 import Foundation
 
-public enum MahzenError: LocalizedError, Equatable {
+public enum MarascoError: LocalizedError, Equatable {
     case invalidName(String)
     case alreadyExists(String)
     case notFound(String)
@@ -22,7 +22,7 @@ public enum MahzenError: LocalizedError, Equatable {
         case .noWineBinary(let p): "Bu konumda bin/wine bulunamadı: \(p)"
         case .rosettaMissing:
             "Bu motor Intel (x86_64) için derlenmiş ama Rosetta 2 kurulu değil. Kurmak için: softwareupdate --install-rosetta"
-        case .graphicsNotInstalled(let n): "\(n) kurulu değil. Önce: mahzen graphics add \(n) <arşiv>"
+        case .graphicsNotInstalled(let n): "\(n) kurulu değil. Önce: marasco graphics add \(n) <arşiv>"
         case .invalidGraphics(let p): "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)"
         case .notAProgram(let n): "'\(n)' bir Windows programı (.exe) değil."
         case .notRunnable(let n): "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp."

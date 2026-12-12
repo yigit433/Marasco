@@ -1,23 +1,23 @@
 import Foundation
-import MahzenCore
+import MarascoCore
 
 let usage = """
-    Mahzen: Windows programlarını macOS'ta çalıştırır.
+    Marasco: Windows programlarını macOS'ta çalıştırır.
 
-    mahzen doctor                          Sistemi denetle
-    mahzen engine add <ad> <klasör|arşiv>  Wine motoru ekle
-    mahzen engine list                     Motorları listele
-    mahzen bottle create <ad> <motor>      Yeni şişe oluştur
-    mahzen bottle list                     Şişeleri listele
-    mahzen bottle trash <ad>               Şişeyi Çöp Sepeti'ne taşı
-    mahzen bottle drives <ad>              Şişenin gördüğü Mac klasörlerini listele
-    mahzen bottle share <ad> <klasör>      Mac klasörünü şişeyle paylaş
-    mahzen bottle unshare <ad> <harf>      Paylaşımı kaldır
-    mahzen graphics add dxvk <klasör|arşiv>
+    marasco doctor                          Sistemi denetle
+    marasco engine add <ad> <klasör|arşiv>  Wine motoru ekle
+    marasco engine list                     Motorları listele
+    marasco bottle create <ad> <motor>      Yeni şişe oluştur
+    marasco bottle list                     Şişeleri listele
+    marasco bottle trash <ad>               Şişeyi Çöp Sepeti'ne taşı
+    marasco bottle drives <ad>              Şişenin gördüğü Mac klasörlerini listele
+    marasco bottle share <ad> <klasör>      Mac klasörünü şişeyle paylaş
+    marasco bottle unshare <ad> <harf>      Paylaşımı kaldır
+    marasco graphics add dxvk <klasör|arşiv>
                                            DXVK'yi (DirectX 10/11 → Vulkan) ekle
-    mahzen bottle graphics <ad> dxvk|wine  Şişenin DirectX bileşenini seç
-    mahzen run <şişe> <program> [args...]  Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır
-    mahzen app create <ad> <şişe> <exe> [args...]
+    marasco bottle graphics <ad> dxvk|wine  Şişenin DirectX bileşenini seç
+    marasco run <şişe> <program> [args...]  Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır
+    marasco app create <ad> <şişe> <exe> [args...]
                                            Çift tıklanan .app oluştur (~/Applications)
     """
 
@@ -93,15 +93,15 @@ do {
     case ("run", _, 3...):
         replaceProcess(with: try cellar.invocation(program: args[2], arguments: Array(args.dropFirst(3)), bottleName: args[1]))
     case ("app", "create", 5...):
-        // Başlatıcı, mahzen ile aynı klasörde derlenir.
-        guard let tool = Bundle.main.executableURL?.resolvingSymlinksInPath() else { fail("mahzen'in yeri bulunamadı.") }
-        let custom = ProcessInfo.processInfo.environment["MAHZEN_APPS"] ?? ""
+        // Başlatıcı, marasco ile aynı klasörde derlenir.
+        guard let tool = Bundle.main.executableURL?.resolvingSymlinksInPath() else { fail("marasco'nun yeri bulunamadı.") }
+        let custom = ProcessInfo.processInfo.environment["MARASCO_APPS"] ?? ""
         let folder = custom.isEmpty
             ? URL.homeDirectory.appending(path: "Applications", directoryHint: .isDirectory)
             : URL(fileURLWithPath: custom, isDirectory: true)
         let app = try cellar.createApp(named: args[2], bottle: args[3], program: URL(fileURLWithPath: args[4]),
                                        arguments: Array(args.dropFirst(5)),
-                                       launcher: tool.deletingLastPathComponent().appending(path: "mahzen-launcher"),
+                                       launcher: tool.deletingLastPathComponent().appending(path: "marasco-launcher"),
                                        in: folder)
         print("Uygulama hazır: \(app.path)")
     case (nil, _, _), ("help", _, _), ("--help", _, _), ("-h", _, _):

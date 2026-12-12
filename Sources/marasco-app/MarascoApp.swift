@@ -1,15 +1,15 @@
-import MahzenCore
+import MarascoCore
 import SwiftUI
 
 @main
-struct MahzenApp: App {
+struct MarascoApp: App {
     @StateObject private var store = Store()
 
     var body: some Scene {
-        Window("Mahzen", id: "main") {
+        Window("Marasco", id: "main") {
             ContentView()
                 .environmentObject(store)
-                .tint(Theme.wine)
+                .tint(Glass.cherry.accent)
                 .frame(minWidth: 760, minHeight: 500)
         }
         .defaultSize(width: 980, height: 700)
@@ -78,7 +78,7 @@ struct ContentView: View {
             Welcome(title: "Rosetta 2 gerekli",
                     message: "Terminal'de şu komutu çalıştırıp lisansı kabul et:\nsoftwareupdate --install-rosetta") {}
         } else if store.engines.isEmpty {
-            Welcome(title: "Mahzen'e hoş geldin", message: "Windows programlarını çalıştırmak için önce bir Wine motoru ekle.") {
+            Welcome(title: "Marasco'ya hoş geldin", message: "Windows programlarını çalıştırmak için önce bir Wine motoru ekle.") {
                 Button("Bileşenleri Aç") { showsComponents = true }.buttonStyle(.borderedProminent)
             }
         } else if let bottle = store.bottles.first(where: { $0.name == selection }) {
@@ -86,7 +86,7 @@ struct ContentView: View {
         } else {
             Welcome(title: store.bottles.isEmpty ? "İlk şişeni oluştur" : "Bir şişe seç",
                     message: "Şişe, Windows programlarını kurduğun ayrı bir ortamdır.",
-                    glass: .wine) {
+                    glass: .cherry) {
                 Button("Yeni Şişe") { showsNewBottle = true }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.busy != nil)

@@ -67,7 +67,7 @@ static class Msi
         foreach (var table in new[] { "InstallExecuteSequence", "InstallUISequence" })
             Run(db, "CREATE TABLE `" + table + "` (`Action` CHAR(72) NOT NULL, `Condition` CHAR(255), `Sequence` SHORT PRIMARY KEY `Action`)");
 
-        foreach (var p in new[] { "ProductName=" + name, "ProductVersion=1.0.0", "Manufacturer=Mahzen", "ProductLanguage=1033", "ProductCode=" + guid('1'), "ALLUSERS=1" })
+        foreach (var p in new[] { "ProductName=" + name, "ProductVersion=1.0.0", "Manufacturer=Marasco", "ProductLanguage=1033", "ProductCode=" + guid('1'), "ALLUSERS=1" })
             Run(db, "INSERT INTO `Property` (`Property`, `Value`) VALUES ('" + p.Replace("=", "', '") + "')");
         foreach (var d in new[] { "'TARGETDIR', '', 'SourceDir'", "'ProgramFiles64Folder', 'TARGETDIR', '.'", "'APP', 'ProgramFiles64Folder', '" + name + "'" })
             Run(db, "INSERT INTO `Directory` (`Directory`, `Directory_Parent`, `DefaultDir`) VALUES (" + d + ")");

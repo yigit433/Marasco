@@ -1,6 +1,6 @@
 // Paketlenen her .app'in içindeki başlatıcı: ayarı okur, programı Wine ile açar, kapanınca çıkar.
 import AppKit
-import MahzenCore
+import MarascoCore
 
 @MainActor func fail(_ error: any Error) -> Never {
     NSApp.activate()

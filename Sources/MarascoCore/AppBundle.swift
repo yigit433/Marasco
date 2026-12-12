@@ -1,23 +1,23 @@
 import Foundation
 
-/// Paketlenmiş uygulamanın neyi nasıl başlatacağı. Contents/Resources/mahzen.json içinde durur.
+/// Paketlenmiş uygulamanın neyi nasıl başlatacağı. Contents/Resources/marasco.json içinde durur.
 public struct AppConfig: Codable, Equatable, Sendable {
     public var home: String
     public var bottle: String
     public var program: String
     public var arguments: [String]
 
-    static let fileName = "mahzen.json"
+    static let fileName = "marasco.json"
 
     /// Çalışan .app'in ayarını okur.
     public static func load(from bundle: Bundle = .main) throws -> AppConfig {
         guard let url = bundle.resourceURL?.appending(path: fileName),
-              FileManager.default.fileExists(atPath: url.path) else { throw MahzenError.notFound(fileName) }
+              FileManager.default.fileExists(atPath: url.path) else { throw MarascoError.notFound(fileName) }
         return try JSONDecoder().decode(AppConfig.self, from: Data(contentsOf: url))
     }
 
     public func invocation() throws -> Invocation {
-        guard FileManager.default.fileExists(atPath: program) else { throw MahzenError.notFound(program) }
+        guard FileManager.default.fileExists(atPath: program) else { throw MarascoError.notFound(program) }
         return try Cellar(root: URL(fileURLWithPath: home, isDirectory: true))
             .invocation(program: program, arguments: arguments, bottleName: bottle)
     }
@@ -31,12 +31,12 @@ extension Cellar {
         let bottle = try bottle(named: bottleName)
         let fm = FileManager.default
         for file in [program, launcher] where !fm.fileExists(atPath: file.path) {
-            throw MahzenError.notFound(file.path)
+            throw MarascoError.notFound(file.path)
         }
         // Kurulum dosyası her açılışta yeniden kurardı; paketlenecek olan, kurulan programdır.
-        guard InstallerPackage(program) == nil else { throw MahzenError.notAProgram(program.lastPathComponent) }
+        guard InstallerPackage(program) == nil else { throw MarascoError.notAProgram(program.lastPathComponent) }
         let app = folder.appending(path: "\(name).app", directoryHint: .isDirectory)
-        guard !fm.fileExists(atPath: app.path) else { throw MahzenError.alreadyExists(app.path) }
+        guard !fm.fileExists(atPath: app.path) else { throw MarascoError.alreadyExists(app.path) }
 
         // Geçici yerde hazırla ki yarım kalan işlem bozuk uygulama bırakmasın.
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -55,7 +55,7 @@ extension Cellar {
 
         var info: [String: Any] = [
             "CFBundleExecutable": "launcher",
-            "CFBundleIdentifier": "mahzen.app.\(UUID().uuidString.lowercased())",
+            "CFBundleIdentifier": "marasco.app.\(UUID().uuidString.lowercased())",
             "CFBundleName": name,
             "CFBundleDisplayName": name,
             "CFBundlePackageType": "APPL",

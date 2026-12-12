@@ -48,13 +48,13 @@ public struct WinePrefix {
     public func share(_ folder: URL) throws -> String {
         var isDirectory: ObjCBool = false
         guard fm.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-            throw MahzenError.notFound(folder.path)
+            throw MarascoError.notFound(folder.path)
         }
         let path = folder.standardizedFileURL.path
         let current = try drives()
         if let existing = current.first(where: { $0.value == path })?.key { return existing }
         guard let letter = "defghijklmnopqrstuvwxy".map(String.init).first(where: { current[$0] == nil }) else {
-            throw MahzenError.noFreeDrive
+            throw MarascoError.noFreeDrive
         }
         try fm.createSymbolicLink(atPath: device(letter).path, withDestinationPath: path)
         return letter
@@ -63,7 +63,7 @@ public struct WinePrefix {
     /// Paylaşımı kaldırır; Mac'teki klasöre dokunmaz. C: ve Z: Wine'a aittir.
     public func unshare(_ letter: String) throws {
         let letter = letter.lowercased().replacingOccurrences(of: ":", with: "")
-        guard letter != "z", try drives()[letter] != nil else { throw MahzenError.notFound(letter) }
+        guard letter != "z", try drives()[letter] != nil else { throw MarascoError.notFound(letter) }
         try fm.removeItem(at: device(letter))
     }
 }

@@ -1,4 +1,4 @@
-import MahzenCore
+import MarascoCore
 import SwiftUI
 
 struct NewBottleView: View {
@@ -110,7 +110,7 @@ struct ComponentsView: View {
                     .font(.title2)
                     .foregroundStyle(Theme.cream)
                     .frame(width: 52, height: 52)
-                    .background(Glass.wine.wall, in: .rect(cornerRadius: 12))
+                    .background(Glass.cherry.wall, in: .rect(cornerRadius: 12))
                     .accessibilityHidden(true)
             }
             form

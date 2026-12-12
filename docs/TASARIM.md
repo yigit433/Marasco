@@ -1,7 +1,7 @@
 # Tasarım
 
 ## İlkeler
-- **Her parça açık.** Mahzen'in dağıttığı her şeyin kaynağı ve derleme tarifi yayımlanır.
+- **Her parça açık.** Marasco'nun dağıttığı her şeyin kaynağı ve derleme tarifi yayımlanır.
 - **Temiz geliştirme.** Sikarugir'in kapalı parçaları (Creator, Launcher) açılıp incelenmez, kopyalanmaz.
   LGPL kaynaklarından kod alınırsa lisans ve atıf korunur.
 - **D3DMetal dağıtılmaz.** Apple'ın lisansı kısıtlayıcı; isteyen kullanıcı kendisi ekler.
@@ -9,15 +9,15 @@
   kaldırmayı planlıyor. Wine'a özgü kod bu yüzden `Backend` protokolünün arkasında durur.
 
 ## Parçalar
-- `MahzenCore`: motorlar, şişeler, çalıştırma. Arayüz ve komut satırı bunu kullanır.
-- `mahzen-launcher`: paketlenen her `.app`'in içine kopyalanan başlatıcı.
-- `mahzen-app`: SwiftUI arayüzü. `scripts/build-app.sh`, `build/Mahzen.app` paketini oluşturur; komut satırı aracı ve
+- `MarascoCore`: motorlar, şişeler, çalıştırma. Arayüz ve komut satırı bunu kullanır.
+- `marasco-launcher`: paketlenen her `.app`'in içine kopyalanan başlatıcı.
+- `marasco-app`: SwiftUI arayüzü. `scripts/build-app.sh`, `build/Marasco.app` paketini oluşturur; komut satırı aracı ve
   başlatıcı paketin `Contents/Helpers` klasöründedir.
-- `mahzen-cli`: komut satırı aracı (`mahzen`).
+- `marasco-cli`: komut satırı aracı (`marasco`).
 
 ## Şişe ve Mac dosyaları
 Wine varsayılan olarak `z:` ile tüm diski, kullanıcı klasörlerindeki bağlantılarla da Masaüstü, Belgeler gibi
-klasörleri gösterir. Mahzen, şişeyi oluşturduktan sonra bunları kapatır:
+klasörleri gösterir. Marasco, şişeyi oluşturduktan sonra bunları kapatır:
 - Kullanıcı klasöründeki dış bağlantıların yerine şişe içinde gerçek klasörler konur.
 - `z:` yalnızca Wine'ın kendi klasörünü gösterir. Tamamen silinirse Wine, Mono'yu bulamaz: `.NET` programları
   açılmaz ve `wineboot -u`, görünmeyen bir kurulum penceresinde takılır.

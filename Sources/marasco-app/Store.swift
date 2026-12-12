@@ -1,5 +1,5 @@
 import AppKit
-import MahzenCore
+import MarascoCore
 
 /// Arayüzün durumu. Uzun işler arka planda, çekirdek kitaplığıyla yapılır.
 @MainActor
@@ -75,9 +75,9 @@ final class Store: ObservableObject {
 
     /// Paketlenen uygulamalara kopyalanan başlatıcı.
     var launcher: URL {
-        let bundled = Bundle.main.bundleURL.appending(path: "Contents/Helpers/mahzen-launcher")
+        let bundled = Bundle.main.bundleURL.appending(path: "Contents/Helpers/marasco-launcher")
         if FileManager.default.fileExists(atPath: bundled.path) { return bundled }
-        return Bundle.main.bundleURL.appending(path: "mahzen-launcher")  // swift run ile açıldığında
+        return Bundle.main.bundleURL.appending(path: "marasco-launcher")  // swift run ile açıldığında
     }
 }
 

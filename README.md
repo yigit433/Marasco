@@ -1,22 +1,22 @@
 <div align="center">
 
-<h1>Mahzen</h1>
+<h1>Marasco</h1>
 
 **Windows programlarını Apple silicon Mac'lerde çalıştırmak için açık kaynaklı bir araç.**
 
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-8E2440)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-74303F)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138)
-![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-3D0C1C)
+![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-2B1116)
 ![Durum: erken geliştirme](https://img.shields.io/badge/durum-erken%20geli%C5%9Ftirme-D98332)
 
 </div>
 
-> **English:** Mahzen ("cellar" in Turkish) is an open-source macOS app and command-line tool that runs Windows
+> **English:** Marasco (from marasca, the sour cherry) is an open-source macOS app and command-line tool that runs Windows
 > programs through [Wine](https://www.winehq.org), keeps them in separate bottles and packages them as
 > double-clickable apps. The interface and documentation are in Turkish for now.
 
-Mahzen her Windows programını kendi **şişesinde** (ayrı bir Windows ortamında) çalıştırır ve istersen onu çift
-tıklanan bir Mac uygulamasına çevirir. Wine motoru ve grafik bileşenleri değiştirilebilir parçalardır; Mahzen'in
+Marasco her Windows programını kendi **şişesinde** (ayrı bir Windows ortamında) çalıştırır ve istersen onu çift
+tıklanan bir Mac uygulamasına çevirir. Wine motoru ve grafik bileşenleri değiştirilebilir parçalardır; Marasco'nun
 kendi kodunun tamamı bu depodadır.
 
 ## İçindekiler
@@ -66,14 +66,14 @@ Proje erken geliştirme aşamasındadır. M4 Pro, macOS 26.6 ve Wine 11.23 (Inte
 - Bir Wine derlemesi, örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
 
-Mahzen, Wine'ı ya da DXVK'yi kendisi indirmez ve dağıtmaz.
+Marasco, Wine'ı ya da DXVK'yi kendisi indirmez ve dağıtmaz.
 
 ## Kurulum
 Depo klasöründe:
 
 ```bash
 ./scripts/build-app.sh
-open build/Mahzen.app
+open build/Marasco.app
 ```
 
 Ardından:
@@ -81,26 +81,26 @@ Ardından:
 2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
 3. **+** ile bir şişe oluştur.
 4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
-5. Kurulan program listede görünür. **Paketle…** ile çift tıklanan uygulamaya çevirebilirsin.
+5. Kurulan program listede görünür. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
 
 ## Komut satırı
 Araç, uygulama paketinin içindedir:
 
 ```bash
-alias mahzen="$PWD/build/Mahzen.app/Contents/Helpers/mahzen"
+alias marasco="$PWD/build/Marasco.app/Contents/Helpers/marasco"
 ```
 
 Baştan sona bir örnek:
 
 ```bash
-mahzen doctor
-mahzen engine add wine-11.23 ~/Downloads/wine-devel-11.23-macos-x64.tar.xz
-mahzen graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-mahzen bottle create oyunlar wine-11.23
-mahzen bottle graphics oyunlar dxvk
-mahzen run oyunlar ~/Downloads/kurulum.exe
-mahzen run oyunlar ~/Downloads/kurulum.msi
-mahzen app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
+marasco doctor
+marasco engine add wine-11.23 ~/Downloads/wine-devel-11.23-macos-x64.tar.xz
+marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
+marasco bottle create oyunlar wine-11.23
+marasco bottle graphics oyunlar dxvk
+marasco run oyunlar ~/Downloads/kurulum.exe
+marasco run oyunlar ~/Downloads/kurulum.msi
+marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 ```
 
 | Komut | İşlevi |
@@ -121,10 +121,12 @@ mahzen app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 
 | Ortam değişkeni | Varsayılan |
 |---|---|
-| `MAHZEN_HOME` | `~/Library/Application Support/Mahzen` |
-| `MAHZEN_APPS` (yalnızca komut satırı) | `~/Applications` |
+| `MARASCO_HOME` | `~/Library/Application Support/Marasco` |
+| `MARASCO_APPS` (yalnızca komut satırı) | `~/Applications` |
 
 Wine ve DXVK'nin kendi değişkenleri de (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVEL`…) geçerlidir.
+
+Eski adıyla (Mahzen) kullanılmış Mac'lerde `~/Library/Application Support/Mahzen` klasörü yerinde kullanılmaya devam eder.
 
 ## Güvenlik
 **Şişe bir güvenlik sınırı değildir.** Mac klasörlerinin kapalı olması kazara değişiklikleri önler. Ama Windows
@@ -134,10 +136,10 @@ Güvenmediğin programları çalıştırma.
 ## Mimari
 ```mermaid
 flowchart TD
-    App["mahzen-app<br/>SwiftUI arayüzü"] --> Core
-    CLI["mahzen-cli<br/>komut satırı"] --> Core
-    Launcher["mahzen-launcher<br/>paketlenen .app'in başlatıcısı"] --> Core
-    Core["MahzenCore<br/>motorlar, şişeler, paketleme"] --> Backend{{"Backend protokolü"}}
+    App["marasco-app<br/>SwiftUI arayüzü"] --> Core
+    CLI["marasco-cli<br/>komut satırı"] --> Core
+    Launcher["marasco-launcher<br/>paketlenen .app'in başlatıcısı"] --> Core
+    Core["MarascoCore<br/>motorlar, şişeler, paketleme"] --> Backend{{"Backend protokolü"}}
     Backend --> Wine["WineBackend<br/>Wine + Rosetta 2"]
     Backend -.-> Future["İleride: ARM64 Wine"]
 ```
@@ -145,10 +147,10 @@ flowchart TD
 Tasarım kararları ve grafik notları: [docs/TASARIM.md](docs/TASARIM.md)
 
 ```text
-Sources/MahzenCore       Çekirdek kitaplık
-Sources/mahzen-app       SwiftUI arayüzü
-Sources/mahzen-cli       Komut satırı aracı
-Sources/mahzen-launcher  Paketlenen uygulamaların başlatıcısı
+Sources/MarascoCore       Çekirdek kitaplık
+Sources/marasco-app       SwiftUI arayüzü
+Sources/marasco-cli       Komut satırı aracı
+Sources/marasco-launcher  Paketlenen uygulamaların başlatıcısı
 Tests                    Birim testleri ve elle çalıştırılan DirectX denemesi
 scripts                  Test, paketleme ve simge betikleri
 ```
@@ -186,13 +188,13 @@ Henüz hayır. Uygulama, bu Mac'teki şişeyi, motoru ve `.exe` dosyasını kull
 Önce çalıştırıp programı kur, sonra kurulan programı paketle.
 
 **Neden D3DMetal yok?**
-Apple'ın bileşeni kapalı kaynaktır ve lisansı kısıtlayıcıdır. Mahzen onu dağıtmaz.
+Apple'ın bileşeni kapalı kaynaktır ve lisansı kısıtlayıcıdır. Marasco onu dağıtmaz.
 
 ## Lisans ve teşekkür
-Mahzen [GPL-3.0](LICENSE) ile lisanslanmıştır. Ayrı indirilen bileşenler kendi lisanslarına tabidir:
+Marasco [GPL-3.0](LICENSE) ile lisanslanmıştır. Ayrı indirilen bileşenler kendi lisanslarına tabidir:
 [Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
 [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
 
-macOS derlemeleri için [Gcenx](https://github.com/Gcenx)'e teşekkürler. Mahzen,
+macOS derlemeleri için [Gcenx](https://github.com/Gcenx)'e teşekkürler. Marasco,
 [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) ve Wineskin'in açtığı yoldan ilham alır; onlarla bir bağı
 yoktur ve kodlarını içermez.

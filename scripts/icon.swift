@@ -1,4 +1,4 @@
-// Uygulama simgesini çizer: swift scripts/icon.swift Resources/Mahzen.icns
+// Uygulama simgesini çizer: swift scripts/icon.swift Resources/Marasco.icns
 import AppKit
 import ImageIO
 
@@ -16,7 +16,7 @@ func draw(_ size: Int) -> CGImage {
     // Zemin
     c.addPath(CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil))
     c.clip()
-    gradient(0x8E2440, 0x3D0C1C, from: 924, to: 100)
+    gradient(0x74303F, 0x2B1116, from: 924, to: 100)
     // Mahzen kemeri
     let arch = CGMutablePath()
     arch.move(to: CGPoint(x: 272, y: 100))
@@ -37,9 +37,20 @@ func draw(_ size: Int) -> CGImage {
     b.addLine(to: CGPoint(x: 474, y: 680)); b.addLine(to: CGPoint(x: 550, y: 680)); b.addLine(to: CGPoint(x: 550, y: 560))
     b.addCurve(to: CGPoint(x: 612, y: 430), control1: CGPoint(x: 550, y: 500), control2: CGPoint(x: 612, y: 500))
     b.addLine(to: CGPoint(x: 612, y: 190)); b.closeSubpath()
-    c.addPath(b); c.setFillColor(color(0x3D0C1C)); c.setStrokeColor(color(0x3D0C1C))
+    c.addPath(b); c.setFillColor(color(0x2B1116)); c.setStrokeColor(color(0x2B1116))
     c.setLineWidth(22); c.setLineJoin(.round); c.drawPath(using: .fillStroke)
     c.setFillColor(color(0xF3E3D3)); c.fill(CGRect(x: 412, y: 260, width: 200, height: 130))
+    // Etikette vişne; çok küçük boylarda leke gibi durur.
+    if size >= 64 {
+        c.setStrokeColor(color(0x2B1116)); c.setLineWidth(8)
+        for x in [484.0, 540.0] {
+            c.move(to: CGPoint(x: x, y: 310))
+            c.addQuadCurve(to: CGPoint(x: 526, y: 378), control: CGPoint(x: x, y: 350))
+        }
+        c.strokePath()
+        c.setFillColor(color(0x9C2F48))
+        for x in [484.0, 540.0] { c.fillEllipse(in: CGRect(x: x - 26, y: 272, width: 52, height: 52)) }
+    }
     return c.makeImage()!
 }
 

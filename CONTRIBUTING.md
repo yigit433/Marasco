@@ -10,13 +10,13 @@ Tam Xcode gerekmez. `test.sh`, yalnızca Command Line Tools kuruluysa Testing k�
 
 Gerçek verilerine dokunmadan denemek için ayrı bir depo kullan:
 ```bash
-export MAHZEN_HOME=/tmp/mahzen-deneme
+export MARASCO_HOME=/tmp/marasco-deneme
 ```
 
 ## İlkeler
 - **Temiz geliştirme:** Kapalı kaynaklı programlar (Sikarugir Creator ve Launcher dahil) tersine mühendislikle
   incelenmez, kodları kopyalanmaz.
-- **Katmanlar:** İş mantığı `MahzenCore`'da durur. Arayüz ve komut satırı yalnızca onu çağırır.
+- **Katmanlar:** İş mantığı `MarascoCore`'da durur. Arayüz ve komut satırı yalnızca onu çağırır.
 - **Wine'a özgü kod** `Backend` protokolünün arkasında kalır.
 - **Dosyalar güvenilmezdir:** `.exe` okuyan her kod sınır denetimi yapar.
 - Yeni davranış için test eklenir. Denenmemiş bir özellik belgelerde "çalışıyor" diye yazılmaz.
@@ -48,5 +48,5 @@ içinde `Gomulu/program.exe` ve `Yanda/program.exe` oluşmalıdır.
 ## Simge denemesi
 Simge okuyucuyu gerçek bir dosyayla ve bozulmuş kopyalarıyla sınamak için:
 ```bash
-MAHZEN_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
+MARASCO_TEST_EXE=/yol/notepad.exe ./scripts/test.sh
 ```

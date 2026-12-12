@@ -1,9 +1,8 @@
-import MahzenCore
+import MarascoCore
 import SwiftUI
 
 /// Uygulama simgesiyle (scripts/icon.swift) aynı renkler ve biçimler.
 enum Theme {
-    static let wine = Color(light: 0x8E2440, dark: 0xB83A5A)
     static let amberTop = Color(hex: 0xF6C667)
     static let amberBottom = Color(hex: 0xD98332)
     static let cream = Color(hex: 0xF3E3D3)
@@ -28,13 +27,14 @@ struct Glass {
         accent = Color(light: top, dark: dark)
     }
 
-    static let wine = Glass(top: 0x8E2440, bottom: 0x3D0C1C, dark: 0xB83A5A)
+    /// Uygulamanın ana rengi: mat, koyu vişne çürüğü.
+    static let cherry = Glass(top: 0x74303F, bottom: 0x2B1116, dark: 0x9C4A5E)
     private static let all = [
-        wine,
-        Glass(top: 0x2C6A4D, bottom: 0x0E2A1E, dark: 0x3B8A65),
-        Glass(top: 0x30508A, bottom: 0x101D38, dark: 0x4A72B8),
-        Glass(top: 0x6B3B7C, bottom: 0x271030, dark: 0x9257A8),
-        Glass(top: 0x1F6672, bottom: 0x0A272D, dark: 0x2E8796),
+        cherry,
+        Glass(top: 0x3B604C, bottom: 0x14241B, dark: 0x55846A),
+        Glass(top: 0x3C5078, bottom: 0x151D2E, dark: 0x5A74A6),
+        Glass(top: 0x604470, bottom: 0x23172B, dark: 0x866099),
+        Glass(top: 0x315B66, bottom: 0x102329, dark: 0x4A808E),
     ]
 
     /// `hashValue` her açılışta değiştiği için kullanılmaz.
@@ -96,6 +96,22 @@ struct BottleShape: Shape {
     }
 }
 
+/// Marasca vişnesi: sapları birleşen iki meyve. 100 × 100 alana çizilir.
+struct Cherries: View {
+    var body: some View {
+        Canvas { context, size in
+            context.scaleBy(x: size.width / 100, y: size.height / 100)
+            var stems = Path()
+            for x in [26.0, 74.0] {
+                stems.move(to: CGPoint(x: x, y: 60))
+                stems.addQuadCurve(to: CGPoint(x: 62, y: 6), control: CGPoint(x: x, y: 26))
+                context.fill(Path(ellipseIn: CGRect(x: x - 23, y: 52, width: 46, height: 46)), with: .color(Color(hex: 0x9C2F48)))
+            }
+            context.stroke(stems, with: .color(Glass.cherry.bottom), lineWidth: 7)
+        }
+    }
+}
+
 /// Işıklı kemerin içinde duran şişe. `glass` yoksa kemer boştur.
 struct Niche: View {
     var width: CGFloat
@@ -110,7 +126,10 @@ struct Niche: View {
                     BottleShape()
                         .fill(glass.wall)
                         .overlay(alignment: .bottom) {
-                            Theme.cream.frame(height: width * 0.22).padding(.bottom, width * 0.12)
+                            Theme.cream
+                                .overlay { if width > 60 { Cherries().frame(width: width * 0.17, height: width * 0.17) } }
+                                .frame(height: width * 0.22)
+                                .padding(.bottom, width * 0.12)
                         }
                         .frame(width: width * 0.36, height: width * 0.88)
                 }
@@ -180,7 +199,7 @@ struct Welcome<Actions: View>: View {
             Arcade(glass: glass)
                 .padding(.top, 34)
                 .frame(maxWidth: .infinity)
-                .background(Glass.wine.wall)
+                .background(Glass.cherry.wall)
                 .clipped()
             VStack(spacing: 10) {
                 Text(title).font(.system(.title, design: .serif, weight: .semibold))

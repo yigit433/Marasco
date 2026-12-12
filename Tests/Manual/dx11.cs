@@ -20,7 +20,7 @@ class P {
  static IntPtr Sh(string s,string e,string t,out IntPtr len){ IntPtr c,er; int hr=D3DCompile(s,(IntPtr)s.Length,"t",IntPtr.Zero,IntPtr.Zero,e,t,0,0,out c,out er); C(hr,"derleme "+t); len=V<Ptr>(c,4)(c); return V<Ptr>(c,3)(c); }
  static void Main(string[] a){
   int frames=a.Length>0?int.Parse(a[0]):300;
-  IntPtr wnd=CreateWindowExW(0,"STATIC","Mahzen DirectX 11 denemesi",0x10CF0000,100,100,640,480,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
+  IntPtr wnd=CreateWindowExW(0,"STATIC","Marasco DirectX 11 denemesi",0x10CF0000,100,100,640,480,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
   SCD d=new SCD{W=640,H=480,Fmt=28,SC=1,Usage=0x20,Count=2,Wnd=wnd,Windowed=1}; IntPtr sc,dev,ctx; uint lv;
   C(D3D11CreateDeviceAndSwapChain(IntPtr.Zero,1,IntPtr.Zero,0,IntPtr.Zero,0,7,ref d,out sc,out dev,out lv,out ctx),"aygıt");
   Console.WriteLine("bit="+IntPtr.Size*8+" seviye=0x"+lv.ToString("x"));

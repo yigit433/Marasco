@@ -1,4 +1,4 @@
-import MahzenCore
+import MarascoCore
 import SwiftUI
 
 struct BottleView: View {
@@ -38,7 +38,6 @@ struct BottleView: View {
         } isTargeted: { isDropTarget = $0 }
         .navigationTitle(bottle.name)
         .hidesToolbarTitle()
-        .tint(glass.accent)
         .toolbar {
             Menu("Şişe", systemImage: "ellipsis.circle") {
                 Button("C: Sürücüsünü Finder'da Aç") { NSWorkspace.shared.open(prefix.appending(path: "drive_c")) }
@@ -76,7 +75,7 @@ struct BottleView: View {
                     Button { pick(installers: true) { store.run($0, in: bottle) } } label: {
                         Text("Dosyadan Çalıştır…")
                             .fontWeight(.semibold)
-                            .foregroundStyle(glass.bottom)
+                            .foregroundStyle(Glass.cherry.bottom)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
                             .background(Theme.cream, in: .capsule)
@@ -110,8 +109,13 @@ struct BottleView: View {
         }
         .foregroundStyle(Theme.cream)
         .padding(.horizontal, 24)
-        .background(glass.wall)
+        .background(Glass.cherry.wall)
         .clipShape(.rect(cornerRadius: 16))
+        .overlay {
+            // Metal kenara vuran ışık.
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(LinearGradient(colors: [Color(hex: 0xC98A9A).opacity(0.7), .clear], startPoint: .top, endPoint: .center))
+        }
     }
 
     private var summary: String {
@@ -143,7 +147,7 @@ struct BottleView: View {
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 14)], spacing: 14) {
                     ForEach(programs, id: \.self) { program in
-                        ProgramCard(program: program, location: location(of: program), glass: glass,
+                        ProgramCard(program: program, location: location(of: program),
                                     isRunning: running.contains { $0.program == program }) {
                             store.run(program, in: bottle)
                         } package: {
@@ -210,7 +214,7 @@ struct BottleView: View {
     private var dropHint: some View {
         RoundedRectangle(cornerRadius: 16)
             .fill(.regularMaterial)
-            .strokeBorder(glass.accent, lineWidth: 2)
+            .strokeBorder(Glass.cherry.accent, lineWidth: 2)
             .overlay {
                 Label("“\(bottle.name)” şişesinde çalıştırmak için bırak", systemImage: "arrow.down.doc").font(.title3)
             }
@@ -257,7 +261,7 @@ struct BottleView: View {
     private func accept(_ file: URL, installers: Bool, _ action: (URL) -> Void) -> Bool {
         guard file.pathExtension.lowercased() == "exe" || (installers && InstallerPackage(file) != nil) else {
             let name = file.lastPathComponent
-            store.show(installers ? MahzenError.notRunnable(name) : MahzenError.notAProgram(name))
+            store.show(installers ? MarascoError.notRunnable(name) : MarascoError.notAProgram(name))
             return false
         }
         action(file)

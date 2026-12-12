@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "Mahzen",
+    name: "Marasco",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "MahzenCore", targets: ["MahzenCore"]),
-        .executable(name: "mahzen", targets: ["mahzen-cli"]),
+        .library(name: "MarascoCore", targets: ["MarascoCore"]),
+        .executable(name: "marasco", targets: ["marasco-cli"]),
     ],
     targets: [
-        .target(name: "MahzenCore"),
-        .executableTarget(name: "mahzen-cli", dependencies: ["MahzenCore"]),
-        .executableTarget(name: "mahzen-launcher", dependencies: ["MahzenCore"]),
-        .executableTarget(name: "mahzen-app", dependencies: ["MahzenCore"]),
-        .testTarget(name: "MahzenCoreTests", dependencies: ["MahzenCore"]),
+        .target(name: "MarascoCore"),
+        .executableTarget(name: "marasco-cli", dependencies: ["MarascoCore"]),
+        .executableTarget(name: "marasco-launcher", dependencies: ["MarascoCore"]),
+        .executableTarget(name: "marasco-app", dependencies: ["MarascoCore"]),
+        .testTarget(name: "MarascoCoreTests", dependencies: ["MarascoCore"]),
     ]
 )
