@@ -144,6 +144,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle drives <name>` | Lists the folders the bottle can see |
 | `bottle unshare <name> <letter>` | Stops sharing a folder |
 | `bottle rename <bottle> <name>` | Renames the bottle; packaged apps keep working |
+| `bottle engine <bottle> <engine>` | Switches the bottle to another Wine engine |
 | `bottle import <bottle> <folder>` | Copies the folder of a program that needs no installation into the bottle |
 | `bottle trash <name>` | Moves the bottle to the Trash |
 | `run <bottle> <program> [args…]` | Runs a program or installer; for `.msi` and `.msp`, extra options go to `msiexec` (e.g. `/qn`) |

@@ -205,3 +205,9 @@
 "'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "The folder '%@' has no Windows program (.exe) to add.";
 "Şişeyi yeniden adlandır" = "Rename a bottle";
 "Şişenin yeni adı: %@" = "The bottle's new name: %@";
+"“%@” “%@” motoruna geçsin mi?" = "Switch “%@” to the engine “%@”?";
+"Geçir" = "Switch";
+"Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir." = "Programs open in this bottle will be closed. Your installed programs and files are kept. This can take up to a minute.";
+"Bu şişedeki programları çalıştıran Wine derlemesi." = "The Wine build that runs the programs in this bottle.";
+"Wine motoru değiştiriliyor…" = "Changing the Wine engine…";
+"Şişeyi başka bir Wine motoruna geçir" = "Switch a bottle to another Wine engine";

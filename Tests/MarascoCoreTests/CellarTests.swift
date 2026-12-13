@@ -22,6 +22,7 @@ final class CellarTests {
         let wine = bin.appending(path: "wine")
         try "#!/bin/sh\nmkdir -p \"$WINEPREFIX/dosdevices\"\necho \"$@\" > \"$WINEPREFIX/log\"\nexit \(exitCode)\n".write(to: wine, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        try FileManager.default.createSymbolicLink(atPath: bin.path + "/wineserver", withDestinationPath: "/usr/bin/true")
         return source
     }
 
@@ -59,6 +60,44 @@ final class CellarTests {
         #expect(throws: MarascoError.alreadyExists("Yeni")) { try cellar.renameBottle(named: "Eski 2", to: "Yeni") }
         #expect(throws: MarascoError.alreadyExists("Yeni")) { try cellar.createBottle(named: "Yeni", engine: "test") }
         #expect(throws: MarascoError.invalidName("")) { try cellar.renameBottle(named: "Eski", to: "  ") }
+    }
+
+    @Test func switchesEngineAndKeepsShares() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "eski")
+        try cellar.addEngine(from: fakeEngine(), name: "yeni")
+        let bottle = try cellar.createBottle(named: "b", engine: "eski")
+        let url = cellar.prefix(of: bottle), prefix = WinePrefix(url)
+        let shared = temp.appending(path: "ortak")
+        try fm.createDirectory(at: shared, withIntermediateDirectories: true)
+        try prefix.share(shared)
+        // Wine'ın güncellemede yeniden açabileceği bağlantı.
+        let user = url.appending(path: "drive_c/users/ben")
+        try fm.createDirectory(at: user, withIntermediateDirectories: true)
+        try fm.createSymbolicLink(at: user.appending(path: "Documents"), withDestinationURL: shared)
+
+        try cellar.setEngine("yeni", bottle: "b")
+        #expect(try cellar.bottle(named: "b").engine == "yeni")
+        #expect(try String(contentsOf: url.appending(path: "log"), encoding: .utf8) == "wineboot --update\n")
+        let drives = try prefix.drives()
+        #expect(drives["d"] == shared.standardizedFileURL.path)
+        #expect(drives["z"]?.contains("/Engines/yeni/") == true)
+        #expect(throws: (any Error).self) { try fm.destinationOfSymbolicLink(atPath: user.path + "/Documents") }
+        #expect(try fm.contentsOfDirectory(atPath: url.deletingLastPathComponent().path).sorted() == ["bottle.json", "prefix"])
+    }
+
+    @Test func restoresBottleWhenSwitchingFails() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "eski")
+        try cellar.addEngine(from: fakeEngine(exitCode: 3), name: "bozuk")
+        let bottle = try cellar.createBottle(named: "b", engine: "eski")
+        let url = cellar.prefix(of: bottle)
+        let before = try WinePrefix(url).drives()
+        #expect(throws: MarascoError.commandFailed("wine", 3)) { try cellar.setEngine("bozuk", bottle: "b") }
+        #expect(throws: MarascoError.notFound("yok")) { try cellar.setEngine("yok", bottle: "b") }
+        #expect(try cellar.bottle(named: "b") == bottle)
+        #expect(try WinePrefix(url).drives() == before)
+        #expect(try String(contentsOf: url.appending(path: "log"), encoding: .utf8) == "wineboot --init\n")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path).sorted() == ["bottle.json", "prefix"])
     }
 
     @Test func copiesProgramFolder() throws {

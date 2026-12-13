@@ -205,3 +205,9 @@
 "'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "'%@' qovluğunda əlavə ediləcək Windows proqramı (.exe) yoxdur.";
 "Şişeyi yeniden adlandır" = "Şüşənin adını dəyiş";
 "Şişenin yeni adı: %@" = "Şüşənin yeni adı: %@";
+"“%@” “%@” motoruna geçsin mi?" = "“%@” “%@” mühərrikinə keçsin?";
+"Geçir" = "Keçir";
+"Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir." = "Bu şüşədə açıq olan proqramlar bağlanacaq. Quraşdırılmış proqramların və faylların qorunur. Bu, bir dəqiqəyə qədər çəkə bilər.";
+"Bu şişedeki programları çalıştıran Wine derlemesi." = "Bu şüşədəki proqramları işlədən Wine yığması.";
+"Wine motoru değiştiriliyor…" = "Wine mühərriki dəyişdirilir…";
+"Şişeyi başka bir Wine motoruna geçir" = "Şüşəni başqa Wine mühərrikinə keçir";

@@ -16,6 +16,8 @@ struct BottleView: View {
     @State private var isDropTarget = false
     /// Sürüklenip bırakılan, onay bekleyen dosya.
     @State private var dropped: URL?
+    /// Geçilmesi için onay bekleyen Wine motoru.
+    @State private var newEngine: String?
 
     private var glass: Glass { .of(bottle.name) }
     private var prefix: URL { store.cellar.prefix(of: bottle) }
@@ -27,6 +29,7 @@ struct BottleView: View {
                 header
                 programList
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 14, alignment: .top)], spacing: 14) {
+                    if store.engines.count > 1 { enginePanel }
                     graphicsPanel
                     foldersPanel
                 }
@@ -59,6 +62,12 @@ struct BottleView: View {
             Button("Çalıştır") { store.run(file, in: bottle) }
         } message: { _ in
             Text("“\(bottle.displayName)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
+        }
+        .confirmationDialog("“\(bottle.displayName)” “\(newEngine ?? "")” motoruna geçsin mi?", isPresented: confirmsEngine,
+                            presenting: newEngine) { engine in
+            Button("Geçir") { switchEngine(to: engine) }
+        } message: { _ in
+            Text("Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir.")
         }
         .sheet(item: $editing) { ProgramSettingsView(program: $0, save: saveSettings) }
         .sheet(item: $packaging) { PackageView(bottle: bottle, program: $0) }
@@ -173,6 +182,19 @@ struct BottleView: View {
         }
     }
 
+    private var enginePanel: some View {
+        Panel(title: "Wine motoru", symbol: "wineglass") {
+            Picker("Wine motoru", selection: Binding { bottle.engine } set: { if $0 != bottle.engine { newEngine = $0 } }) {
+                ForEach(store.engines, id: \.name) { Text($0.name).tag($0.name) }
+                if !store.engines.contains(where: { $0.name == bottle.engine }) { Text(bottle.engine).tag(bottle.engine) }
+            }
+            .labelsHidden()
+            .disabled(store.busy != nil || !running.isEmpty)
+            Text(running.isEmpty ? "Bu şişedeki programları çalıştıran Wine derlemesi." : "Değiştirmek için önce açık programları kapat.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
     private var graphicsPanel: some View {
         Panel(title: "Grafik", symbol: "display") {
             Picker("DirectX", selection: graphics) {
@@ -238,6 +260,18 @@ struct BottleView: View {
 
     private var confirmsDrop: Binding<Bool> {
         Binding { dropped != nil } set: { if !$0 { dropped = nil } }
+    }
+
+    private var confirmsEngine: Binding<Bool> {
+        Binding { newEngine != nil } set: { if !$0 { newEngine = nil } }
+    }
+
+    private func switchEngine(to engine: String) {
+        let name = bottle.name
+        Task {
+            await store.perform("Wine motoru değiştiriliyor…") { try $0.setEngine(engine, bottle: name) }
+            refresh()
+        }
     }
 
     private var seesWholeDisk: Bool {

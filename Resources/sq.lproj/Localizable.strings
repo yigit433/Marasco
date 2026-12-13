@@ -205,3 +205,9 @@
 "'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "Dosja '%@' nuk ka program Windows (.exe) për të shtuar.";
 "Şişeyi yeniden adlandır" = "Riemërto një shishe";
 "Şişenin yeni adı: %@" = "Emri i ri i shishes: %@";
+"“%@” “%@” motoruna geçsin mi?" = "Të kalojë “%@” te motori “%@”?";
+"Geçir" = "Kalo";
+"Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir." = "Programet e hapura në këtë shishe do të mbyllen. Programet e instaluara dhe skedarët ruhen. Mund të zgjasë deri në një minutë.";
+"Bu şişedeki programları çalıştıran Wine derlemesi." = "Versioni i Wine që ekzekuton programet e kësaj shisheje.";
+"Wine motoru değiştiriliyor…" = "Motori Wine po ndryshohet…";
+"Şişeyi başka bir Wine motoruna geçir" = "Kalo një shishe te një motor tjetër Wine";

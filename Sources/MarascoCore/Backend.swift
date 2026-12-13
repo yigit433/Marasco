@@ -4,8 +4,8 @@ import Foundation
 /// başka bir çözümle (ör. ARM64 Wine + FEX) değiştirilebilsin diye ayrı tutulur.
 public protocol Backend: Sendable {
     func checkRequirements() throws
-    /// Yeni şişenin Mac dosyalarına açılan varsayılan bağlantılarını kapatır.
-    func closeMacAccess(prefix: URL) throws
+    /// Wine'ın Mac dosyalarına açtığı bağlantıları kapatır; `shares` içindeki sürücüler kalır.
+    func closeMacAccess(prefix: URL, shares: [String: String]) throws
     /// DirectX DLL'lerini değiştirir. `files` x64 ve x32 klasörlerini içerir; nil ise Wine'ınkiler geri konur.
     func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws
     func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
@@ -28,8 +28,8 @@ public struct WineBackend: Backend {
     /// wine dosyası <kök>/bin/wine konumundadır.
     private var root: URL { wine.deletingLastPathComponent().deletingLastPathComponent() }
 
-    public func closeMacAccess(prefix: URL) throws {
-        try WinePrefix(prefix).closeMacAccess(wineRoot: root)
+    public func closeMacAccess(prefix: URL, shares: [String: String]) throws {
+        try WinePrefix(prefix).closeMacAccess(wineRoot: root, shares: shares)
     }
 
     public func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws {

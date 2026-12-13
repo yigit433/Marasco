@@ -18,6 +18,7 @@ func usage() -> String {
         ("bottle list", text("Şişeleri listele")),
         ("bottle rename \(bottle) \(name)", text("Şişeyi yeniden adlandır")),
         ("bottle import \(bottle) \(folder)", text("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")),
+        ("bottle engine \(bottle) \(engine)", text("Şişeyi başka bir Wine motoruna geçir")),
         ("bottle graphics \(bottle) dxvk|wine", text("Şişenin DirectX bileşenini seç")),
         ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
         ("bottle drives \(bottle)", text("Şişenin gördüğü Mac klasörlerini listele")),
@@ -106,6 +107,9 @@ do {
     case ("bottle", "rename", 4):
         try cellar.renameBottle(named: cellar.bottle(titled: args[2]).name, to: args[3])
         print(text("Şişenin yeni adı: \(args[3])"))
+    case ("bottle", "engine", 4):
+        try cellar.setEngine(args[3], bottle: cellar.bottle(titled: args[2]).name)
+        print(text("\(args[2]) artık \(args[3]) kullanıyor."))
     case ("bottle", "import", 4):
         let added = try cellar.addProgramFolder(URL(fileURLWithPath: args[3], isDirectory: true),
                                                 bottle: cellar.bottle(titled: args[2]).name)

@@ -26,6 +26,11 @@ folder. Marasco closes these after it creates a bottle:
 Renaming a bottle only changes the name that is shown. Its folder keeps the first name, because packaged apps and programs
 inside the bottle store full paths.
 
+Switching a bottle to another engine stops its programs first, because two versions of `wineserver` cannot share a bottle.
+Marasco then copies the bottle (an APFS clone, so it is quick and takes little space), points `z:` to the new engine and
+runs `wineboot --update`. Shared folders are kept, the links that Wine may have opened again are closed, and the DXVK files
+are put back. If a step fails, the copy replaces the bottle.
+
 ## Installers
 `.msi` (`/i`) and `.msp` (`/p`) files are opened with `msiexec`. Wine converts the Mac path only of the program it starts
 and passes arguments through unchanged; in Wine 11.23, `msiexec` crashes when given a `/Users/...` path. The path is

@@ -205,3 +205,9 @@
 "'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "La cartella '%@' non contiene programmi Windows (.exe) da aggiungere.";
 "Şişeyi yeniden adlandır" = "Rinomina una bottiglia";
 "Şişenin yeni adı: %@" = "Nuovo nome della bottiglia: %@";
+"“%@” “%@” motoruna geçsin mi?" = "Passare “%@” al motore “%@”?";
+"Geçir" = "Passa";
+"Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir." = "I programmi aperti in questa bottiglia verranno chiusi. I programmi installati e i file restano. Può richiedere fino a un minuto.";
+"Bu şişedeki programları çalıştıran Wine derlemesi." = "La build di Wine che esegue i programmi di questa bottiglia.";
+"Wine motoru değiştiriliyor…" = "Cambio del motore Wine…";
+"Şişeyi başka bir Wine motoruna geçir" = "Passa una bottiglia a un altro motore Wine";

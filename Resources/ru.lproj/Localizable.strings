@@ -205,3 +205,9 @@
 "'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "В папке «%@» нет программы Windows (.exe) для добавления.";
 "Şişeyi yeniden adlandır" = "Переименовать бутылку";
 "Şişenin yeni adı: %@" = "Новое имя бутылки: %@";
+"“%@” “%@” motoruna geçsin mi?" = "Перевести «%@» на движок «%@»?";
+"Geçir" = "Перевести";
+"Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir." = "Открытые в этой бутылке программы будут закрыты. Установленные программы и файлы сохранятся. Это может занять до минуты.";
+"Bu şişedeki programları çalıştıran Wine derlemesi." = "Сборка Wine, которая запускает программы в этой бутылке.";
+"Wine motoru değiştiriliyor…" = "Смена движка Wine…";
+"Şişeyi başka bir Wine motoruna geçir" = "Перевести бутылку на другой движок Wine";

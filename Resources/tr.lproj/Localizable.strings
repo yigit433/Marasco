@@ -205,3 +205,9 @@
 "'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "'%@' klasöründe eklenecek bir Windows programı (.exe) yok.";
 "Şişeyi yeniden adlandır" = "Şişeyi yeniden adlandır";
 "Şişenin yeni adı: %@" = "Şişenin yeni adı: %@";
+"“%@” “%@” motoruna geçsin mi?" = "“%@” “%@” motoruna geçsin mi?";
+"Geçir" = "Geçir";
+"Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir." = "Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir.";
+"Bu şişedeki programları çalıştıran Wine derlemesi." = "Bu şişedeki programları çalıştıran Wine derlemesi.";
+"Wine motoru değiştiriliyor…" = "Wine motoru değiştiriliyor…";
+"Şişeyi başka bir Wine motoruna geçir" = "Şişeyi başka bir Wine motoruna geçir";

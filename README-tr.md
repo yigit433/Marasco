@@ -139,6 +139,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
 | `bottle rename <şişe> <ad>` | Şişeyi yeniden adlandırır; paketlenmiş uygulamalar çalışmaya devam eder |
+| `bottle engine <şişe> <motor>` | Şişeyi başka bir Wine motoruna geçirir |
 | `bottle import <şişe> <klasör>` | Kurulum gerektirmeyen bir programın klasörünü şişeye kopyalar |
 | `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
 | `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |

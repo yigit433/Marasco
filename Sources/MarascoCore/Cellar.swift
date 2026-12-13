@@ -179,13 +179,53 @@ public struct Cellar {
             try run(backend.invocation(program: "wineboot", arguments: ["--init"], bottle: bottle,
                                        prefix: prefix(of: bottle),
                                        baseEnvironment: ProcessInfo.processInfo.environment))
-            try backend.closeMacAccess(prefix: prefix(of: bottle))
+            try backend.closeMacAccess(prefix: prefix(of: bottle), shares: [:])
             try save(bottle, to: directory.appending(path: "bottle.json"))
         } catch {
             try? fm.removeItem(at: directory)
             throw error
         }
         return bottle
+    }
+
+    /// Şişeyi başka bir motora geçirir. Açık programları kapatır; bir adım başarısız olursa şişeyi eski haline döndürür.
+    public func setEngine(_ engineName: String, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        guard bottle.engine != engineName else { return }
+        let backend = backend(for: try engine(named: engineName))
+        try backend.checkRequirements()
+        // İki motorun wineserver'ı aynı şişede çalışamaz. Eski motor silinmişse çalışan bir şey de yoktur.
+        if (try? engine(named: bottle.engine)) != nil { try stopPrograms(inBottle: name) }
+
+        let directory = bottlesDir.appending(path: name, directoryHint: .isDirectory)
+        let prefix = prefix(of: bottle)
+        let backup = directory.appending(path: ".prefix-\(UUID().uuidString)", directoryHint: .isDirectory)
+        do { try fm.copyItem(at: prefix, to: backup) } catch {
+            try? fm.removeItem(at: backup)
+            throw error
+        }
+        do {
+            let drives = try WinePrefix(prefix).drives()
+            // Eski ayarla oluşturulan şişe bütün diski görür; motor değişirken bu ayara dokunma.
+            let isClosed = drives["z"] != "/"
+            // Yeni motor Mono'yu z: üzerinden bulur, bu yüzden güncellemeden önce de gerekir.
+            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
+            bottle.engine = engineName
+            try run(backend.invocation(program: "wineboot", arguments: ["--update"], bottle: bottle, prefix: prefix,
+                                       baseEnvironment: ProcessInfo.processInfo.environment))
+            // Güncelleme, kullanıcı klasörlerini yeniden Mac'e bağlayabilir.
+            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
+            if let graphics = bottle.graphics {
+                try backend.installGraphics(graphics, files: self.directory(of: graphics), prefix: prefix)
+            }
+            try save(bottle, to: directory.appending(path: "bottle.json"))
+        } catch {
+            try? run(backend.stopInvocation(prefix: prefix, baseEnvironment: ProcessInfo.processInfo.environment))
+            try fm.removeItem(at: prefix)
+            try fm.moveItem(at: backup, to: prefix)
+            throw error
+        }
+        try? fm.removeItem(at: backup)
     }
 
     /// Yalnızca görünen adı değiştirir. Klasör aynı kaldığı için paketlenmiş uygulamalar çalışmaya devam eder.

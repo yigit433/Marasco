@@ -15,9 +15,13 @@ public struct WinePrefix {
     ///
     /// Z: tamamen silinmez, yalnızca Wine'ın kendi klasörünü gösterir. Wine, Mono'yu (.NET)
     /// bir sürücü üzerinden bulamazsa kurulum penceresi açıp bekliyor.
-    func closeMacAccess(wineRoot: URL) throws {
+    /// `shares`, kullanıcının paylaştığı klasörlerdir; bunlar açık kalır.
+    func closeMacAccess(wineRoot: URL, shares: [String: String] = [:]) throws {
         for letter in try drives().keys { try fm.removeItem(at: device(letter)) }
         try fm.createSymbolicLink(at: device("z"), withDestinationURL: wineRoot)
+        for (letter, path) in shares where letter != "z" {
+            try fm.createSymbolicLink(atPath: device(letter).path, withDestinationPath: path)
+        }
 
         // Masaüstü, Belgeler vb. bağlantıların yerine şişenin içinde gerçek klasör koy.
         let users = url.appending(path: "drive_c/users", directoryHint: .isDirectory)
