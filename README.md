@@ -46,13 +46,15 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
 - **App and command line:** Both use the same core.
 
 ## Status
-The project is in early development, and not every Windows program works. These results are from an M4 Pro with macOS 26.6 and Wine 11.23 (Intel):
+The project is in early development, and not every Windows program works. These results are from an M4 Pro with macOS 26.6 and the Wine build that Marasco downloads (11.23-2, Intel):
 
 | Area | Status |
 |---|---|
 | 64-bit programs | Working |
 | 32-bit programs | A simple console program ran |
-| 32-bit `.NET` programs | Hang |
+| 32-bit `.NET` programs | Working with the Wine that Marasco downloads; may hang with other builds |
+| Video (MP4, WMV, AVI, MPEG) | Verified with short test videos, not tested with games |
+| Game controllers | Included in Wine, not tested with a real controller |
 | DirectX 11, 64-bit (DXVK) | Verified with a small test program, not tested with games |
 | DirectX 10 and 32-bit DXVK | Not tested |
 | DirectX 9 and earlier | Uses Wine's own support, not tested |
@@ -67,12 +69,12 @@ The project is in early development, and not every Windows program works. These 
   ```bash
   softwareupdate --install-rosetta
   ```
-- Wine: Marasco can download it for you (226 MB, about 850 MB installed), or you can add another build, for example from
+- Wine: Marasco can download it for you (201 MB, about 930 MB installed), or you can add another build, for example from
   [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - Optional: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), the archive **without** `builtin` in its name
 
-Marasco does not include Wine or DXVK. When you choose to install Wine, it is downloaded from Gcenx's GitHub releases and
-checked against a SHA-256 in the source code.
+Marasco does not include Wine or DXVK. When you choose to install Wine, [marasco-wine](https://github.com/yigit433/marasco-wine),
+an Intel Wine built from source for Marasco, is downloaded from GitHub and checked against a SHA-256 in the source code.
 
 ## Installation
 ### Download
@@ -123,7 +125,7 @@ A complete example:
 marasco doctor
 marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create games wine-11.23
+marasco bottle create games wine-11.23-2
 marasco bottle graphics games dxvk
 marasco run games ~/Downloads/setup.exe
 marasco run games ~/Downloads/setup.msi
@@ -226,6 +228,6 @@ Marasco is licensed under [GPL-3.0](LICENSE). Components you download separately
 [Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
 [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
 
-Thanks to [Gcenx](https://github.com/Gcenx) for the macOS builds. Marasco is inspired by the path opened by
+Thanks to [Gcenx](https://github.com/Gcenx) for the macOS builds that Marasco used first. Marasco is inspired by the path opened by
 [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) and Wineskin; it is not affiliated with them and contains none of
 their code.

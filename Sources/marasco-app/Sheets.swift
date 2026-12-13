@@ -332,7 +332,7 @@ struct ComponentsView: View {
                         Button("İndir ve Kur") { Task { await store.installWine() } }.tint(.primary)
                     } label: {
                         Text(verbatim: "Wine \(Download.wine.version)")
-                        Text("Gcenx'in GitHub'daki derlemesi, \(Download.wine.size.formatted(.byteCount(style: .file))).")
+                        Text("Marasco için derlendi, GitHub'dan iner, \(Download.wine.size.formatted(.byteCount(style: .file))).")
                     }
                 }
                 Button("Dosyadan Motor Ekle…", action: addEngine).tint(.primary)

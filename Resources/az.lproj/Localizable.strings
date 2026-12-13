@@ -63,7 +63,7 @@
 "En yeni sürümü kullanıyorsun: %@" = "Ən yeni versiyadan istifadə edirsən: %@";
 "Eşleşen program yok." = "Uyğun proqram yoxdur.";
 "Finder'da Göster" = "Finder-də göstər";
-"Gcenx'in GitHub'daki derlemesi, %@." = "Gcenx-in GitHub-dakı yığması, %@.";
+"Marasco için derlendi, GitHub'dan iner, %@." = "Marasco üçün yığılıb, GitHub-dan endirilir, %@.";
 "Geliştiren: %@" = "Tərtibatçı: %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Yanlış ad: “%@”. Ad boş ola bilməz, “.” və ya “-” ilə başlaya bilməz, “/” və ya “:” ehtiva edə bilməz.";
 "Grafik" = "Qrafika";

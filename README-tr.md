@@ -52,7 +52,9 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
 |---|---|
 | 64 bit programlar | Çalışıyor |
 | 32 bit programlar | Basit bir konsol programı çalıştı |
-| 32 bit `.NET` programları | Takılıyor |
+| 32 bit `.NET` programları | Marasco'nun indirdiği Wine ile çalışıyor; başka derlemelerde takılabilir |
+| Video (MP4, WMV, AVI, MPEG) | Kısa deneme videolarıyla doğrulandı, oyunlarla denenmedi |
+| Oyun kolları | Wine'ın içinde var, gerçek bir kolla denenmedi |
 | DirectX 11, 64 bit (DXVK) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
 | DirectX 10 ve 32 bit DXVK | Denenmedi |
 | DirectX 9 ve öncesi | Wine'ın kendi desteği kullanılır, denenmedi |
@@ -67,12 +69,12 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
   ```bash
   softwareupdate --install-rosetta
   ```
-- Wine: Marasco senin için indirebilir (226 MB, kurulunca yaklaşık 850 MB); istersen başka bir derleme de ekleyebilirsin,
+- Wine: Marasco senin için indirebilir (201 MB, kurulunca yaklaşık 930 MB); istersen başka bir derleme de ekleyebilirsin,
   örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
 
-Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen Gcenx'in GitHub sürümlerinden indirilir ve kaynak
-koddaki SHA-256 ile karşılaştırılır.
+Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen, Marasco için kaynaktan derlenen
+[marasco-wine](https://github.com/yigit433/marasco-wine) GitHub'dan indirilir ve kaynak koddaki SHA-256 ile karşılaştırılır.
 
 ## Kurulum
 ### İndirme
@@ -118,7 +120,7 @@ Baştan sona bir örnek:
 marasco doctor
 marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create oyunlar wine-11.23
+marasco bottle create oyunlar wine-11.23-2
 marasco bottle graphics oyunlar dxvk
 marasco run oyunlar ~/Downloads/kurulum.exe
 marasco run oyunlar ~/Downloads/kurulum.msi

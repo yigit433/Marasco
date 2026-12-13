@@ -40,8 +40,10 @@ program it installs is packaged instead.
 
 ## Downloading Wine
 The app and `marasco engine install` download one pinned build: the URL and SHA-256 are in `Download.wine`. A newer Wine is
-offered only after it has been tried with Marasco and the values have been changed. The archive comes directly from Gcenx's
-GitHub releases; Marasco does not host or repackage it. Downloads made by the app do not get macOS's quarantine flag, so
+offered only after it has been tried with Marasco and the values have been changed. The archive comes from the
+releases of [marasco-wine](https://github.com/yigit433/marasco-wine), where GitHub Actions builds it from source, with a fix
+for 32-bit `.NET` programs that hang under Rosetta. A new build gets a new engine name, so engines that are already installed
+and the bottles that use them stay as they are. Downloads made by the app do not get macOS's quarantine flag, so
 the pinned SHA-256 is what ties the file to the build that was chosen.
 
 ## Updates

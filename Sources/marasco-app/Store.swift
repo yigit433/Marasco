@@ -59,9 +59,9 @@ final class Store: ObservableObject {
         return true
     }
 
-    /// Arayüzden kurulan Wine var mı? Aynı arşivi elle ekleyenlere ikinci kez önerilmez.
+    /// Önerilen Wine kurulu mu? Arşivi elle ekleyenlerde ad, dosyanın adı olabilir.
     var hasRecommendedWine: Bool {
-        engines.contains { $0.name == Download.wine.name || $0.name.hasPrefix("wine-devel-\(Download.wine.version)") }
+        engines.contains { $0.name == Download.wine.name || $0.name.hasPrefix("marasco-wine-\(Download.wine.version)-") }
     }
 
     func installWine() async {

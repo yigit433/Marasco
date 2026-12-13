@@ -63,7 +63,7 @@
 "En yeni sürümü kullanıyorsun: %@" = "Stai usando la versione più recente: %@";
 "Eşleşen program yok." = "Nessun programma corrispondente.";
 "Finder'da Göster" = "Mostra nel Finder";
-"Gcenx'in GitHub'daki derlemesi, %@." = "Build di Gcenx da GitHub, %@.";
+"Marasco için derlendi, GitHub'dan iner, %@." = "Compilato per Marasco, si scarica da GitHub, %@.";
 "Geliştiren: %@" = "Sviluppato da %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Nome non valido: “%@”. Il nome non può essere vuoto, iniziare con “.” o “-”, né contenere “/” o “:”.";
 "Grafik" = "Grafica";

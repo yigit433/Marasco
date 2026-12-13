@@ -63,7 +63,7 @@
 "En yeni sürümü kullanıyorsun: %@" = "Вы используете самую новую версию: %@";
 "Eşleşen program yok." = "Подходящих программ нет.";
 "Finder'da Göster" = "Показать в Finder";
-"Gcenx'in GitHub'daki derlemesi, %@." = "Сборка Gcenx с GitHub, %@.";
+"Marasco için derlendi, GitHub'dan iner, %@." = "Собрано для Marasco, загружается с GitHub, %@.";
 "Geliştiren: %@" = "Разработчик: %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Недопустимое имя: «%@». Имя не может быть пустым, начинаться с «.» или «-» и содержать «/» или «:».";
 "Grafik" = "Графика";

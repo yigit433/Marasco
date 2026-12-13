@@ -143,7 +143,7 @@ struct ContentView: View {
                 Button("Wine \(Download.wine.version) İndir ve Kur") { Task { await store.installWine() } }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.busy != nil)
-                Text("Gcenx'in GitHub'daki derlemesi, \(Download.wine.size.formatted(.byteCount(style: .file))).")
+                Text("Marasco için derlendi, GitHub'dan iner, \(Download.wine.size.formatted(.byteCount(style: .file))).")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Elimde Wine var…") { showsComponents = true }.buttonStyle(.link)
             }
