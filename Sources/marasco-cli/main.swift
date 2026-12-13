@@ -19,7 +19,7 @@ func usage() -> String {
         ("bottle rename \(bottle) \(name)", text("Şişeyi yeniden adlandır")),
         ("bottle import \(bottle) \(folder)", text("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")),
         ("bottle engine \(bottle) \(engine)", text("Şişeyi başka bir Wine motoruna geçir")),
-        ("bottle graphics \(bottle) dxvk|wine", text("Şişenin DirectX bileşenini seç")),
+        ("bottle graphics \(bottle) dxmt|dxvk|wine", text("Şişenin DirectX bileşenini seç")),
         ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
         ("bottle drives \(bottle)", text("Şişenin gördüğü Mac klasörlerini listele")),
         ("bottle unshare \(bottle) \(letter)", text("Klasör paylaşımını kaldır")),
@@ -127,7 +127,7 @@ do {
         try WinePrefix(cellar.prefix(of: try cellar.bottle(titled: args[2]))).unshare(args[3])
         print(text("Paylaşım kaldırıldı: \(args[3])"))
     case ("graphics", "add", 4):
-        guard let graphics = Graphics(rawValue: args[2]) else { fail(usage(), code: 64) }
+        guard let graphics = Graphics(rawValue: args[2]), graphics != .dxmt else { fail(usage(), code: 64) }
         try cellar.addGraphics(graphics, from: URL(fileURLWithPath: args[3]))
         print(text("Eklendi: \(graphics.rawValue)"))
     case ("bottle", "graphics", 4):

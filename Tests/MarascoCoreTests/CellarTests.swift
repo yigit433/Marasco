@@ -151,6 +151,39 @@ final class CellarTests {
         #expect(fm.fileExists(atPath: mac.path + "/dosya"))  // Mac dosyaları silinmez
     }
 
+    @Test func usesBundledGraphicsOnlyWithItsEngine() throws {
+        let fm = FileManager.default
+        func engine(_ name: String, dxmt: Bool) throws {
+            let source = try fakeEngine(), root = source.appending(path: "Wine.app/Contents/Resources/wine")
+            let folders = ["lib/wine/x86_64-windows", "lib/wine/i386-windows"] + (dxmt ? ["share/dxmt/x64", "share/dxmt/x32"] : [])
+            for folder in folders {
+                try fm.createDirectory(at: root.appending(path: folder), withIntermediateDirectories: true)
+                for dll in Graphics.dxmt.dlls {
+                    try Data((folder.hasPrefix("share") ? "dxmt" : name).utf8).write(to: root.appending(path: "\(folder)/\(dll).dll"))
+                }
+            }
+            try cellar.addEngine(from: source, name: name)
+        }
+        try engine("yeni", dxmt: true)
+        try engine("eski", dxmt: false)
+        let bottle = try cellar.createBottle(named: "b", engine: "yeni")
+        let system = cellar.prefix(of: bottle).appending(path: "drive_c/windows/system32")
+        try fm.createDirectory(at: system, withIntermediateDirectories: true)
+        func installed() throws -> String { try String(contentsOf: system.appending(path: "dxgi.dll"), encoding: .utf8) }
+
+        #expect(cellar.availableGraphics(for: bottle) == [.dxmt])
+        try cellar.setGraphics(.dxmt, bottle: "b")
+        #expect(try installed() == "dxmt")
+        let env = try cellar.invocation(program: "x", arguments: [], bottleName: "b", baseEnvironment: ["DXMT_LOG_PATH": "/günlük"]).environment
+        #expect(env["WINEDLLOVERRIDES"] == "d3d11,d3d10core,dxgi=n,b")
+        #expect(env["DXMT_LOG_PATH"] == "/günlük")
+
+        try cellar.setEngine("eski", bottle: "b")
+        #expect(try installed() == "eski")
+        #expect(try cellar.bottle(named: "b").graphics == nil)
+        #expect(throws: MarascoError.engineWithoutDXMT("eski")) { try cellar.setGraphics(.dxmt, bottle: "b") }
+    }
+
     @Test func switchesGraphicsAndRestoresWine() throws {
         let fm = FileManager.default
         func write(_ text: String, _ url: URL) throws {

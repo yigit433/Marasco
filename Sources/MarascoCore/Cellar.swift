@@ -101,6 +101,19 @@ public struct Cellar {
         fm.fileExists(atPath: directory(of: graphics).path)
     }
 
+    /// Bileşenin dosyaları: motorun içindekiler, yoksa kullanıcının ekledikleri.
+    private func files(of graphics: Graphics, backend: any Backend) -> URL? {
+        backend.bundledFiles(of: graphics) ?? (isInstalled(graphics) ? directory(of: graphics) : nil)
+    }
+
+    /// Şişede seçilebilecek bileşenler. Motor silinmişse yalnızca ayrıca eklenenler.
+    public func availableGraphics(for bottle: Bottle) -> [Graphics] {
+        let backend = (try? engine(named: bottle.engine)).map(backend(for:))
+        return Graphics.allCases.filter { graphics in
+            backend.map { files(of: graphics, backend: $0) != nil } ?? isInstalled(graphics)
+        }
+    }
+
     /// Bileşeni klasörden ya da tar arşivinden ekler.
     public func addGraphics(_ graphics: Graphics, from source: URL) throws {
         guard fm.fileExists(atPath: source.path) else { throw MarascoError.notFound(source.path) }
@@ -126,11 +139,16 @@ public struct Cellar {
     public func setGraphics(_ graphics: Graphics?, bottle name: String) throws {
         var bottle = try bottle(named: name)
         let backend = backend(for: try engine(named: bottle.engine))
-        if let graphics, !isInstalled(graphics) { throw MarascoError.graphicsNotInstalled(graphics.rawValue) }
+        let files = try graphics.map { graphics in
+            guard let files = self.files(of: graphics, backend: backend) else {
+                throw graphics == .dxmt ? MarascoError.engineWithoutDXMT(bottle.engine) : .graphicsNotInstalled(graphics.rawValue)
+            }
+            return files
+        }
         if let old = bottle.graphics { try backend.installGraphics(old, files: nil, prefix: prefix(of: bottle)) }
         if let graphics {
             do {
-                try backend.installGraphics(graphics, files: directory(of: graphics), prefix: prefix(of: bottle))
+                try backend.installGraphics(graphics, files: files, prefix: prefix(of: bottle))
             } catch {
                 try? backend.installGraphics(graphics, files: nil, prefix: prefix(of: bottle))
                 throw error
@@ -216,7 +234,10 @@ public struct Cellar {
             // Güncelleme, kullanıcı klasörlerini yeniden Mac'e bağlayabilir.
             if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
             if let graphics = bottle.graphics {
-                try backend.installGraphics(graphics, files: self.directory(of: graphics), prefix: prefix)
+                let files = self.files(of: graphics, backend: backend)
+                try backend.installGraphics(graphics, files: files, prefix: prefix)
+                // Yeni motorda bu bileşen yoksa Wine'ın kendi DirectX'ine dönülür.
+                if files == nil { bottle.graphics = nil }
             }
             try save(bottle, to: directory.appending(path: "bottle.json"))
         } catch {

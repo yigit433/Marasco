@@ -211,3 +211,6 @@
 "Bu şişedeki programları çalıştıran Wine derlemesi." = "La build di Wine che esegue i programmi di questa bottiglia.";
 "Wine motoru değiştiriliyor…" = "Cambio del motore Wine…";
 "Şişeyi başka bir Wine motoruna geçir" = "Passa una bottiglia a un altro motore Wine";
+"DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 e 11)";
+"DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Scegli DXMT per i giochi DirectX 10 e 11.";
+"“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "Il motore “%@” non include DXMT. Passa al Wine scaricato da Marasco.";

@@ -6,6 +6,8 @@ public protocol Backend: Sendable {
     func checkRequirements() throws
     /// Wine'ın Mac dosyalarına açtığı bağlantıları kapatır; `shares` içindeki sürücüler kalır.
     func closeMacAccess(prefix: URL, shares: [String: String]) throws
+    /// Motorun içinde gelen DirectX bileşeninin dosyaları.
+    func bundledFiles(of graphics: Graphics) -> URL?
     /// DirectX DLL'lerini değiştirir. `files` x64 ve x32 klasörlerini içerir; nil ise Wine'ınkiler geri konur.
     func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws
     func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
@@ -30,6 +32,11 @@ public struct WineBackend: Backend {
 
     public func closeMacAccess(prefix: URL, shares: [String: String]) throws {
         try WinePrefix(prefix).closeMacAccess(wineRoot: root, shares: shares)
+    }
+
+    public func bundledFiles(of graphics: Graphics) -> URL? {
+        let files = root.appending(path: "share").appending(path: graphics.rawValue, directoryHint: .isDirectory)
+        return FileManager.default.fileExists(atPath: files.path) ? files : nil
     }
 
     public func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws {
@@ -60,10 +67,7 @@ public struct WineBackend: Backend {
             // Sonra gelen kazanır; kullanıcının kendi ayarı bizimkini ezebilsin.
             let ours = graphics.dlls.joined(separator: ",") + "=n,b"
             env["WINEDLLOVERRIDES"] = [ours, env["WINEDLLOVERRIDES"] ?? ""].filter { !$0.isEmpty }.joined(separator: ";")
-            // DXVK yoksa programın klasörüne günlük ve önbellek dosyaları bırakır.
-            if env["DXVK_LOG_LEVEL"] == nil { env["DXVK_LOG_LEVEL"] = "error" }
-            if env["DXVK_LOG_PATH"] == nil { env["DXVK_LOG_PATH"] = "none" }
-            if env["DXVK_STATE_CACHE_PATH"] == nil { env["DXVK_STATE_CACHE_PATH"] = "C:\\ProgramData" }
+            env.merge(graphics.environment) { old, _ in old }
         }
         env["WINEPREFIX"] = prefix.path  // Şişe ayarı başka bir prefix'e yönlendiremez.
 

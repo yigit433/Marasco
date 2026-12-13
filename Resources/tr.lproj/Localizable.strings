@@ -211,3 +211,6 @@
 "Bu şişedeki programları çalıştıran Wine derlemesi." = "Bu şişedeki programları çalıştıran Wine derlemesi.";
 "Wine motoru değiştiriliyor…" = "Wine motoru değiştiriliyor…";
 "Şişeyi başka bir Wine motoruna geçir" = "Şişeyi başka bir Wine motoruna geçir";
+"DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 ve 11)";
+"DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "DirectX 10 ve 11 oyunlarında DXMT'yi seç.";
+"“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç.";

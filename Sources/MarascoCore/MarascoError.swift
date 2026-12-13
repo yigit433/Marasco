@@ -7,6 +7,7 @@ public enum MarascoError: LocalizedError, Equatable {
     case noWineBinary(String)
     case rosettaMissing
     case graphicsNotInstalled(String)
+    case engineWithoutDXMT(String)
     case invalidGraphics(String)
     case noFreeDrive
     case notAProgram(String)
@@ -29,6 +30,7 @@ public enum MarascoError: LocalizedError, Equatable {
         case .rosettaMissing:
             String(localized: "Bu motor Intel (x86_64) için derlenmiş ama Rosetta 2 kurulu değil. Kurmak için: softwareupdate --install-rosetta", bundle: Translations.bundle)
         case .graphicsNotInstalled(let n): String(localized: "\(n) kurulu değil. Önce: marasco graphics add \(n) <arşiv>", bundle: Translations.bundle)
+        case .engineWithoutDXMT(let n): String(localized: "“\(n)” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç.", bundle: Translations.bundle)
         case .invalidGraphics(let p): String(localized: "Beklenen x64 ve x32 DLL dosyaları bulunamadı: \(p)", bundle: Translations.bundle)
         case .notAProgram(let n): String(localized: "'\(n)' bir Windows programı (.exe) değil.", bundle: Translations.bundle)
         case .notRunnable(let n): String(localized: "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp.", bundle: Translations.bundle)

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bottles can be renamed in the app or with `marasco bottle rename`. Apps packaged from the bottle keep working
 - A bottle can be switched to another Wine engine in the app or with `marasco bottle engine`. Programs, files, shared folders
   and the DirectX choice are kept, and the bottle is restored if the switch fails
+- DXMT, which translates DirectX 10 and 11 directly to Metal, can be chosen for bottles that use the new Wine build
 - Programs that need no installation can be added with **Add Programs…** > **Add from Folder…** or `marasco bottle import`,
   which copies their folder into the bottle
 

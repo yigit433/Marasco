@@ -60,9 +60,10 @@ Wine 11.23 added ARM64 support on macOS. According to reports, it requires macOS
 has not been tested here. Intel Windows programs also need a translator (such as FEX).
 
 ## Graphics notes
-To draw in a window, DXMT 0.81 (LGPL-2.1+) needs Wine's `winemac.so` to export `macdrv_functions`, or functions such as
-`get_win_data` and `macdrv_view_create_metal_view` (`src/winemetal/unix/winemetal_unix.c`). Gcenx's Wine 11.23 build does
-not export them; `nm -gU` shows only two public Wine symbols. DXMT therefore needs a patched Wine.
+DXMT 0.81 (LGPL-2.1+) translates DirectX 10 and 11 directly to Metal. To draw in a window it needs Wine's `winemac.so` to
+export `macdrv_functions`, which Wine 11.23 does not do. marasco-wine adds it with a patch from 11.23-3 on and contains
+DXMT in `share/dxmt`, so nothing has to be downloaded separately. With any other engine DXMT is not offered, and a bottle
+that moves to such an engine goes back to Wine's own DirectX.
 
 DXVK-macOS 1.10.3 (zlib) works with unmodified Wine. Its DLLs are copied to the bottle's `system32` and `syswow64`
 folders and given priority with `WINEDLLOVERRIDES`. Turning it off restores the engine's original DLLs. The `builtin`

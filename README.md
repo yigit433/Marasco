@@ -42,7 +42,8 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
   You share the folders you want.
 - **Packager:** Turns an `.exe` file into a double-clickable `.app` with its own icon.
 - **Installers:** Opens `.msi` and `.msp` files as well as `.exe`, without sharing their folder.
-- **DXVK:** Runs DirectX 10 and 11 through Vulkan and Metal. You turn it on or off per bottle.
+- **DirectX 10 and 11:** DXMT translates them directly to Metal and comes with the Wine that Marasco downloads. DXVK, which
+  goes through Vulkan, can be added. You choose per bottle.
 - **App and command line:** Both use the same core.
 
 ## Status
@@ -55,8 +56,9 @@ The project is in early development, and not every Windows program works. These 
 | 32-bit `.NET` programs | Working with the Wine that Marasco downloads; may hang with other builds |
 | Video (MP4, WMV, AVI, MPEG) | Verified with short test videos, not tested with games |
 | Game controllers | Included in Wine, not tested with a real controller |
+| DirectX 11, 32-bit and 64-bit (DXMT) | Verified with a small test program, not tested with games |
 | DirectX 11, 64-bit (DXVK) | Verified with a small test program, not tested with games |
-| DirectX 10 and 32-bit DXVK | Not tested |
+| DirectX 10, and 32-bit DXVK | Not tested |
 | DirectX 9 and earlier | Uses Wine's own support, not tested |
 | DirectX 12 | Not supported |
 | `.msi` installers | Verified with small 64-bit test packages (silent install). The SPSS Statistics 27 wizard hung; it installed after the package was edited by hand |
@@ -100,8 +102,8 @@ open build/Marasco.app
 ### First steps
 1. Choose **Download and Install Wine** on the welcome screen. To use your own build, add it from **Components** at the top
    right.
-2. If you need DirectX 10/11, add DXVK in **Components**.
-3. Create a bottle with **+**.
+2. Create a bottle with **+**.
+3. If you need DirectX 10/11, choose DXMT under **Graphics** on the bottle's page.
 4. Use **Run from File…** to choose an installer (`.exe`, `.msi`, `.msp`) or a program.
 5. Use **Add Programs…** to choose which installed programs appear in the list. In a card's **⋯** menu,
    **Edit…** changes its name, icon and launch options, and **Make Mac App…** turns it
@@ -141,7 +143,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `graphics add dxvk <folder\|archive>` | Adds DXVK |
 | `bottle create <name> <engine>` | Creates a bottle |
 | `bottle list` | Lists bottles |
-| `bottle graphics <name> dxvk\|wine` | Chooses the DirectX component |
+| `bottle graphics <name> dxmt\|dxvk\|wine` | Chooses the DirectX component |
 | `bottle share <name> <folder>` | Shares a Mac folder with the bottle |
 | `bottle drives <name>` | Lists the folders the bottle can see |
 | `bottle unshare <name> <letter>` | Stops sharing a folder |
@@ -225,7 +227,7 @@ Apple's component is closed source and its license is restrictive. Marasco does 
 
 ## License and credits
 Marasco is licensed under [GPL-3.0](LICENSE). Components you download separately have their own licenses:
-[Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
+[Wine](https://www.winehq.org) (LGPL-2.1+), [DXMT](https://github.com/3Shain/dxmt) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
 [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
 
 Thanks to [Gcenx](https://github.com/Gcenx) for the macOS builds that Marasco used first. Marasco is inspired by the path opened by

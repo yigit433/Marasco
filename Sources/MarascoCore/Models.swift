@@ -9,12 +9,24 @@ public struct Engine: Codable, Equatable, Sendable {
 
 /// Wine'ın kendi DirectX'i yerine kullanılabilen bileşenler.
 public enum Graphics: String, Codable, CaseIterable, Sendable {
+    /// Motorla birlikte gelir; eskilerinde ve başka derlemelerde bulunmaz.
+    case dxmt
+    /// Kullanıcı ayrıca ekler, bütün motorlarda çalışır.
     case dxvk
 
     /// Wine'ınkilerin yerine geçen DLL'ler.
     var dlls: [String] {
         switch self {
+        case .dxmt: ["d3d11", "d3d10core", "dxgi"]
         case .dxvk: ["d3d11", "d3d10core"]
+        }
+    }
+
+    /// Yoksa programın klasörüne günlük ve önbellek dosyaları bırakırlar.
+    var environment: [String: String] {
+        switch self {
+        case .dxmt: ["DXMT_LOG_LEVEL": "error", "DXMT_LOG_PATH": "none"]
+        case .dxvk: ["DXVK_LOG_LEVEL": "error", "DXVK_LOG_PATH": "none", "DXVK_STATE_CACHE_PATH": "C:\\ProgramData"]
         }
     }
 }

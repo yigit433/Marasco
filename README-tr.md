@@ -40,7 +40,8 @@ kendi kodunun tamamı bu depodadır.
   İstediğin klasörü sen paylaşırsın.
 - **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
 - **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
-- **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
+- **DirectX 10 ve 11:** DXMT bunları doğrudan Metal'e çevirir ve Marasco'nun indirdiği Wine ile birlikte gelir. Vulkan
+  üzerinden çalışan DXVK de eklenebilir. Seçim şişe başına yapılır.
 - **Sekiz dil:** Türkçe, İngilizce, Almanca, Arnavutça, Azerice, İspanyolca, İtalyanca ve Rusça. Uygulama Mac'in
   dilini izler; **Ayarlar**'dan (⌘,) başka bir dil seçebilirsin. Komut satırı aracı da aynı dili kullanır.
 - **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
@@ -55,6 +56,7 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
 | 32 bit `.NET` programları | Marasco'nun indirdiği Wine ile çalışıyor; başka derlemelerde takılabilir |
 | Video (MP4, WMV, AVI, MPEG) | Kısa deneme videolarıyla doğrulandı, oyunlarla denenmedi |
 | Oyun kolları | Wine'ın içinde var, gerçek bir kolla denenmedi |
+| DirectX 11, 32 ve 64 bit (DXMT) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
 | DirectX 11, 64 bit (DXVK) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
 | DirectX 10 ve 32 bit DXVK | Denenmedi |
 | DirectX 9 ve öncesi | Wine'ın kendi desteği kullanılır, denenmedi |
@@ -98,8 +100,8 @@ open build/Marasco.app
 
 ### İlk adımlar
 1. Açılış ekranında **Wine İndir ve Kur**'u seç. Kendi derlemeni kullanacaksan sağ üstteki **Bileşenler**'den ekle.
-2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
-3. **+** ile bir şişe oluştur.
+2. **+** ile bir şişe oluştur.
+3. DirectX 10/11 gerekiyorsa şişe sayfasındaki **Grafik** bölümünden DXMT'yi seç.
 4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
 5. **Program Ekle…** ile kurulan programlardan listede görmek istediklerini seç. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
 
@@ -136,7 +138,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |
 | `bottle create <ad> <motor>` | Şişe oluşturur |
 | `bottle list` | Şişeleri listeler |
-| `bottle graphics <ad> dxvk\|wine` | DirectX bileşenini seçer |
+| `bottle graphics <ad> dxmt\|dxvk\|wine` | DirectX bileşenini seçer |
 | `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
@@ -221,7 +223,7 @@ Apple'ın bileşeni kapalı kaynaktır ve lisansı kısıtlayıcıdır. Marasco 
 
 ## Lisans ve teşekkür
 Marasco [GPL-3.0](LICENSE) ile lisanslanmıştır. Ayrı indirilen bileşenler kendi lisanslarına tabidir:
-[Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
+[Wine](https://www.winehq.org) (LGPL-2.1+), [DXMT](https://github.com/3Shain/dxmt) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
 [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
 
 macOS derlemeleri için [Gcenx](https://github.com/Gcenx)'e teşekkürler. Marasco,

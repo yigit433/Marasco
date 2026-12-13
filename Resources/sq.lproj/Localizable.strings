@@ -211,3 +211,6 @@
 "Bu şişedeki programları çalıştıran Wine derlemesi." = "Versioni i Wine që ekzekuton programet e kësaj shisheje.";
 "Wine motoru değiştiriliyor…" = "Motori Wine po ndryshohet…";
 "Şişeyi başka bir Wine motoruna geçir" = "Kalo një shishe te një motor tjetër Wine";
+"DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 dhe 11)";
+"DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Zgjidh DXMT për lojërat me DirectX 10 dhe 11.";
+"“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "Motori “%@” nuk përmban DXMT. Kalo te Wine që shkarkon Marasco.";

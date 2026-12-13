@@ -134,7 +134,7 @@ struct BottleView: View {
     }
 
     private var summary: String {
-        var parts = [bottle.engine, bottle.graphics == nil ? "Wine DirectX" : "DXVK"]
+        var parts = [bottle.engine, bottle.graphics?.rawValue.uppercased() ?? "Wine DirectX"]
         if !running.isEmpty { parts.append(String(localized: "\(running.count) program açık")) }
         return parts.joined(separator: "  ·  ")
     }
@@ -199,17 +199,19 @@ struct BottleView: View {
         Panel(title: "Grafik", symbol: "display") {
             Picker("DirectX", selection: graphics) {
                 Text(verbatim: "Wine").tag(Graphics?.none)
-                ForEach(store.installedGraphics, id: \.self) { Text($0.title).tag(Graphics?.some($0)) }
+                ForEach(availableGraphics, id: \.self) { Text($0.title).tag(Graphics?.some($0)) }
             }
             .disabled(store.busy != nil || !running.isEmpty)
             Text(graphicsNote).font(.callout).foregroundStyle(.secondary)
         }
     }
 
+    private var availableGraphics: [Graphics] { store.cellar.availableGraphics(for: bottle) }
+
     private var graphicsNote: LocalizedStringResource {
-        if store.installedGraphics.isEmpty { return "DirectX 10 ve 11 oyunları için Bileşenler'den DXVK ekle." }
+        if availableGraphics.isEmpty { return "DirectX 10 ve 11 oyunları için Bileşenler'den DXVK ekle." }
         if !running.isEmpty { return "Değiştirmek için önce açık programları kapat." }
-        return "DirectX 10 ve 11 oyunlarında DXVK'yi seç."
+        return availableGraphics.contains(.dxmt) ? "DirectX 10 ve 11 oyunlarında DXMT'yi seç." : "DirectX 10 ve 11 oyunlarında DXVK'yi seç."
     }
 
     private var foldersPanel: some View {
@@ -335,6 +337,7 @@ struct BottleView: View {
 extension Graphics {
     var title: LocalizedStringResource {
         switch self {
+        case .dxmt: "DXMT (DirectX 10 ve 11)"
         case .dxvk: "DXVK (DirectX 10 ve 11)"
         }
     }
