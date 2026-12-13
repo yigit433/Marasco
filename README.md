@@ -105,6 +105,9 @@ open build/Marasco.app
    **Edit…** changes its name, icon and launch options, and **Make Mac App…** turns it
    into a double-clickable app.
 
+A program that needs no installation can be added too: choose **Add Programs…** > **Add from Folder…** and select its folder.
+Marasco copies it into the bottle.
+
 To delete a bottle, right-click it in the sidebar or press Delete.
 
 ## Command line
@@ -140,6 +143,8 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle share <name> <folder>` | Shares a Mac folder with the bottle |
 | `bottle drives <name>` | Lists the folders the bottle can see |
 | `bottle unshare <name> <letter>` | Stops sharing a folder |
+| `bottle rename <bottle> <name>` | Renames the bottle; packaged apps keep working |
+| `bottle import <bottle> <folder>` | Copies the folder of a program that needs no installation into the bottle |
 | `bottle trash <name>` | Moves the bottle to the Trash |
 | `run <bottle> <program> [args…]` | Runs a program or installer; for `.msi` and `.msp`, extra options go to `msiexec` (e.g. `/qn`) |
 | `app create <name> <bottle> <exe> [args…]` | Creates an `.app` |

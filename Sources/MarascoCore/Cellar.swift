@@ -142,7 +142,15 @@ public struct Cellar {
 
     // MARK: Şişeler
 
-    public func bottles() throws -> [Bottle] { try loadAll(in: bottlesDir, manifest: "bottle.json") }
+    public func bottles() throws -> [Bottle] {
+        try loadAll(in: bottlesDir, manifest: "bottle.json")
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    /// Kullanıcının yazdığı adla arar: önce görünen ad, sonra klasör adı.
+    public func bottle(titled title: String) throws -> Bottle {
+        try bottles().first { $0.displayName == title } ?? bottle(named: title)
+    }
 
     public func bottle(named name: String) throws -> Bottle {
         try load(name, in: bottlesDir, manifest: "bottle.json")
@@ -159,9 +167,13 @@ public struct Cellar {
         let backend = backend(for: engine)
         try backend.checkRequirements()
 
-        let directory = bottlesDir.appending(path: name, directoryHint: .isDirectory)
-        guard !fm.fileExists(atPath: directory.path) else { throw MarascoError.alreadyExists(name) }
-        let bottle = Bottle(name: name, engine: engineName)
+        guard try !bottles().contains(where: { $0.displayName == name }) else { throw MarascoError.alreadyExists(name) }
+        // Ad boş olsa da klasörü, sonradan yeniden adlandırılmış bir şişe kullanıyor olabilir.
+        var folder = name, number = 2
+        while fm.fileExists(atPath: bottlesDir.appending(path: folder).path) { (folder, number) = ("\(name) \(number)", number + 1) }
+        let directory = bottlesDir.appending(path: folder, directoryHint: .isDirectory)
+        var bottle = Bottle(name: folder, engine: engineName)
+        if folder != name { bottle.title = name }
         do {
             try fm.createDirectory(at: prefix(of: bottle), withIntermediateDirectories: true)
             try run(backend.invocation(program: "wineboot", arguments: ["--init"], bottle: bottle,
@@ -174,6 +186,18 @@ public struct Cellar {
             throw error
         }
         return bottle
+    }
+
+    /// Yalnızca görünen adı değiştirir. Klasör aynı kaldığı için paketlenmiş uygulamalar çalışmaya devam eder.
+    public func renameBottle(named name: String, to title: String) throws {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        try Self.validate(title)
+        var bottle = try bottle(named: name)
+        guard try !bottles().contains(where: { $0.name != name && $0.displayName == title }) else {
+            throw MarascoError.alreadyExists(title)
+        }
+        bottle.title = title == name ? nil : title
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
     /// Şişeyi kalıcı silmez, Çöp Sepeti'ne taşır.
@@ -253,14 +277,38 @@ public struct Cellar {
         var result: [URL] = []
         for folder in try fm.contentsOfDirectory(at: drive, includingPropertiesForKeys: nil)
         where !skipped.contains(folder.lastPathComponent.lowercased()) {
-            guard let items = fm.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-            else { continue }
-            for case let file as URL in items {
-                if items.level >= 5 { items.skipDescendants() }
-                if file.pathExtension.lowercased() == "exe", !isWineBuiltin(file) { result.append(file) }
-            }
+            result += programs(in: folder)
         }
         return result.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    private func programs(in folder: URL) -> [URL] {
+        guard let items = fm.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return [] }
+        var result: [URL] = []
+        for case let file as URL in items {
+            if items.level >= 5 { items.skipDescendants() }
+            if file.pathExtension.lowercased() == "exe", !isWineBuiltin(file) { result.append(file) }
+        }
+        return result
+    }
+
+    /// Kurulum gerektirmeyen bir programın klasörünü Program Files'a kopyalar ve içindeki programları döndürür.
+    public func addProgramFolder(_ source: URL, bottle name: String) throws -> [URL] {
+        let files = prefix(of: try bottle(named: name)).appending(path: "drive_c/Program Files", directoryHint: .isDirectory)
+        let source = source.standardizedFileURL.resolvingSymlinksInPath()
+        // Şişeyi de içeren bir klasör (örneğin ev klasörü) kendi içine kopyalanmasın.
+        let inside = (files.standardizedFileURL.resolvingSymlinksInPath().path + "/").hasPrefix(source.path + "/")
+        guard !inside, !programs(in: source).isEmpty else { throw MarascoError.noProgramInFolder(source.lastPathComponent) }
+        let destination = files.appending(path: source.lastPathComponent, directoryHint: .isDirectory)
+        guard !fm.fileExists(atPath: destination.path) else { throw MarascoError.alreadyExists(source.lastPathComponent) }
+
+        // Yarım kalan kopya program gibi görünmesin.
+        try fm.createDirectory(at: files, withIntermediateDirectories: true)
+        let staging = files.appending(path: ".\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: staging) }
+        try fm.copyItem(at: source, to: staging)
+        try fm.moveItem(at: staging, to: destination)
+        return programs(in: destination)
     }
 
     /// Wine kendi dosyalarını DOS başlığından hemen sonra "Wine builtin/placeholder DLL" ile işaretler.

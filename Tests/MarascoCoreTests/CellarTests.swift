@@ -43,6 +43,46 @@ final class CellarTests {
         #expect(log == "wineboot --init\n")
     }
 
+    @Test func renamesWithoutMovingTheBottle() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let old = try cellar.createBottle(named: "Eski", engine: "test")
+        try cellar.renameBottle(named: "Eski", to: " Yeni ")
+        let renamed = try cellar.bottle(titled: "Yeni")
+        #expect(renamed.displayName == "Yeni")
+        #expect(cellar.prefix(of: renamed) == cellar.prefix(of: old))
+        #expect(try cellar.invocation(program: "a.exe", arguments: [], bottleName: "Eski").arguments.first == "a.exe")
+
+        // Boşalan ad yeni bir şişeye verilebilir; klasörler karışmaz.
+        let second = try cellar.createBottle(named: "Eski", engine: "test")
+        #expect(second.name == "Eski 2" && second.displayName == "Eski")
+        #expect(try cellar.bottle(titled: "Eski").name == "Eski 2")
+        #expect(throws: MarascoError.alreadyExists("Yeni")) { try cellar.renameBottle(named: "Eski 2", to: "Yeni") }
+        #expect(throws: MarascoError.alreadyExists("Yeni")) { try cellar.createBottle(named: "Yeni", engine: "test") }
+        #expect(throws: MarascoError.invalidName("")) { try cellar.renameBottle(named: "Eski", to: "  ") }
+    }
+
+    @Test func copiesProgramFolder() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "b", engine: "test")
+        let source = temp.appending(path: "Defter")
+        try fm.createDirectory(at: source.appending(path: "veri"), withIntermediateDirectories: true)
+        #expect(throws: MarascoError.noProgramInFolder("Defter")) { try cellar.addProgramFolder(source, bottle: "b") }
+        try "MZ".write(to: source.appending(path: "defter.exe"), atomically: true, encoding: .utf8)
+        try "x".write(to: source.appending(path: "veri/a.txt"), atomically: true, encoding: .utf8)
+
+        let added = try cellar.addProgramFolder(source, bottle: "b")
+        #expect(added.map(\.lastPathComponent) == ["defter.exe"])
+        let files = cellar.prefix(of: try cellar.bottle(named: "b")).appending(path: "drive_c/Program Files")
+        #expect(fm.fileExists(atPath: files.appending(path: "Defter/veri/a.txt").path))
+        #expect(try fm.contentsOfDirectory(atPath: files.path) == ["Defter"])
+        #expect(try cellar.programs(inBottle: "b").map(\.lastPathComponent) == ["defter.exe"])
+        #expect(fm.fileExists(atPath: source.path))
+        #expect(throws: MarascoError.alreadyExists("Defter")) { try cellar.addProgramFolder(source, bottle: "b") }
+        // Şişeyi içeren klasör kendi içine kopyalanmaz.
+        #expect(throws: MarascoError.self) { try cellar.addProgramFolder(temp, bottle: "b") }
+    }
+
     @Test func closesMacAccessAndSharesOnRequest() throws {
         let fm = FileManager.default
         let mac = temp.appending(path: "mac")

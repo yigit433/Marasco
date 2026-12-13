@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "Запустить «%@»?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "Откроется в бутылке «%@». Не запускайте программы, которым не доверяете.";
 "“%@” şişesinde çalıştırmak için bırak" = "Отпустите, чтобы запустить в «%@»";
+"Yeniden Adlandır…" = "Переименовать…";
+"Şişeyi Yeniden Adlandır" = "Переименовать бутылку";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "Это не затронет программы и приложения, созданные из этой бутылки.";
+"Klasörden Ekle…" = "Добавить из папки…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Скопировать в бутылку папку программы, не требующей установки";
+"Programın klasörünü seç" = "Выберите папку программы";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "В папке «%@» нет программы Windows (.exe) для добавления.";
+"Şişeyi yeniden adlandır" = "Переименовать бутылку";
+"Şişenin yeni adı: %@" = "Новое имя бутылки: %@";

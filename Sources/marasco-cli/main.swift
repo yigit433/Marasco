@@ -16,6 +16,8 @@ func usage() -> String {
         ("graphics add dxvk \(source)", text("DXVK'yi (DirectX 10/11 → Vulkan) ekle")),
         ("bottle create \(name) \(engine)", text("Yeni şişe oluştur")),
         ("bottle list", text("Şişeleri listele")),
+        ("bottle rename \(bottle) \(name)", text("Şişeyi yeniden adlandır")),
+        ("bottle import \(bottle) \(folder)", text("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")),
         ("bottle graphics \(bottle) dxvk|wine", text("Şişenin DirectX bileşenini seç")),
         ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
         ("bottle drives \(bottle)", text("Şişenin gördüğü Mac klasörlerini listele")),
@@ -94,24 +96,31 @@ do {
         try cellar.addEngine(from: URL(fileURLWithPath: args[3]), name: args[2])
         print(text("Motor eklendi: \(args[2])"))
     case ("bottle", "list", 2):
-        for bottle in try cellar.bottles() { print("\(bottle.name)\t\(bottle.engine)\t\(bottle.graphics?.rawValue ?? "wine")") }
+        for bottle in try cellar.bottles() { print("\(bottle.displayName)\t\(bottle.engine)\t\(bottle.graphics?.rawValue ?? "wine")") }
     case ("bottle", "create", 4):
         try cellar.createBottle(named: args[2], engine: args[3])
         print(text("Şişe hazır: \(args[2])"))
     case ("bottle", "trash", 3):
-        try cellar.trashBottle(named: args[2])
+        try cellar.trashBottle(named: cellar.bottle(titled: args[2]).name)
         print(text("Çöp Sepeti'ne taşındı: \(args[2])"))
+    case ("bottle", "rename", 4):
+        try cellar.renameBottle(named: cellar.bottle(titled: args[2]).name, to: args[3])
+        print(text("Şişenin yeni adı: \(args[3])"))
+    case ("bottle", "import", 4):
+        let added = try cellar.addProgramFolder(URL(fileURLWithPath: args[3], isDirectory: true),
+                                                bottle: cellar.bottle(titled: args[2]).name)
+        for program in added { print(program.path) }
     case ("bottle", "drives", 3):
-        let prefix = WinePrefix(cellar.prefix(of: try cellar.bottle(named: args[2])))
+        let prefix = WinePrefix(cellar.prefix(of: try cellar.bottle(titled: args[2])))
         for (letter, path) in try prefix.drives().sorted(by: { $0.key < $1.key }) {
             print("\(letter.uppercased()):\t\(path)")
         }
     case ("bottle", "share", 4):
-        let prefix = WinePrefix(cellar.prefix(of: try cellar.bottle(named: args[2])))
+        let prefix = WinePrefix(cellar.prefix(of: try cellar.bottle(titled: args[2])))
         let letter = try prefix.share(URL(fileURLWithPath: args[3], isDirectory: true))
         print(text("Paylaşıldı: \(letter.uppercased() + ":")"))
     case ("bottle", "unshare", 4):
-        try WinePrefix(cellar.prefix(of: try cellar.bottle(named: args[2]))).unshare(args[3])
+        try WinePrefix(cellar.prefix(of: try cellar.bottle(titled: args[2]))).unshare(args[3])
         print(text("Paylaşım kaldırıldı: \(args[3])"))
     case ("graphics", "add", 4):
         guard let graphics = Graphics(rawValue: args[2]) else { fail(usage(), code: 64) }
@@ -120,10 +129,10 @@ do {
     case ("bottle", "graphics", 4):
         let graphics = Graphics(rawValue: args[3])
         guard graphics != nil || args[3] == "wine" else { fail(usage(), code: 64) }
-        try cellar.setGraphics(graphics, bottle: args[2])
+        try cellar.setGraphics(graphics, bottle: cellar.bottle(titled: args[2]).name)
         print(text("\(args[2]) artık \(args[3]) kullanıyor."))
     case ("run", _, 3...):
-        replaceProcess(with: try cellar.invocation(program: args[2], arguments: Array(args.dropFirst(3)), bottleName: args[1]))
+        replaceProcess(with: try cellar.invocation(program: args[2], arguments: Array(args.dropFirst(3)), bottleName: cellar.bottle(titled: args[1]).name))
     case ("app", "create", 5...):
         // Başlatıcı, marasco ile aynı klasörde derlenir.
         guard let tool = Bundle.main.executableURL?.resolvingSymlinksInPath() else { fail(text("marasco'nun yeri bulunamadı.")) }
@@ -131,7 +140,7 @@ do {
         let folder = custom.isEmpty
             ? URL.homeDirectory.appending(path: "Applications", directoryHint: .isDirectory)
             : URL(fileURLWithPath: custom, isDirectory: true)
-        let app = try cellar.createApp(named: args[2], bottle: args[3], program: URL(fileURLWithPath: args[4]),
+        let app = try cellar.createApp(named: args[2], bottle: cellar.bottle(titled: args[3]).name, program: URL(fileURLWithPath: args[4]),
                                        arguments: Array(args.dropFirst(5)),
                                        launcher: tool.deletingLastPathComponent().appending(path: "marasco-launcher"),
                                        in: folder)

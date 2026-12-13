@@ -35,7 +35,9 @@ struct ContentView: View {
     @State private var showsNewBottle = false
     @State private var showsComponents = false
     /// Çöp Sepeti'ne taşınması için onay bekleyen şişe.
-    @State private var trashing: String?
+    @State private var trashing: Bottle?
+    @State private var renaming: Bottle?
+    @State private var newName = ""
 
     var body: some View {
         NavigationSplitView {
@@ -45,14 +47,15 @@ struct ContentView: View {
                         ForEach(store.bottles, id: \.name) { bottle in
                             BottleRow(bottle: bottle, count: store.running.count { $0.bottle == bottle.name })
                                 .contextMenu {
-                                    Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trashing = bottle.name }
+                                    Button("Yeniden Adlandır…") { rename(bottle) }.disabled(store.busy != nil)
+                                    Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trashing = bottle }
                                         .disabled(store.busy != nil)
                                 }
                         }
                     }
                 }
             }
-            .onDeleteCommand { if store.busy == nil { trashing = selection } }
+            .onDeleteCommand { if store.busy == nil { trashing = store.bottles.first { $0.name == selection } } }
             .navigationSplitViewColumnWidth(min: 180, ideal: 210)
             .toolbar {
                 Button("Yeni Şişe", systemImage: "plus") { showsNewBottle = true }
@@ -78,11 +81,21 @@ struct ContentView: View {
                     .padding(.bottom, 14)
             }
         }
-        .confirmationDialog("“\(trashing ?? "")” Çöp Sepeti'ne taşınsın mı?", isPresented: confirmsTrash,
-                            presenting: trashing) { name in
-            Button("Çöp Sepeti'ne Taşı", role: .destructive) { trash(name) }
+        .confirmationDialog("“\(trashing?.displayName ?? "")” Çöp Sepeti'ne taşınsın mı?", isPresented: confirmsTrash,
+                            presenting: trashing) { bottle in
+            Button("Çöp Sepeti'ne Taşı", role: .destructive) { trash(bottle.name) }
         } message: { _ in
             Text("Şişeye kurulan programlar da gider ve açık olanlar kapatılır. Bu şişeden paketlenen uygulamalar artık açılmaz.")
+        }
+        .alert("Şişeyi Yeniden Adlandır", isPresented: isRenaming, presenting: renaming) { bottle in
+            TextField("Ad", text: $newName)
+            Button("Kaydet") {
+                store.attempt { try store.cellar.renameBottle(named: bottle.name, to: newName) }
+                store.reload()
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: { _ in
+            Text("Programların ve bu şişeden paketlenen uygulamalar etkilenmez.")
         }
         .sheet(isPresented: $showsNewBottle) { NewBottleView { selection = $0 } }
         .sheet(isPresented: $showsComponents) { ComponentsView() }
@@ -100,6 +113,15 @@ struct ContentView: View {
 
     private var confirmsTrash: Binding<Bool> {
         Binding { trashing != nil } set: { if !$0 { trashing = nil } }
+    }
+
+    private var isRenaming: Binding<Bool> {
+        Binding { renaming != nil } set: { if !$0 { renaming = nil } }
+    }
+
+    private func rename(_ bottle: Bottle) {
+        newName = bottle.displayName
+        renaming = bottle
     }
 
     private func trash(_ name: String) {
@@ -126,7 +148,7 @@ struct ContentView: View {
                 Button("Elimde Wine var…") { showsComponents = true }.buttonStyle(.link)
             }
         } else if let bottle = store.bottles.first(where: { $0.name == selection }) {
-            BottleView(bottle: bottle) { trashing = bottle.name }.id(bottle.name)
+            BottleView(bottle: bottle) { rename(bottle) } trash: { trashing = bottle }.id(bottle.name)
         } else {
             Welcome(title: store.bottles.isEmpty ? "İlk şişeni oluştur" : "Bir şişe seç",
                     message: "Şişe, Windows programlarını kurduğun ayrı bir ortamdır.",
@@ -166,7 +188,7 @@ private struct BottleRow: View {
         HStack(spacing: 10) {
             BottleTile(glass: .of(bottle.name))
             VStack(alignment: .leading, spacing: 1) {
-                Text(bottle.name).lineLimit(1)
+                Text(bottle.displayName).lineLimit(1)
                 (count == 0 ? Text(bottle.engine) : Text("\(count) program açık"))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }

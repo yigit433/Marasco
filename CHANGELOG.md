@@ -3,6 +3,10 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Added
+- Bottles can be renamed in the app or with `marasco bottle rename`. Apps packaged from the bottle keep working
+- Programs that need no installation can be added with **Add Programs…** > **Add from Folder…** or `marasco bottle import`,
+  which copies their folder into the bottle
 
 ## [0.4.0] - 2026-12-13
 ### Added

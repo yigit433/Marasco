@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "„%@“ ausführen?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "Wird in der Flasche „%@“ geöffnet. Führe keine Programme aus, denen du nicht vertraust.";
 "“%@” şişesinde çalıştırmak için bırak" = "Ablegen, um in „%@“ auszuführen";
+"Yeniden Adlandır…" = "Umbenennen…";
+"Şişeyi Yeniden Adlandır" = "Flasche umbenennen";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "Deine Programme und die aus dieser Flasche erstellten Apps sind nicht betroffen.";
+"Klasörden Ekle…" = "Aus Ordner hinzufügen…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Den Ordner eines Programms, das keine Installation braucht, in die Flasche kopieren";
+"Programın klasörünü seç" = "Ordner des Programms auswählen";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "Der Ordner '%@' enthält kein Windows-Programm (.exe) zum Hinzufügen.";
+"Şişeyi yeniden adlandır" = "Eine Flasche umbenennen";
+"Şişenin yeni adı: %@" = "Neuer Name der Flasche: %@";

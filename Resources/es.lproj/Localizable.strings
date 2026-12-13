@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "¿Ejecutar “%@”?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "Se abre en la botella “%@”. No ejecutes programas en los que no confíes.";
 "“%@” şişesinde çalıştırmak için bırak" = "Suelta para ejecutar en “%@”";
+"Yeniden Adlandır…" = "Cambiar nombre…";
+"Şişeyi Yeniden Adlandır" = "Cambiar nombre de la botella";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "Tus programas y las apps empaquetadas desde esta botella no se ven afectados.";
+"Klasörden Ekle…" = "Añadir desde carpeta…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Copiar a la botella la carpeta de un programa que no necesita instalación";
+"Programın klasörünü seç" = "Elige la carpeta del programa";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "La carpeta '%@' no contiene ningún programa de Windows (.exe) para añadir.";
+"Şişeyi yeniden adlandır" = "Cambiar el nombre de una botella";
+"Şişenin yeni adı: %@" = "Nuevo nombre de la botella: %@";

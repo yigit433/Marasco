@@ -4,7 +4,8 @@ import SwiftUI
 struct BottleView: View {
     @EnvironmentObject private var store: Store
     let bottle: Bottle
-    /// Onayı, kenar çubuğuyla ortak olduğu için üst görünüm sorar.
+    /// Pencerelerini, kenar çubuğuyla ortak olduğu için üst görünüm sorar.
+    let rename: () -> Void
     let trash: () -> Void
 
     @State private var programs: [ListedProgram] = []
@@ -40,12 +41,13 @@ struct BottleView: View {
             guard let file = files.first else { return false }
             return accept(file, installers: true) { dropped = $0 }
         } isTargeted: { isDropTarget = $0 }
-        .navigationTitle(bottle.name)
+        .navigationTitle(bottle.displayName)
         .hidesToolbarTitle()
         .toolbar {
             Menu("Şişe", systemImage: "ellipsis.circle") {
                 Button("C: Sürücüsünü Finder'da Aç") { NSWorkspace.shared.open(prefix.appending(path: "drive_c")) }
                 Button("Programları Kapat") { stop() }
+                Button("Yeniden Adlandır…") { rename() }
                 Divider()
                 Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trash() }
             }
@@ -56,7 +58,7 @@ struct BottleView: View {
                             presenting: dropped) { file in
             Button("Çalıştır") { store.run(file, in: bottle) }
         } message: { _ in
-            Text("“\(bottle.name)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
+            Text("“\(bottle.displayName)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
         }
         .sheet(item: $editing) { ProgramSettingsView(program: $0, save: saveSettings) }
         .sheet(item: $packaging) { PackageView(bottle: bottle, program: $0) }
@@ -70,7 +72,7 @@ struct BottleView: View {
     private var header: some View {
         HStack(alignment: .bottom, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(bottle.name)
+                Text(bottle.displayName)
                     .font(.system(.largeTitle, design: .serif, weight: .semibold))
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
@@ -228,7 +230,7 @@ struct BottleView: View {
             .fill(.regularMaterial)
             .strokeBorder(Glass.cherry.accent, lineWidth: 2)
             .overlay {
-                Label("“\(bottle.name)” şişesinde çalıştırmak için bırak", systemImage: "arrow.down.doc").font(.title3)
+                Label("“\(bottle.displayName)” şişesinde çalıştırmak için bırak", systemImage: "arrow.down.doc").font(.title3)
             }
             .padding(12)
             .allowsHitTesting(false)

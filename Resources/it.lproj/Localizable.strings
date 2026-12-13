@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "Eseguire “%@”?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "Si apre nella bottiglia “%@”. Non eseguire programmi di cui non ti fidi.";
 "“%@” şişesinde çalıştırmak için bırak" = "Rilascia per eseguire in “%@”";
+"Yeniden Adlandır…" = "Rinomina…";
+"Şişeyi Yeniden Adlandır" = "Rinomina bottiglia";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "I tuoi programmi e le app create da questa bottiglia non vengono modificati.";
+"Klasörden Ekle…" = "Aggiungi da cartella…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Copia nella bottiglia la cartella di un programma che non richiede installazione";
+"Programın klasörünü seç" = "Scegli la cartella del programma";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "La cartella '%@' non contiene programmi Windows (.exe) da aggiungere.";
+"Şişeyi yeniden adlandır" = "Rinomina una bottiglia";
+"Şişenin yeni adı: %@" = "Nuovo nome della bottiglia: %@";

@@ -36,7 +36,10 @@ public enum InstallerPackage: String, CaseIterable, Sendable {
 
 /// Ayrı bir Windows ortamı (Wine prefix'i). Güvenlik sınırı değildir.
 public struct Bottle: Codable, Equatable, Sendable {
+    /// Şişenin klasörü. Paketlenmiş uygulamalar buna bağlı olduğu için hiç değişmez.
     public let name: String
+    /// Kullanıcının sonradan verdiği ad; değiştirilmemişse nil.
+    var title: String?
     public var engine: String
     public var environment: [String: String]
     /// nil ise Wine'ın kendi DirectX'i kullanılır.
@@ -46,6 +49,8 @@ public struct Bottle: Codable, Equatable, Sendable {
     var programs: [String]?
     /// Programların kullanıcı tarafından değiştirilen ayarları; anahtarlar `programs` ile aynı biçimdedir.
     var settings: [String: ProgramSettings]?
+
+    public var displayName: String { title ?? name }
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name

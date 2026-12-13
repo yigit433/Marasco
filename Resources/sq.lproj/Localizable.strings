@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "Të ekzekutohet “%@”?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "Hapet në shishen “%@”. Mos ekzekuto programe që nuk u beson.";
 "“%@” şişesinde çalıştırmak için bırak" = "Lëshoje për ta ekzekutuar në “%@”";
+"Yeniden Adlandır…" = "Riemërto…";
+"Şişeyi Yeniden Adlandır" = "Riemërto shishen";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "Programet e tua dhe aplikacionet e paketuara nga kjo shishe nuk preken.";
+"Klasörden Ekle…" = "Shto nga dosja…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Kopjo në shishe dosjen e një programi që nuk kërkon instalim";
+"Programın klasörünü seç" = "Zgjidh dosjen e programit";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "Dosja '%@' nuk ka program Windows (.exe) për të shtuar.";
+"Şişeyi yeniden adlandır" = "Riemërto një shishe";
+"Şişenin yeni adı: %@" = "Emri i ri i shishes: %@";

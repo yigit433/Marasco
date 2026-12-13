@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "“%@” işə salınsın?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "“%@” şüşəsində açılır. Etibar etmədiyin proqramları işə salma.";
 "“%@” şişesinde çalıştırmak için bırak" = "“%@” şüşəsində işə salmaq üçün burax";
+"Yeniden Adlandır…" = "Adını dəyiş…";
+"Şişeyi Yeniden Adlandır" = "Şüşənin adını dəyiş";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "Proqramların və bu şüşədən paketlənən tətbiqlər təsirlənmir.";
+"Klasörden Ekle…" = "Qovluqdan əlavə et…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Quraşdırma tələb etməyən proqramın qovluğunu şüşəyə kopyala";
+"Programın klasörünü seç" = "Proqramın qovluğunu seç";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "'%@' qovluğunda əlavə ediləcək Windows proqramı (.exe) yoxdur.";
+"Şişeyi yeniden adlandır" = "Şüşənin adını dəyiş";
+"Şişenin yeni adı: %@" = "Şüşənin yeni adı: %@";

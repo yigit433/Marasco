@@ -196,3 +196,12 @@
 "“%@” çalıştırılsın mı?" = "Run “%@”?";
 "“%@” şişesinde açılır. Güvenmediğin programları çalıştırma." = "It opens in the bottle “%@”. Do not run programs you do not trust.";
 "“%@” şişesinde çalıştırmak için bırak" = "Drop to run in “%@”";
+"Yeniden Adlandır…" = "Rename…";
+"Şişeyi Yeniden Adlandır" = "Rename Bottle";
+"Programların ve bu şişeden paketlenen uygulamalar etkilenmez." = "Your programs and the apps packaged from this bottle are not affected.";
+"Klasörden Ekle…" = "Add from Folder…";
+"Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala" = "Copy the folder of a program that needs no installation into the bottle";
+"Programın klasörünü seç" = "Choose the program's folder";
+"'%@' klasöründe eklenecek bir Windows programı (.exe) yok." = "The folder '%@' has no Windows program (.exe) to add.";
+"Şişeyi yeniden adlandır" = "Rename a bottle";
+"Şişenin yeni adı: %@" = "The bottle's new name: %@";

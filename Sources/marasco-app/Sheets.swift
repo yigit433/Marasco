@@ -45,8 +45,9 @@ struct NewBottleView: View {
         let name = trimmed, engine = engine
         dismiss()
         Task {
-            if await store.perform("“\(name)” oluşturuluyor…", { try $0.createBottle(named: name, engine: engine) }) {
-                created(name)
+            if await store.perform("“\(name)” oluşturuluyor…", { try $0.createBottle(named: name, engine: engine) }),
+               let bottle = store.bottles.first(where: { $0.displayName == name }) {
+                created(bottle.name)
             }
         }
     }
@@ -66,6 +67,7 @@ struct ProgramPickerView: View {
     @State private var chosen: Set<String> = []
     @State private var search = ""
     @State private var problem: String?
+    @State private var isCopying = false
 
     private var visible: [ListedProgram] {
         (found ?? []).filter { program in
@@ -75,12 +77,14 @@ struct ProgramPickerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(title: "Program Ekle", message: "Yalnızca işaretlediklerin “\(bottle.name)” listesinde görünür.") {
+            SheetHeader(title: "Program Ekle", message: "Yalnızca işaretlediklerin “\(bottle.displayName)” listesinde görünür.") {
                 BottleTile(glass: .of(bottle.name), size: 52)
             }
             HStack {
                 TextField("Ara", text: $search, prompt: Text("Programlarda ara")).textFieldStyle(.roundedBorder).labelsHidden()
                 Button("Dosyadan Ekle…", action: addFile).tint(.primary).help("Listede olmayan bir .exe dosyası seç")
+                Button("Klasörden Ekle…", action: addFolder).tint(.primary).disabled(found == nil || isCopying)
+                    .help("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -98,7 +102,7 @@ struct ProgramPickerView: View {
                 .padding(.vertical, 2)
             }
             .overlay {
-                if found == nil {
+                if found == nil || isCopying {
                     ProgressView()
                 } else if visible.isEmpty {
                     Text(search.isEmpty ? "Bu şişede kurulu program bulunamadı." : "Eşleşen program yok.").foregroundStyle(.secondary)
@@ -110,15 +114,16 @@ struct ProgramPickerView: View {
                 Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.amberText).padding(10)
             }
         }
-        .frame(width: 520, height: 520)
+        .frame(width: 560, height: 520)
+        .interactiveDismissDisabled(isCopying)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() }.disabled(isCopying) }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Kaydet") {
                     save((found ?? []).map(\.url).filter { chosen.contains($0.path) })
                     dismiss()
                 }
-                .disabled(found == nil)
+                .disabled(found == nil || isCopying)
             }
         }
         .task(load)
@@ -142,6 +147,24 @@ struct ProgramPickerView: View {
         }
         chosen = Set(listed.map(\.id))
         found = all
+    }
+
+    private func addFolder() {
+        guard let folder = choose("Programın klasörünü seç", folders: true, files: false) else { return }
+        let root = store.cellar.root, name = bottle.name
+        (problem, isCopying) = (nil, true)
+        Task {
+            let result = await Task.detached { Result { try Cellar(root: root).addProgramFolder(folder, bottle: name) } }.value
+            isCopying = false
+            do {
+                let added = try result.get()
+                found = added.map { ListedProgram(url: $0) } + (found ?? [])
+                search = ""
+                if added.count == 1 { chosen.insert(added[0].path) }
+            } catch {
+                problem = error.localizedDescription
+            }
+        }
     }
 
     private func addFile() {
@@ -240,7 +263,7 @@ struct PackageView: View {
             Form {
                 IdentityFields(program: $program, nameLabel: "Uygulama adı")
                 LabeledContent("Program", value: program.url.lastPathComponent)
-                LabeledContent("Şişe", value: bottle.name)
+                LabeledContent("Şişe", value: bottle.displayName)
                 Text("Uygulama, ev klasöründeki Uygulamalar'a konur ve yalnızca bu Mac'te çalışır.")
                     .font(.callout).foregroundStyle(.secondary)
             }

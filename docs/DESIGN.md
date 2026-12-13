@@ -23,6 +23,9 @@ folder. Marasco closes these after it creates a bottle:
   `wineboot -u` hangs on an invisible installation window.
 - Wine can still reach the disk through `\\?\unix\` paths. This is why a bottle is not considered a security boundary.
 
+Renaming a bottle only changes the name that is shown. Its folder keeps the first name, because packaged apps and programs
+inside the bottle store full paths.
+
 ## Installers
 `.msi` (`/i`) and `.msp` (`/p`) files are opened with `msiexec`. Wine converts the Mac path only of the program it starts
 and passes arguments through unchanged; in Wine 11.23, `msiexec` crashes when given a `/Users/...` path. The path is

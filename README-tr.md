@@ -101,6 +101,8 @@ open build/Marasco.app
 4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
 5. **Program Ekle…** ile kurulan programlardan listede görmek istediklerini seç. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
 
+Kurulum gerektirmeyen programlar da eklenebilir: **Program Ekle…** > **Klasörden Ekle…** ile programın klasörünü seç, Marasco onu şişeye kopyalar.
+
 Şişeyi silmek için kenar çubuğunda sağ tıkla ya da Delete tuşuna bas.
 
 ## Komut satırı
@@ -136,6 +138,8 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
+| `bottle rename <şişe> <ad>` | Şişeyi yeniden adlandırır; paketlenmiş uygulamalar çalışmaya devam eder |
+| `bottle import <şişe> <klasör>` | Kurulum gerektirmeyen bir programın klasörünü şişeye kopyalar |
 | `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
 | `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |
 | `app create <ad> <şişe> <exe> [args…]` | `.app` oluşturur |
