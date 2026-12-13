@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "İstəyə bağlı";
 "İşlem tamamlanamadı" = "Əməliyyat tamamlanmadı";
 "İşlemci:" = "Prosessor:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Şüşə təhlükəsizlik sərhədi deyil. Etibar etmədiyin proqramları işə salma.";
 "Şişe hazır: %@" = "Şüşə hazırdır: %@";
 "Şişe" = "Şüşə";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Şüşə, Windows proqramlarını quraşdırdığın ayrıca mühitdir.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 və 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "DirectX 10 və 11 oyunları üçün DXMT-ni seç.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "“%@” mühərrikində DXMT yoxdur. Marasco-nun endirdiyi Wine-a keç.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Proqramların Mac fayllarına girişini sandbox ilə bağla və ya aç";
+"Yalıtım açıldı: %@" = "İzolyasiya açıldı: %@";
+"Yalıtım kapatıldı: %@" = "İzolyasiya bağlandı: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Bu şüşə izolyasiya olunub və “%@” qovluğunu görmür. Əvvəlcə qovluğu şüşə ilə paylaş.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Yeni paylaşılan qovluqları görmək üçün əvvəlcə açıq proqramları bağla.";
+"Yalıtım" = "İzolyasiya";
+"Mac dosyalarımı koru" = "Mac fayllarımı qoru";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Proqramlar yalnız bu şüşəni və paylaşılan qovluqları görür. İnternetə çıxa bilirlər. Etibar etmədiyin proqramları yenə də işə salma.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Proqramlar bu Mac-dakı bütün fayllarına çata bilər. Etibar etmədiyin proqramları işə salma.";
+"Yalıtım değiştiriliyor…" = "İzolyasiya dəyişdirilir…";

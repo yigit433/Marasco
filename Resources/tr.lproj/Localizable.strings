@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "İsteğe bağlı";
 "İşlem tamamlanamadı" = "İşlem tamamlanamadı";
 "İşlemci:" = "İşlemci:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma.";
 "Şişe hazır: %@" = "Şişe hazır: %@";
 "Şişe" = "Şişe";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Şişe, Windows programlarını kurduğun ayrı bir ortamdır.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 ve 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "DirectX 10 ve 11 oyunlarında DXMT'yi seç.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç";
+"Yalıtım açıldı: %@" = "Yalıtım açıldı: %@";
+"Yalıtım kapatıldı: %@" = "Yalıtım kapatıldı: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Yeni paylaşılan klasörleri görmek için önce açık programları kapat.";
+"Yalıtım" = "Yalıtım";
+"Mac dosyalarımı koru" = "Mac dosyalarımı koru";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma.";
+"Yalıtım değiştiriliyor…" = "Yalıtım değiştiriliyor…";

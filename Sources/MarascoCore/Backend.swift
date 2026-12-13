@@ -12,6 +12,9 @@ public protocol Backend: Sendable {
     func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws
     func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
                     baseEnvironment: [String: String]) -> Invocation
+    /// Komutu, yalnızca şişeyi ve `shares` klasörlerini gören bir sandbox'a alır.
+    /// `program` bu klasörlerin dışındaki bir dosyaysa hata verir.
+    func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String]) throws -> Invocation
     /// Şişede çalışan her şeyi kapatan komut.
     func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation
 }
@@ -49,6 +52,16 @@ public struct WineBackend: Backend {
                 try Data(contentsOf: source.appending(path: dll)).write(to: target.appending(path: dll), options: .atomic)
             }
         }
+    }
+
+    public func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String]) throws -> Invocation {
+        let folders = shares.filter { $0.key != "z" }.sorted { $0.key < $1.key }.map { URL(fileURLWithPath: $0.value) }
+        let sandbox = Sandbox(prefix: prefix, wine: root, shares: folders)
+        let file = URL(fileURLWithPath: program)
+        if FileManager.default.fileExists(atPath: file.path), !sandbox.canOpen(file) {
+            throw MarascoError.outsideSandbox(file.deletingLastPathComponent().path)
+        }
+        return try sandbox.wrap(invocation)
     }
 
     public func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation {

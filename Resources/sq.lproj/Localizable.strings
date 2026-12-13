@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "Opsionale";
 "İşlem tamamlanamadı" = "Veprimi nuk u krye";
 "İşlemci:" = "Procesori:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Shishja nuk është kufi sigurie. Mos ekzekuto programe që nuk u beson.";
 "Şişe hazır: %@" = "Shishja është gati: %@";
 "Şişe" = "Shishja";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Shishja është një mjedis i veçantë ku instalon programe Windows.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 dhe 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Zgjidh DXMT për lojërat me DirectX 10 dhe 11.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "Motori “%@” nuk përmban DXMT. Kalo te Wine që shkarkon Marasco.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Blloko ose lejo me sandbox qasjen e programeve te skedarët e Mac-ut";
+"Yalıtım açıldı: %@" = "Izolimi u aktivizua: %@";
+"Yalıtım kapatıldı: %@" = "Izolimi u çaktivizua: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Kjo shishe është e izoluar dhe nuk e sheh dosjen “%@”. Ndaje më parë dosjen me shishen.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Për të parë dosjet e reja të ndara, mbyll më parë programet e hapura.";
+"Yalıtım" = "Izolimi";
+"Mac dosyalarımı koru" = "Mbro skedarët e mi në Mac";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programet shohin vetëm këtë shishe dhe dosjet e ndara. Ato kanë qasje në internet. Megjithatë, mos ekzekuto programe që nuk u beson.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programet mund të arrijnë të gjithë skedarët e tu në këtë Mac. Mos ekzekuto programe që nuk u beson.";
+"Yalıtım değiştiriliyor…" = "Izolimi po ndryshohet…";

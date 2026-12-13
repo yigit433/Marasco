@@ -10,6 +10,7 @@ public enum MarascoError: LocalizedError, Equatable {
     case engineWithoutDXMT(String)
     case invalidGraphics(String)
     case noFreeDrive
+    case outsideSandbox(String)
     case notAProgram(String)
     case notRunnable(String)
     case noProgramInFolder(String)
@@ -36,6 +37,8 @@ public enum MarascoError: LocalizedError, Equatable {
         case .notRunnable(let n): String(localized: "'\(n)' açılamıyor. Desteklenen türler: .exe, .msi ve .msp.", bundle: Translations.bundle)
         case .noProgramInFolder(let n): String(localized: "'\(n)' klasöründe eklenecek bir Windows programı (.exe) yok.", bundle: Translations.bundle)
         case .noFreeDrive: String(localized: "Boşta sürücü harfi kalmadı.", bundle: Translations.bundle)
+        case .outsideSandbox(let p):
+            String(localized: "Bu şişe yalıtılmış ve “\(p)” klasörünü göremiyor. Önce klasörü şişeyle paylaş.", bundle: Translations.bundle)
         case .commandFailed(let c, let s): String(localized: "\(c) başarısız oldu (çıkış kodu \(s)).", bundle: Translations.bundle)
         case .downloadFailed: String(localized: "İndirilemedi. İnternet bağlantını denetleyip yeniden dene.", bundle: Translations.bundle)
         case .downloadInvalid: String(localized: "İndirilen dosya doğrulanamadığı için kurulmadı.", bundle: Translations.bundle)

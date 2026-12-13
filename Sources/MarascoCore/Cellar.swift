@@ -192,11 +192,14 @@ public struct Cellar {
         let directory = bottlesDir.appending(path: folder, directoryHint: .isDirectory)
         var bottle = Bottle(name: folder, engine: engineName)
         if folder != name { bottle.title = name }
+        bottle.isolated = true
         do {
             try fm.createDirectory(at: prefix(of: bottle), withIntermediateDirectories: true)
             try run(backend.invocation(program: "wineboot", arguments: ["--init"], bottle: bottle,
                                        prefix: prefix(of: bottle),
                                        baseEnvironment: ProcessInfo.processInfo.environment))
+            // Kurulumun wineserver'ı sandbox dışında; ilk program ona bağlanmasın.
+            try stop(backend, prefix: prefix(of: bottle))
             try backend.closeMacAccess(prefix: prefix(of: bottle), shares: [:])
             try save(bottle, to: directory.appending(path: "bottle.json"))
         } catch {
@@ -229,8 +232,8 @@ public struct Cellar {
             // Yeni motor Mono'yu z: üzerinden bulur, bu yüzden güncellemeden önce de gerekir.
             if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
             bottle.engine = engineName
-            try run(backend.invocation(program: "wineboot", arguments: ["--update"], bottle: bottle, prefix: prefix,
-                                       baseEnvironment: ProcessInfo.processInfo.environment))
+            try run(command(program: "wineboot", arguments: ["--update"], bottle: bottle, backend: backend,
+                            baseEnvironment: ProcessInfo.processInfo.environment))
             // Güncelleme, kullanıcı klasörlerini yeniden Mac'e bağlayabilir.
             if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
             if let graphics = bottle.graphics {
@@ -270,10 +273,28 @@ public struct Cellar {
     /// Şişede çalışan bütün Windows programlarını kapatır.
     public func stopPrograms(inBottle name: String) throws {
         let bottle = try bottle(named: name)
-        let stop = backend(for: try engine(named: bottle.engine))
-            .stopInvocation(prefix: prefix(of: bottle), baseEnvironment: ProcessInfo.processInfo.environment)
+        try stop(backend(for: try engine(named: bottle.engine)), prefix: prefix(of: bottle))
+    }
+
+    private func stop(_ backend: any Backend, prefix: URL) throws {
+        let stop = backend.stopInvocation(prefix: prefix, baseEnvironment: ProcessInfo.processInfo.environment)
         // wineserver, kapatılacak bir şey yoksa 1 döndürür; bu hata değildir.
         do { try run(stop) } catch MarascoError.commandFailed(_, 1) {}
+    }
+
+    /// Yalıtımı açar ya da kapatır. Çalışan wineserver eski kurallarla sürdüğü için açık programları kapatır.
+    public func setIsolated(_ isolated: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        guard bottle.isIsolated != isolated else { return }
+        let backend = backend(for: try engine(named: bottle.engine))
+        try stop(backend, prefix: prefix(of: bottle))
+        if isolated {
+            // Eski ayarla oluşturulan şişe bütün diski paylaşır; o bağlantı kalırsa yalıtımın anlamı olmaz.
+            let shares = try WinePrefix(prefix(of: bottle)).drives().filter { $0.key != "z" && $0.value != "/" }
+            try backend.closeMacAccess(prefix: prefix(of: bottle), shares: shares)
+        }
+        bottle.isolated = isolated
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
     /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
@@ -386,8 +407,16 @@ public struct Cellar {
         let bottle = try bottle(named: bottleName)
         let backend = backend(for: try engine(named: bottle.engine))
         try backend.checkRequirements()
-        return backend.invocation(program: program, arguments: arguments, bottle: bottle,
-                                  prefix: prefix(of: bottle), baseEnvironment: baseEnvironment)
+        return try command(program: program, arguments: arguments, bottle: bottle, backend: backend, baseEnvironment: baseEnvironment)
+    }
+
+    private func command(program: String, arguments: [String], bottle: Bottle, backend: any Backend,
+                         baseEnvironment: [String: String]) throws -> Invocation {
+        let prefix = prefix(of: bottle)
+        let plain = backend.invocation(program: program, arguments: arguments, bottle: bottle, prefix: prefix,
+                                       baseEnvironment: baseEnvironment)
+        guard bottle.isIsolated else { return plain }
+        return try backend.isolate(plain, program: program, prefix: prefix, shares: WinePrefix(prefix).drives())
     }
 
     // MARK: Yardımcılar

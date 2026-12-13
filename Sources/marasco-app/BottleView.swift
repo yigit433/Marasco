@@ -32,6 +32,7 @@ struct BottleView: View {
                     if store.engines.count > 1 { enginePanel }
                     graphicsPanel
                     foldersPanel
+                    isolationPanel
                 }
             }
             .tint(.primary)  // Vişne rengi yazı, koyu düğmelerin üstünde okunmuyor.
@@ -242,9 +243,36 @@ struct BottleView: View {
             if seesWholeDisk {
                 Label("Bu şişe eski ayarla oluşturulmuş ve tüm diskini görüyor.", systemImage: "exclamationmark.triangle")
                     .font(.callout).foregroundStyle(Theme.amberText)
-            } else {
-                Text("Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma.")
+            } else if bottle.isIsolated, !running.isEmpty {
+                Text("Yeni paylaşılan klasörleri görmek için önce açık programları kapat.")
                     .font(.callout).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var isolationPanel: some View {
+        Panel(title: "Yalıtım", symbol: "lock.shield") {
+            Toggle("Mac dosyalarımı koru", isOn: isolation)
+                .toggleStyle(.switch)
+                .tint(Glass.cherry.accent)
+                .disabled(store.busy != nil || !running.isEmpty)
+            Text(isolationNote).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var isolationNote: LocalizedStringResource {
+        if !running.isEmpty { return "Değiştirmek için önce açık programları kapat." }
+        return bottle.isIsolated
+            ? "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma."
+            : "Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma."
+    }
+
+    private var isolation: Binding<Bool> {
+        Binding { bottle.isIsolated } set: { choice in
+            let name = bottle.name
+            Task {
+                await store.perform("Yalıtım değiştiriliyor…") { try $0.setIsolated(choice, bottle: name) }
+                refresh()
             }
         }
     }

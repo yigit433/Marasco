@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "Facoltativo";
 "İşlem tamamlanamadı" = "Impossibile completare l'operazione";
 "İşlemci:" = "Processore:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Una bottiglia non è una barriera di sicurezza. Non eseguire programmi di cui non ti fidi.";
 "Şişe hazır: %@" = "Bottiglia pronta: %@";
 "Şişe" = "Bottiglia";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Una bottiglia è un ambiente separato in cui installi programmi Windows.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 e 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Scegli DXMT per i giochi DirectX 10 e 11.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "Il motore “%@” non include DXMT. Passa al Wine scaricato da Marasco.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Blocca o consenti con la sandbox l'accesso dei programmi ai file del Mac";
+"Yalıtım açıldı: %@" = "Isolamento attivato: %@";
+"Yalıtım kapatıldı: %@" = "Isolamento disattivato: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Questa bottiglia è isolata e non può vedere la cartella “%@”. Condividi prima la cartella con la bottiglia.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Per vedere le nuove cartelle condivise, chiudi prima i programmi aperti.";
+"Yalıtım" = "Isolamento";
+"Mac dosyalarımı koru" = "Proteggi i miei file del Mac";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "I programmi vedono solo questa bottiglia e le cartelle condivise. Possono accedere a internet. Non eseguire comunque programmi di cui non ti fidi.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "I programmi possono accedere a tutti i tuoi file su questo Mac. Non eseguire programmi di cui non ti fidi.";
+"Yalıtım değiştiriliyor…" = "Modifica dell'isolamento…";

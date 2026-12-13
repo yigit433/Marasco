@@ -20,6 +20,7 @@ func usage() -> String {
         ("bottle import \(bottle) \(folder)", text("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")),
         ("bottle engine \(bottle) \(engine)", text("Şişeyi başka bir Wine motoruna geçir")),
         ("bottle graphics \(bottle) dxmt|dxvk|wine", text("Şişenin DirectX bileşenini seç")),
+        ("bottle isolate \(bottle) on|off", text("Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç")),
         ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
         ("bottle drives \(bottle)", text("Şişenin gördüğü Mac klasörlerini listele")),
         ("bottle unshare \(bottle) \(letter)", text("Klasör paylaşımını kaldır")),
@@ -110,6 +111,10 @@ do {
     case ("bottle", "engine", 4):
         try cellar.setEngine(args[3], bottle: cellar.bottle(titled: args[2]).name)
         print(text("\(args[2]) artık \(args[3]) kullanıyor."))
+    case ("bottle", "isolate", 4):
+        guard ["on", "off"].contains(args[3]) else { fail(usage(), code: 64) }
+        try cellar.setIsolated(args[3] == "on", bottle: cellar.bottle(titled: args[2]).name)
+        print(args[3] == "on" ? text("Yalıtım açıldı: \(args[2])") : text("Yalıtım kapatıldı: \(args[2])"))
     case ("bottle", "import", 4):
         let added = try cellar.addProgramFolder(URL(fileURLWithPath: args[3], isDirectory: true),
                                                 bottle: cellar.bottle(titled: args[2]).name)

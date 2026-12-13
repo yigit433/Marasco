@@ -52,7 +52,7 @@ derlenir. Beklenen çıktı: `kose=ff800000 orta=ff0080ff`.
 
 ## Elle kurulum denemesi
 `Tests/Manual/msi.cs`, aynı `mcs.exe` ile derlenir ve bulunduğu klasöre iki paket yazar: `gomulu.msi` ve dosyası
-`Yanda/` klasöründe duran `yanda.msi`. İkisini de şişeyle paylaşılmamış bir klasörden `/qn` ile kur; `Program Files`
+`Yanda/` klasöründe duran `yanda.msi`. İkisini de şişeyle paylaşılmamış bir klasörden yalıtımı kapalı bir şişeye `/qn` ile kur; `Program Files`
 içinde `Gomulu/program.exe` ve `Yanda/program.exe` oluşmalıdır.
 
 ## Simge denemesi

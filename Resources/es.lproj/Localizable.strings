@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "Opcional";
 "İşlem tamamlanamadı" = "No se pudo completar la operación";
 "İşlemci:" = "Procesador:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Una botella no es una barrera de seguridad. No ejecutes programas en los que no confíes.";
 "Şişe hazır: %@" = "Botella lista: %@";
 "Şişe" = "Botella";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Una botella es un entorno separado donde instalas programas de Windows.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 y 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Elige DXMT para juegos con DirectX 10 y 11.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "El motor «%@» no incluye DXMT. Cambia al Wine que descarga Marasco.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Bloquear o permitir con el sandbox el acceso de los programas a los archivos del Mac";
+"Yalıtım açıldı: %@" = "Aislamiento activado: %@";
+"Yalıtım kapatıldı: %@" = "Aislamiento desactivado: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Esta botella está aislada y no puede ver la carpeta “%@”. Comparte primero la carpeta con la botella.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Para ver las carpetas recién compartidas, cierra primero los programas abiertos.";
+"Yalıtım" = "Aislamiento";
+"Mac dosyalarımı koru" = "Proteger mis archivos del Mac";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Los programas solo ven esta botella y las carpetas compartidas. Pueden acceder a internet. Aun así, no ejecutes programas en los que no confíes.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Los programas pueden acceder a todos tus archivos en este Mac. No ejecutes programas en los que no confíes.";
+"Yalıtım değiştiriliyor…" = "Cambiando el aislamiento…";

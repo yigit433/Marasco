@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "Optional";
 "İşlem tamamlanamadı" = "Der Vorgang konnte nicht abgeschlossen werden";
 "İşlemci:" = "Prozessor:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Eine Flasche ist keine Sicherheitsgrenze. Führe keine Programme aus, denen du nicht vertraust.";
 "Şişe hazır: %@" = "Flasche bereit: %@";
 "Şişe" = "Flasche";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Eine Flasche ist eine eigene Umgebung, in der du Windows-Programme installierst.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 und 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Wähle DXMT für Spiele mit DirectX 10 und 11.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "Die Engine „%@“ enthält kein DXMT. Wechsle zu dem Wine, das Marasco herunterlädt.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Zugriff der Programme auf Mac-Dateien per Sandbox sperren oder erlauben";
+"Yalıtım açıldı: %@" = "Isolierung eingeschaltet: %@";
+"Yalıtım kapatıldı: %@" = "Isolierung ausgeschaltet: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Diese Flasche ist isoliert und sieht den Ordner „%@“ nicht. Gib den Ordner zuerst für die Flasche frei.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Schließe zuerst die offenen Programme, um neu freigegebene Ordner zu sehen.";
+"Yalıtım" = "Isolierung";
+"Mac dosyalarımı koru" = "Meine Mac-Dateien schützen";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programme sehen nur diese Flasche und die freigegebenen Ordner. Sie haben Zugriff auf das Internet. Führe trotzdem keine Programme aus, denen du nicht vertraust.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programme können alle deine Dateien auf diesem Mac erreichen. Führe keine Programme aus, denen du nicht vertraust.";
+"Yalıtım değiştiriliyor…" = "Isolierung wird geändert…";

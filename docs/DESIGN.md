@@ -21,7 +21,21 @@ folder. Marasco closes these after it creates a bottle:
 - Links in the user folder that point outside are replaced with real folders inside the bottle.
 - `z:` shows only Wine's own folder. If it is removed completely, Wine cannot find Mono: `.NET` programs do not open, and
   `wineboot -u` hangs on an invisible installation window.
-- Wine can still reach the disk through `\\?\unix\` paths. This is why a bottle is not considered a security boundary.
+- Wine can still reach the disk through `\\?\unix\` paths. Only the sandbox below closes these.
+
+## Isolation
+Programs in an isolated bottle run under `sandbox-exec` with the rules in `Sandbox.swift`. Apple has marked the tool as
+deprecated, but there is no other way to apply custom rules to a program that is not an app of its own.
+- `wineserver` opens files for all programs in a bottle, and the first program starts it. The rules therefore depend only on the
+  bottle, never on the program. This is why a program outside the bottle needs a shared folder, and why a newly shared folder
+  appears only after the open programs are closed.
+- `dosdevices` is read-only for programs. The shared folders are read from it at the next start, so a program that could change
+  it could open any folder to itself.
+- Sockets of other `wineserver`s are closed, because a bottle without isolation could open files on a program's behalf.
+- Only the engine's own files can be executed, and `open`, Apple events and launchd jobs are blocked. They would start
+  programs outside the sandbox.
+- Creating a bottle runs `wineboot` outside the sandbox, since only Wine's own code runs then. Its `wineserver` is stopped afterwards.
+- Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
 Renaming a bottle only changes the name that is shown. Its folder keeps the first name, because packaged apps and programs
 inside the bottle store full paths.
@@ -35,7 +49,7 @@ are put back. If a step fails, the copy replaces the bottle.
 `.msi` (`/i`) and `.msp` (`/p`) files are opened with `msiexec`. Wine converts the Mac path only of the program it starts
 and passes arguments through unchanged; in Wine 11.23, `msiexec` crashes when given a `/Users/...` path. The path is
 therefore converted to the form `\\?\unix\Users\...`. Since this needs no drive letter, the installer's folder is not
-shared with the bottle, and files next to the package are still found. An installer cannot be packaged as an `.app`; the
+shared with a bottle that is not isolated, and files next to the package are still found. An installer cannot be packaged as an `.app`; the
 program it installs is packaged instead.
 
 ## Downloading Wine

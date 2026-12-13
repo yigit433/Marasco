@@ -4,6 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 ### Added
+- New bottles are isolated with the macOS sandbox: programs can open only the bottle and its shared folders. Programs outside the
+  bottle need their folder shared first. For existing bottles, turn it on in the bottle or with `marasco bottle isolate`, then
+  package their apps again
 - Bottles can be renamed in the app or with `marasco bottle rename`. Apps packaged from the bottle keep working
 - A bottle can be switched to another Wine engine in the app or with `marasco bottle engine`. Programs, files, shared folders
   and the DirectX choice are kept, and the bottle is restored if the switch fails

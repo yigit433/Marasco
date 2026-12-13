@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "Необязательно";
 "İşlem tamamlanamadı" = "Не удалось выполнить операцию";
 "İşlemci:" = "Процессор:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "Бутылка не обеспечивает защиту. Не запускайте программы, которым не доверяете.";
 "Şişe hazır: %@" = "Бутылка готова: %@";
 "Şişe" = "Бутылка";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "Бутылка — это отдельная среда, в которую устанавливаются программы Windows.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 и 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Для игр на DirectX 10 и 11 выберите DXMT.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "В движке «%@» нет DXMT. Перейдите на Wine, который загружает Marasco.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Закрыть или открыть программам доступ к файлам Mac с помощью песочницы";
+"Yalıtım açıldı: %@" = "Изоляция включена: %@";
+"Yalıtım kapatıldı: %@" = "Изоляция выключена: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "Эта бутылка изолирована и не видит папку «%@». Сначала откройте бутылке доступ к этой папке.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "Чтобы увидеть новые общие папки, сначала закройте открытые программы.";
+"Yalıtım" = "Изоляция";
+"Mac dosyalarımı koru" = "Защитить мои файлы на Mac";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Программы видят только эту бутылку и общие папки. У них есть доступ в интернет. Всё равно не запускайте программы, которым не доверяете.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Программам доступны все ваши файлы на этом Mac. Не запускайте программы, которым не доверяете.";
+"Yalıtım değiştiriliyor…" = "Изменение изоляции…";

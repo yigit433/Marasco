@@ -177,7 +177,6 @@
 "İsteğe bağlı" = "Optional";
 "İşlem tamamlanamadı" = "The operation could not be completed";
 "İşlemci:" = "Processor:";
-"Şişe bir güvenlik sınırı değildir. Güvenmediğin programları çalıştırma." = "A bottle is not a security boundary. Do not run programs you do not trust.";
 "Şişe hazır: %@" = "Bottle ready: %@";
 "Şişe" = "Bottle";
 "Şişe, Windows programlarını kurduğun ayrı bir ortamdır." = "A bottle is a separate environment where you install Windows programs.";
@@ -214,3 +213,13 @@
 "DXMT (DirectX 10 ve 11)" = "DXMT (DirectX 10 and 11)";
 "DirectX 10 ve 11 oyunlarında DXMT'yi seç." = "Choose DXMT for DirectX 10 and 11 games.";
 "“%@” motorunda DXMT yok. Marasco'nun indirdiği Wine'a geç." = "The engine “%@” does not include DXMT. Switch to the Wine that Marasco downloads.";
+"Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç" = "Block or allow programs' access to Mac files with the sandbox";
+"Yalıtım açıldı: %@" = "Isolation turned on: %@";
+"Yalıtım kapatıldı: %@" = "Isolation turned off: %@";
+"Bu şişe yalıtılmış ve “%@” klasörünü göremiyor. Önce klasörü şişeyle paylaş." = "This bottle is isolated and cannot see the folder “%@”. Share the folder with the bottle first.";
+"Yeni paylaşılan klasörleri görmek için önce açık programları kapat." = "To see newly shared folders, close the open programs first.";
+"Yalıtım" = "Isolation";
+"Mac dosyalarımı koru" = "Protect my Mac files";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programs see only this bottle and the shared folders. They can access the internet. Still, do not run programs you do not trust.";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programs can reach all of your files on this Mac. Do not run programs you do not trust.";
+"Yalıtım değiştiriliyor…" = "Changing isolation…";

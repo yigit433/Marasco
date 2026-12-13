@@ -54,7 +54,7 @@ Expected output (`kose` is the corner, `orta` the center): `kose=ff800000 orta=f
 ## Manual installer test
 `Tests/Manual/msi.cs` is compiled with the same `mcs.exe` and writes two packages to its own folder: `gomulu.msi`, with
 its file embedded, and `yanda.msi`, whose file is in the `Yanda/` folder. Install both with `/qn` from a folder that is
-not shared with the bottle. `Gomulu/program.exe` and `Yanda/program.exe` should appear in `Program Files`.
+not shared with the bottle, after turning the bottle's isolation off. `Gomulu/program.exe` and `Yanda/program.exe` should appear in `Program Files`.
 
 ## Icon test
 To test the icon reader with a real file and corrupted copies of it:

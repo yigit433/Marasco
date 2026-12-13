@@ -129,8 +129,10 @@ marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
 marasco bottle create games wine-11.23-2
 marasco bottle graphics games dxvk
-marasco run games ~/Downloads/setup.exe
-marasco run games ~/Downloads/setup.msi
+marasco bottle share games ~/Downloads/Setup
+marasco run games ~/Downloads/Setup/setup.exe
+marasco run games ~/Downloads/Setup/setup.msi
+marasco bottle share games ~/Games
 marasco app create "My Game" games ~/Games/game.exe
 ```
 
@@ -144,6 +146,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle create <name> <engine>` | Creates a bottle |
 | `bottle list` | Lists bottles |
 | `bottle graphics <name> dxmt\|dxvk\|wine` | Chooses the DirectX component |
+| `bottle isolate <bottle> on\|off` | Closes or opens the programs' access to Mac files |
 | `bottle share <name> <folder>` | Shares a Mac folder with the bottle |
 | `bottle drives <name>` | Lists the folders the bottle can see |
 | `bottle unshare <name> <letter>` | Stops sharing a folder |
@@ -165,8 +168,15 @@ Wine's and DXVK's own variables (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK_LOG_LEVE
 On Macs that used the app under its old name (Mahzen), `~/Library/Application Support/Mahzen` stays in use where it is.
 
 ## Security
-**A bottle is not a security boundary.** Keeping Mac folders closed prevents accidental changes. But Windows programs
-run with your user permissions, and a malicious one can still reach your files. Do not run programs you do not trust.
+New bottles are isolated: their programs run in the macOS sandbox and can open only the bottle and the folders you share with
+it. Your home folder, other disks and other bottles are closed, and programs cannot start Mac apps. A program outside the bottle
+opens only after you share its folder.
+
+Bottles created before this feature are not isolated until you turn on **Isolation** in the bottle or run
+`marasco bottle isolate <bottle> on`. Apps packaged earlier contain the old launcher and ignore the setting; package them again.
+
+**Isolation does not make malware safe.** Programs can still use the internet, read the clipboard, change the folders you share
+and, from the command line, read your terminal's environment variables. Do not run programs you do not trust.
 
 ## Architecture
 ```mermaid
@@ -207,7 +217,7 @@ The tests do not need a real Wine. Details and commit rules: [CONTRIBUTING.md](C
 - [ ] Reproducible Wine build from source
 - [ ] DXMT (needs a patched Wine)
 - [ ] Packages that include Wine and can be shared with other Macs
-- [ ] Real isolation with the macOS sandbox
+- [x] Real isolation with the macOS sandbox
 - [ ] After Rosetta: ARM64 Wine
 
 ## FAQ

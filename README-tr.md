@@ -124,8 +124,10 @@ marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
 marasco bottle create oyunlar wine-11.23-2
 marasco bottle graphics oyunlar dxvk
-marasco run oyunlar ~/Downloads/kurulum.exe
-marasco run oyunlar ~/Downloads/kurulum.msi
+marasco bottle share oyunlar ~/Downloads/Kurulum
+marasco run oyunlar ~/Downloads/Kurulum/kurulum.exe
+marasco run oyunlar ~/Downloads/Kurulum/kurulum.msi
+marasco bottle share oyunlar ~/Oyunlar
 marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 ```
 
@@ -139,6 +141,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle create <ad> <motor>` | Şişe oluşturur |
 | `bottle list` | Şişeleri listeler |
 | `bottle graphics <ad> dxmt\|dxvk\|wine` | DirectX bileşenini seçer |
+| `bottle isolate <şişe> on\|off` | Programların Mac dosyalarına erişimini kapatır ya da açar |
 | `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
@@ -160,9 +163,15 @@ Wine ve DXVK'nin kendi değişkenleri de (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK
 Eski adıyla (Mahzen) kullanılmış Mac'lerde `~/Library/Application Support/Mahzen` klasörü yerinde kullanılmaya devam eder.
 
 ## Güvenlik
-**Şişe bir güvenlik sınırı değildir.** Mac klasörlerinin kapalı olması kazara değişiklikleri önler. Ama Windows
-programları senin kullanıcı yetkilerinle çalışır ve kötü niyetli bir program dosyalarına yine ulaşabilir.
-Güvenmediğin programları çalıştırma.
+Yeni şişeler yalıtılmıştır: programları macOS sandbox'ında çalışır, yalnızca şişeyi ve onunla paylaştığın klasörleri açabilir.
+Ev klasörün, diğer diskler ve diğer şişeler kapalıdır; programlar Mac uygulaması da başlatamaz. Şişenin dışındaki bir program,
+ancak klasörünü paylaşınca açılır.
+
+Bu özellikten önce oluşturulan şişeler, şişedeki **Yalıtım** ayarını açana ya da `marasco bottle isolate <şişe> on` komutunu
+çalıştırana kadar yalıtılmaz. Daha önce paketlenen uygulamalar eski başlatıcıyı taşır ve bu ayarı bilmez; yeniden paketle.
+
+**Yalıtım, zararlı yazılımı güvenli yapmaz.** Programlar yine internete çıkabilir, panoyu okuyabilir, paylaştığın klasörleri
+değiştirebilir ve komut satırından açılırsa terminalin ortam değişkenlerini okuyabilir. Güvenmediğin programları çalıştırma.
 
 ## Mimari
 ```mermaid
@@ -203,7 +212,7 @@ Testler gerçek Wine'a ihtiyaç duymaz. Ayrıntılar ve commit kuralları: [CONT
 - [ ] Kaynaktan, tekrarlanabilir Wine derlemesi
 - [ ] DXMT (yamalı Wine gerektirir)
 - [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket
-- [ ] macOS sandbox'ı ile gerçek yalıtım
+- [x] macOS sandbox'ı ile gerçek yalıtım
 - [ ] Rosetta sonrası: ARM64 Wine
 
 ## Sık sorulanlar
