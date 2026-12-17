@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Programs that need no installation can be added with **Add Programs…** > **Add from Folder…** or `marasco bottle import`,
   which copies their folder into the bottle
 
+- Snapshots: a bottle can be saved before an installation or update and restored in one step, in the bottle's
+  **Snapshots** panel or with `marasco bottle snapshot`, `snapshots`, `restore` and `delete-snapshot`. They are APFS clones
+  and take almost no space until the bottle changes
+
 ### Changed
 - Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
   programs no longer hang with it. Bottles that exist keep their engine until you switch them

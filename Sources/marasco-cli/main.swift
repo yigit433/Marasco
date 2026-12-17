@@ -7,7 +7,7 @@ func text(_ message: String.LocalizationValue) -> String {
 
 func usage() -> String {
     let name = text("<ad>"), bottle = text("<şişe>"), engine = text("<motor>"), program = text("<program>")
-    let folder = text("<klasör>"), source = text("<klasör|arşiv>"), letter = text("<harf>")
+    let folder = text("<klasör>"), source = text("<klasör|arşiv>"), letter = text("<harf>"), snapshot = text("<görüntü>")
     let commands = [
         ("doctor", text("Sistemi denetle")),
         ("engine install", text("Wine \(Download.wine.version) indir ve kur")),
@@ -24,6 +24,10 @@ func usage() -> String {
         ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
         ("bottle drives \(bottle)", text("Şişenin gördüğü Mac klasörlerini listele")),
         ("bottle unshare \(bottle) \(letter)", text("Klasör paylaşımını kaldır")),
+        ("bottle snapshot \(bottle) [\(name)]", text("Şişenin anlık görüntüsünü al")),
+        ("bottle snapshots \(bottle)", text("Şişenin anlık görüntülerini listele")),
+        ("bottle restore \(bottle) \(snapshot)", text("Şişeyi anlık görüntüdeki hâline döndür")),
+        ("bottle delete-snapshot \(bottle) \(snapshot)", text("Anlık görüntüyü sil")),
         ("bottle trash \(bottle)", text("Şişeyi Çöp Sepeti'ne taşı")),
         ("run \(bottle) \(program) [args...]", text("Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır")),
         ("app create \(name) \(bottle) <exe> [args...]", text("Çift tıklanan .app oluştur (~/Applications)")),
@@ -131,6 +135,19 @@ do {
     case ("bottle", "unshare", 4):
         try WinePrefix(cellar.prefix(of: try cellar.bottle(titled: args[2]))).unshare(args[3])
         print(text("Paylaşım kaldırıldı: \(args[3])"))
+    case ("bottle", "snapshot", 3...4):
+        let snapshot = try cellar.takeSnapshot(of: cellar.bottle(titled: args[2]).name, label: args.count == 4 ? args[3] : nil)
+        print(text("Anlık görüntü alındı: \(snapshot.id)"))
+    case ("bottle", "snapshots", 3):
+        for snapshot in try cellar.snapshots(of: cellar.bottle(titled: args[2]).name) {
+            print("\(snapshot.id)\t\(snapshot.created.formatted(date: .abbreviated, time: .shortened))\t\(snapshot.label ?? "")")
+        }
+    case ("bottle", "restore", 4):
+        try cellar.restoreSnapshot(args[3], bottle: cellar.bottle(titled: args[2]).name)
+        print(text("\(args[2]) şişesi \(args[3]) görüntüsüne döndürüldü."))
+    case ("bottle", "delete-snapshot", 4):
+        try cellar.deleteSnapshot(args[3], bottle: cellar.bottle(titled: args[2]).name)
+        print(text("Anlık görüntü silindi: \(args[3])"))
     case ("graphics", "add", 4):
         guard let graphics = Graphics(rawValue: args[2]), graphics != .dxmt else { fail(usage(), code: 64) }
         try cellar.addGraphics(graphics, from: URL(fileURLWithPath: args[3]))

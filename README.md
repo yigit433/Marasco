@@ -44,6 +44,8 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
 - **Installers:** Opens `.msi` and `.msp` files as well as `.exe`, without sharing their folder.
 - **DirectX 10 and 11:** DXMT translates them directly to Metal and comes with the Wine that Marasco downloads. DXVK, which
   goes through Vulkan, can be added. You choose per bottle.
+- **Snapshots:** Save a bottle before an installation or update and return to it in one step. They are APFS clones, so
+  they take almost no time or space until the bottle changes.
 - **App and command line:** Both use the same core.
 
 ## Status
@@ -153,6 +155,10 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle rename <bottle> <name>` | Renames the bottle; packaged apps keep working |
 | `bottle engine <bottle> <engine>` | Switches the bottle to another Wine engine |
 | `bottle import <bottle> <folder>` | Copies the folder of a program that needs no installation into the bottle |
+| `bottle snapshot <bottle> [name]` | Saves the bottle as it is now; open programs are closed |
+| `bottle snapshots <bottle>` | Lists the bottle's snapshots |
+| `bottle restore <bottle> <snapshot>` | Returns the bottle to a snapshot; the snapshot is kept |
+| `bottle delete-snapshot <bottle> <snapshot>` | Deletes a snapshot |
 | `bottle trash <name>` | Moves the bottle to the Trash |
 | `run <bottle> <program> [args…]` | Runs a program or installer; for `.msi` and `.msp`, extra options go to `msiexec` (e.g. `/qn`) |
 | `app create <name> <bottle> <exe> [args…]` | Creates an `.app` |

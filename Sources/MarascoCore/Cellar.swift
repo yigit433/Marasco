@@ -3,7 +3,7 @@ import Foundation
 /// Motorların ve şişelerin diskteki deposu.
 public struct Cellar {
     public let root: URL
-    private let fm = FileManager.default
+    let fm = FileManager.default
 
     public init(root: URL) { self.root = root }
 
@@ -23,7 +23,7 @@ public struct Cellar {
     }
 
     private var enginesDir: URL { root.appending(path: "Engines", directoryHint: .isDirectory) }
-    private var bottlesDir: URL { root.appending(path: "Bottles", directoryHint: .isDirectory) }
+    var bottlesDir: URL { root.appending(path: "Bottles", directoryHint: .isDirectory) }
 
     // MARK: Motorlar
 
@@ -277,7 +277,7 @@ public struct Cellar {
         try stop(backend(for: try engine(named: bottle.engine)), prefix: prefix(of: bottle))
     }
 
-    private func stop(_ backend: any Backend, prefix: URL) throws {
+    func stop(_ backend: any Backend, prefix: URL) throws {
         let stop = backend.stopInvocation(prefix: prefix, baseEnvironment: ProcessInfo.processInfo.environment)
         // wineserver, kapatılacak bir şey yoksa 1 döndürür; bu hata değildir.
         do { try run(stop) } catch MarascoError.commandFailed(_, 1) {}
@@ -422,7 +422,7 @@ public struct Cellar {
 
     // MARK: Yardımcılar
 
-    private func backend(for engine: Engine) -> any Backend {
+    func backend(for engine: Engine) -> any Backend {
         WineBackend(wine: enginesDir.appending(path: engine.name).appending(path: engine.winePath))
     }
 

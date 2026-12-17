@@ -39,6 +39,13 @@ deprecated, but there is no other way to apply custom rules to a program that is
   isolation on removes them and keeps only the folders that the user shared, which have no device link.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
+## Snapshots
+A snapshot is a copy of the bottle's `prefix`, `bottle.json` and `Icons` in `Snapshots/<id>`, made with `clonefile`. On
+APFS the copy shares the disk blocks until one side changes; other disks get a normal copy. `snapshot.json` is written last,
+so a snapshot that was interrupted is not listed. Open programs are closed first, because Wine writes the registry to disk
+only when it stops. Snapshots are outside `prefix`, so isolated programs cannot change them. Restoring moves the current
+files aside and puts them back if a step fails; the bottle keeps its current name.
+
 Renaming a bottle only changes the name that is shown. Its folder keeps the first name, because packaged apps and programs
 inside the bottle store full paths.
 

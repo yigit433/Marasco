@@ -18,6 +18,10 @@ struct BottleView: View {
     @State private var dropped: URL?
     /// Geçilmesi için onay bekleyen Wine motoru.
     @State private var newEngine: String?
+    @State private var snapshots: [Snapshot] = []
+    /// Geri yüklenmesi ya da silinmesi için onay bekleyen görüntü.
+    @State private var restoring: Snapshot?
+    @State private var deleting: Snapshot?
 
     private var glass: Glass { .of(bottle.name) }
     private var prefix: URL { store.cellar.prefix(of: bottle) }
@@ -33,6 +37,7 @@ struct BottleView: View {
                     graphicsPanel
                     foldersPanel
                     isolationPanel
+                    snapshotsPanel
                 }
             }
             .tint(.primary)  // Vişne rengi yazı, koyu düğmelerin üstünde okunmuyor.
@@ -69,6 +74,16 @@ struct BottleView: View {
             Button("Geçir") { switchEngine(to: engine) }
         } message: { _ in
             Text("Bu şişedeki açık programlar kapatılır. Kurulu programların ve dosyaların korunur. İşlem bir dakika kadar sürebilir.")
+        }
+        .confirmationDialog("“\(bottle.displayName)” \(restoring.map(Self.date) ?? "") tarihindeki hâline dönsün mü?",
+                            isPresented: confirmsRestore, presenting: restoring) { snapshot in
+            Button("Geri Yükle") { restore(snapshot) }
+        } message: { _ in
+            Text("Bu tarihten sonra kurulan programlar ve değişen dosyalar kaybolur. Açık programlar kapatılır.")
+        }
+        .confirmationDialog("\(deleting.map(Self.date) ?? "") tarihli anlık görüntü silinsin mi?", isPresented: confirmsDelete,
+                            presenting: deleting) { snapshot in
+            Button("Sil", role: .destructive) { delete(snapshot) }
         }
         .sheet(item: $editing) { ProgramSettingsView(program: $0, save: saveSettings) }
         .sheet(item: $packaging) { PackageView(bottle: bottle, program: $0) }
@@ -280,6 +295,64 @@ struct BottleView: View {
         }
     }
 
+    private var snapshotsPanel: some View {
+        Panel(title: "Anlık görüntüler", symbol: "clock.arrow.circlepath") {
+            ForEach(snapshots) { snapshot in
+                HStack {
+                    Text(Self.date(snapshot)).monospacedDigit()
+                    if let label = snapshot.label { Text(label).foregroundStyle(.secondary).lineLimit(1).help(label) }
+                    Spacer()
+                    Button("Geri yükle", systemImage: "arrow.uturn.backward.circle") { restoring = snapshot }
+                        .labelStyle(.iconOnly).buttonStyle(.borderless).help("Şişeyi bu hâline döndür")
+                    Button("Sil", systemImage: "trash") { deleting = snapshot }
+                        .labelStyle(.iconOnly).buttonStyle(.borderless).help("Anlık görüntüyü sil")
+                }
+                .disabled(store.busy != nil || !running.isEmpty)
+            }
+            Button("Şimdi Kaydet", systemImage: "plus.circle") { takeSnapshot() }
+                .disabled(store.busy != nil || !running.isEmpty)
+            Text(snapshotsNote).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var snapshotsNote: LocalizedStringResource {
+        if !running.isEmpty { return "Değiştirmek için önce açık programları kapat." }
+        return "Bir kurulumdan ya da güncellemeden önce kaydet; bir şey bozulursa şişeyi geri döndürürsün. Görüntüler neredeyse hiç yer kaplamaz."
+    }
+
+    private static func date(_ snapshot: Snapshot) -> String {
+        snapshot.created.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    private var confirmsRestore: Binding<Bool> {
+        Binding { restoring != nil } set: { if !$0 { restoring = nil } }
+    }
+
+    private var confirmsDelete: Binding<Bool> {
+        Binding { deleting != nil } set: { if !$0 { deleting = nil } }
+    }
+
+    private func takeSnapshot() {
+        let name = bottle.name
+        Task {
+            await store.perform("Anlık görüntü alınıyor…") { try $0.takeSnapshot(of: name) }
+            refresh()
+        }
+    }
+
+    private func restore(_ snapshot: Snapshot) {
+        let name = bottle.name
+        Task {
+            await store.perform("Şişe geri yükleniyor…") { try $0.restoreSnapshot(snapshot.id, bottle: name) }
+            refresh()
+        }
+    }
+
+    private func delete(_ snapshot: Snapshot) {
+        store.attempt { try store.cellar.deleteSnapshot(snapshot.id, bottle: bottle.name) }
+        refresh()
+    }
+
     private var dropHint: some View {
         RoundedRectangle(cornerRadius: 16)
             .fill(.regularMaterial)
@@ -327,6 +400,7 @@ struct BottleView: View {
     private func refresh() {
         store.attempt {
             programs = store.cellar.listedPrograms(of: try store.cellar.bottle(named: bottle.name))
+            snapshots = try store.cellar.snapshots(of: bottle.name)
             // Z: Wine'ın kendi sürücüsüdür.
             drives = try WinePrefix(prefix).drives().filter { $0.key != "z" }
                 .sorted { $0.key < $1.key }.map { ($0.key, $0.value) }

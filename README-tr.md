@@ -42,6 +42,8 @@ kendi kodunun tamamı bu depodadır.
 - **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
 - **DirectX 10 ve 11:** DXMT bunları doğrudan Metal'e çevirir ve Marasco'nun indirdiği Wine ile birlikte gelir. Vulkan
   üzerinden çalışan DXVK de eklenebilir. Seçim şişe başına yapılır.
+- **Anlık görüntüler:** Bir kurulumdan ya da güncellemeden önce şişeyi kaydedip tek adımda geri dönebilirsin. APFS
+  kopyası oldukları için şişe değişene kadar neredeyse hiç zaman ve yer harcamazlar.
 - **Sekiz dil:** Türkçe, İngilizce, Almanca, Arnavutça, Azerice, İspanyolca, İtalyanca ve Rusça. Uygulama Mac'in
   dilini izler; **Ayarlar**'dan (⌘,) başka bir dil seçebilirsin. Komut satırı aracı da aynı dili kullanır.
 - **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
@@ -148,6 +150,10 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle rename <şişe> <ad>` | Şişeyi yeniden adlandırır; paketlenmiş uygulamalar çalışmaya devam eder |
 | `bottle engine <şişe> <motor>` | Şişeyi başka bir Wine motoruna geçirir |
 | `bottle import <şişe> <klasör>` | Kurulum gerektirmeyen bir programın klasörünü şişeye kopyalar |
+| `bottle snapshot <şişe> [ad]` | Şişeyi şimdiki hâliyle kaydeder; açık programlar kapatılır |
+| `bottle snapshots <şişe>` | Şişenin anlık görüntülerini listeler |
+| `bottle restore <şişe> <görüntü>` | Şişeyi görüntüdeki hâline döndürür; görüntü silinmez |
+| `bottle delete-snapshot <şişe> <görüntü>` | Anlık görüntüyü siler |
 | `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
 | `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |
 | `app create <ad> <şişe> <exe> [args…]` | `.app` oluşturur |

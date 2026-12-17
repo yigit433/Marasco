@@ -9,7 +9,7 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
    Turning isolation on kept them as shared folders. Only folders shared by the user are kept.
 
 ## Features
-3. [ ] **Snapshots** (`core`, `cli`, `app`): save a bottle before an install or update and restore it in one step. Uses
+3. [x] **Snapshots** (`core`, `cli`, `app`): save a bottle before an install or update and restore it in one step. Uses
    APFS clones, so a snapshot takes almost no time or space. `marasco bottle snapshot|snapshots|restore`.
 4. [ ] **Internet switch** (`core`, `cli`, `app`): an isolated bottle can be cut off from the internet with a sandbox
    rule. `marasco bottle network <bottle> on|off`.
