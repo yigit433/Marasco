@@ -221,7 +221,6 @@
 "Yalıtım" = "Isolamento";
 "Mac dosyalarımı koru" = "Proteggi i miei file del Mac";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "I programmi vedono solo questa bottiglia e le cartelle condivise. Possono accedere a internet. Non eseguire comunque programmi di cui non ti fidi.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "I programmi possono accedere a tutti i tuoi file su questo Mac. Non eseguire programmi di cui non ti fidi.";
 "Yalıtım değiştiriliyor…" = "Modifica dell'isolamento…";
 "<görüntü>" = "<istantanea>";
 "Şişenin anlık görüntüsünü al" = "Crea un'istantanea di una bottiglia";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "Eliminare l'istantanea del %@?";
 "Anlık görüntü alınıyor…" = "Creazione dell'istantanea…";
 "Şişe geri yükleniyor…" = "Ripristino della bottiglia…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "I programmi possono accedere a tutti i tuoi file su questo Mac. Non eseguire programmi di cui non ti fidi. Per disattivare internet, proteggi prima i tuoi file.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "I programmi vedono solo questa bottiglia e le cartelle condivise e non possono raggiungere internet né la rete locale. Comunque, non eseguire programmi di cui non ti fidi.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Attiva o disattiva internet per una bottiglia isolata";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Attiva prima l'isolamento di “%@”; internet si può disattivare solo in una bottiglia isolata.";
+"İnternet ayarı değiştiriliyor…" = "Modifica dell'impostazione internet…";
+"İnternet açıldı: %@" = "Internet attivato: %@";
+"İnternet kapatıldı: %@" = "Internet disattivato: %@";
+"İnternete erişebilsin" = "Consenti l'accesso a internet";

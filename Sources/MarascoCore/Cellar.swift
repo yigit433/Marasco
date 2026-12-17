@@ -298,6 +298,17 @@ public struct Cellar {
         try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
+    /// İnterneti açar ya da kapatır. Kural sandbox'la uygulandığı için yalnızca yalıtımlı şişelerde olur; açık
+    /// programlar kapatılır.
+    public func setOnline(_ online: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        guard bottle.isOffline == online else { return }
+        guard bottle.isIsolated || online else { throw MarascoError.needsIsolation(bottle.displayName) }
+        try stop(backend(for: try engine(named: bottle.engine)), prefix: prefix(of: bottle))
+        bottle.offline = online ? nil : true
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
     /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
     public func listedPrograms(of bottle: Bottle) -> [ListedProgram] {
         let drive = prefix(of: bottle).appending(path: "drive_c", directoryHint: .isDirectory)
@@ -417,7 +428,8 @@ public struct Cellar {
         let plain = backend.invocation(program: program, arguments: arguments, bottle: bottle, prefix: prefix,
                                        baseEnvironment: baseEnvironment)
         guard bottle.isIsolated else { return plain }
-        return try backend.isolate(plain, program: program, prefix: prefix, shares: WinePrefix(prefix).drives())
+        return try backend.isolate(plain, program: program, prefix: prefix, shares: WinePrefix(prefix).drives(),
+                                   offline: bottle.isOffline)
     }
 
     // MARK: Yardımcılar

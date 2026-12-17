@@ -274,15 +274,22 @@ struct BottleView: View {
                 .toggleStyle(.switch)
                 .tint(Glass.cherry.accent)
                 .disabled(store.busy != nil || !running.isEmpty)
+            Toggle("İnternete erişebilsin", isOn: online)
+                .toggleStyle(.switch)
+                .tint(Glass.cherry.accent)
+                .disabled(store.busy != nil || !running.isEmpty || !bottle.isIsolated)
             Text(isolationNote).font(.callout).foregroundStyle(.secondary)
         }
     }
 
     private var isolationNote: LocalizedStringResource {
         if !running.isEmpty { return "Değiştirmek için önce açık programları kapat." }
-        return bottle.isIsolated
-            ? "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma."
-            : "Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma."
+        if !bottle.isIsolated {
+            return "Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru."
+        }
+        return bottle.isOffline
+            ? "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma."
+            : "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma."
     }
 
     private var isolation: Binding<Bool> {
@@ -351,6 +358,16 @@ struct BottleView: View {
     private func delete(_ snapshot: Snapshot) {
         store.attempt { try store.cellar.deleteSnapshot(snapshot.id, bottle: bottle.name) }
         refresh()
+    }
+
+    private var online: Binding<Bool> {
+        Binding { !bottle.isOffline } set: { choice in
+            let name = bottle.name
+            Task {
+                await store.perform("İnternet ayarı değiştiriliyor…") { try $0.setOnline(choice, bottle: name) }
+                refresh()
+            }
+        }
     }
 
     private var dropHint: some View {

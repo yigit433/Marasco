@@ -11,6 +11,8 @@ struct Sandbox {
     let wine: URL
     /// Paylaşılan klasörler.
     let shares: [URL]
+    /// İnternet ve yerel ağ kapalı mı? wineserver'ın soketi açık kalır.
+    var offline = false
 
     /// Program bu kurallarla okunabilir mi?
     func canOpen(_ file: URL) -> Bool {
@@ -32,7 +34,7 @@ struct Sandbox {
 
         var result = invocation
         result.executable = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
-        result.arguments = ["-p", Self.profile(shareCount: shares.count)]
+        result.arguments = ["-p", Self.profile(shareCount: shares.count, offline: offline)]
             + parameters.sorted { $0.key < $1.key }.flatMap { ["-D", "\($0.key)=\($0.value)"] }
             + [invocation.executable.path] + invocation.arguments
         // Mac'in geçici klasörü kapalı; şişeninki kullanılır.
@@ -41,11 +43,20 @@ struct Sandbox {
     }
 
     /// Yollar profile metin olarak değil parametreyle girer; özel karakterler kuralları bozamaz.
-    static func profile(shareCount: Int) -> String {
+    static func profile(shareCount: Int, offline: Bool = false) -> String {
         let shares = (0..<shareCount).map { "(param \"SHARE\($0)\")" }
         let writable = ["(param \"PREFIX\")", "(param \"SERVER\")"] + shares
         let cache = ["org.winehq.wine", "dxmt"].map { "(string-append (param \"CACHE\") \"/\($0)\")" }
         func each(_ rule: String, _ paths: [String]) -> String { paths.map { "(\(rule) \($0))" }.joined(separator: " ") }
+        // Ad çözümleme de mDNSResponder'ın soketinden geçer; kapalıyken ona izin verilmez.
+        let network = offline
+            ? """
+              (allow network-outbound (subpath (param "SERVER")))
+              (deny network-outbound (remote ip))
+              (deny network-inbound (local ip))
+              (deny network-bind (local ip))
+              """
+            : #"(allow network-outbound (literal "/private/var/run/mDNSResponder") (subpath (param "SERVER")))"#
         return """
         (version 1)
         (allow default)
@@ -61,7 +72,7 @@ struct Sandbox {
         (deny file-write* (subpath (param "DEVICES")) (literal (param "PREFIX")))
         ; Başka şişelerin wineserver'ı ve ssh-agent gibi yardımcılar sandbox dışındadır.
         (deny network-outbound (remote unix-socket))
-        (allow network-outbound (literal "/private/var/run/mDNSResponder") (subpath (param "SERVER")))
+        \(network)
         ; Başka bir Mac programı üzerinden dışarı çıkılamasın.
         (deny process-exec)
         (allow process-exec (subpath (param "WINE")))

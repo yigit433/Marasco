@@ -129,6 +129,20 @@ final class CellarTests {
         #expect((try? fm.destinationOfSymbolicLink(atPath: url.path + "/dosdevices/e::")) == nil)
     }
 
+    @Test func turnsTheInternetOffOnlyWhenIsolated() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "motor")
+        try cellar.createBottle(named: "b", engine: "motor")
+        try cellar.setOnline(false, bottle: "b")
+        #expect(try cellar.bottle(named: "b").isOffline)
+        try cellar.setIsolated(false, bottle: "b")
+        #expect(try !cellar.bottle(named: "b").isOffline)
+        #expect(throws: MarascoError.needsIsolation("b")) { try cellar.setOnline(false, bottle: "b") }
+        try cellar.setIsolated(true, bottle: "b")
+        try cellar.setOnline(true, bottle: "b")
+        #expect(try !cellar.bottle(named: "b").isOffline)
+        #expect(try cellar.bottle(named: "b").offline == nil)
+    }
+
     @Test func restoresBottleWhenSwitchingFails() throws {
         try cellar.addEngine(from: fakeEngine(), name: "eski")
         try cellar.addEngine(from: fakeEngine(exitCode: 3), name: "bozuk")

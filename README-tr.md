@@ -144,6 +144,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle list` | Şişeleri listeler |
 | `bottle graphics <ad> dxmt\|dxvk\|wine` | DirectX bileşenini seçer |
 | `bottle isolate <şişe> on\|off` | Programların Mac dosyalarına erişimini kapatır ya da açar |
+| `bottle network <şişe> on\|off` | Yalıtımlı şişenin internetini açar ya da kapatır |
 | `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
@@ -176,7 +177,10 @@ ancak klasörünü paylaşınca açılır.
 Bu özellikten önce oluşturulan şişeler, şişedeki **Yalıtım** ayarını açana ya da `marasco bottle isolate <şişe> on` komutunu
 çalıştırana kadar yalıtılmaz. Daha önce paketlenen uygulamalar eski başlatıcıyı taşır ve bu ayarı bilmez; yeniden paketle.
 
-**Yalıtım, zararlı yazılımı güvenli yapmaz.** Programlar yine internete çıkabilir, panoyu okuyabilir, paylaştığın klasörleri
+Yalıtımlı bir şişenin interneti ve yerel ağı da kapatılabilir: şişedeki **İnternete erişebilsin** ayarını kapat ya da
+`marasco bottle network <şişe> off` komutunu çalıştır. Hesap ya da çevrim içi güncelleme isteyen programlar o zaman çalışmaz.
+
+**Yalıtım, zararlı yazılımı güvenli yapmaz.** Programlar, sen kapatmadıkça internete çıkabilir, panoyu okuyabilir, paylaştığın klasörleri
 değiştirebilir ve komut satırından açılırsa terminalin ortam değişkenlerini okuyabilir. Güvenmediğin programları çalıştırma.
 
 ## Mimari

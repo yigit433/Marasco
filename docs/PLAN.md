@@ -11,7 +11,7 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
 ## Features
 3. [x] **Snapshots** (`core`, `cli`, `app`): save a bottle before an install or update and restore it in one step. Uses
    APFS clones, so a snapshot takes almost no time or space. `marasco bottle snapshot|snapshots|restore`.
-4. [ ] **Internet switch** (`core`, `cli`, `app`): an isolated bottle can be cut off from the internet with a sandbox
+4. [x] **Internet switch** (`core`, `cli`, `app`): an isolated bottle can be cut off from the internet with a sandbox
    rule. `marasco bottle network <bottle> on|off`.
 5. [ ] **Problem report** (`core`, `cli`, `app`): collects Marasco's, Wine's and the program's logs into one file and
    removes access tokens, e-mail addresses and the user name. `marasco bottle report`.
@@ -26,6 +26,8 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
 ## To investigate
 11. [ ] **First start after switching engines**: the Epic Games Launcher showed no window the first time after a
     bottle moved to another engine; the second start worked. Find the cause and fix it.
+12. [ ] **Console output**: the output of a short console program sometimes does not reach the terminal with
+    `marasco run`, while the program ran and wrote its files. Find out where it is lost.
 
 ## marasco-wine (separate repository)
 - [ ] CI: the test run stopped during the Direct3D 11 test on GitHub's virtual GPU.

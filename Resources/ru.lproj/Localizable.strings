@@ -221,7 +221,6 @@
 "Yalıtım" = "Изоляция";
 "Mac dosyalarımı koru" = "Защитить мои файлы на Mac";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Программы видят только эту бутылку и общие папки. У них есть доступ в интернет. Всё равно не запускайте программы, которым не доверяете.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Программам доступны все ваши файлы на этом Mac. Не запускайте программы, которым не доверяете.";
 "Yalıtım değiştiriliyor…" = "Изменение изоляции…";
 "<görüntü>" = "<снимок>";
 "Şişenin anlık görüntüsünü al" = "Сделать снимок бутылки";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "Удалить снимок от %@?";
 "Anlık görüntü alınıyor…" = "Делаем снимок…";
 "Şişe geri yükleniyor…" = "Восстанавливаем бутылку…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Программам доступны все ваши файлы на этом Mac. Не запускайте программы, которым не доверяете. Чтобы отключить интернет, сначала защитите свои файлы.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Программы видят только эту бутылку и общие папки и не могут выйти в интернет или локальную сеть. И всё же не запускайте программы, которым не доверяете.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Включить или отключить интернет в изолированной бутылке";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Сначала включите изоляцию для «%@»: интернет можно отключить только в изолированной бутылке.";
+"İnternet ayarı değiştiriliyor…" = "Меняем настройку интернета…";
+"İnternet açıldı: %@" = "Интернет включён: %@";
+"İnternet kapatıldı: %@" = "Интернет отключён: %@";
+"İnternete erişebilsin" = "Разрешить доступ в интернет";

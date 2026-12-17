@@ -221,7 +221,6 @@
 "Yalıtım" = "Isolation";
 "Mac dosyalarımı koru" = "Protect my Mac files";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programs see only this bottle and the shared folders. They can access the internet. Still, do not run programs you do not trust.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programs can reach all of your files on this Mac. Do not run programs you do not trust.";
 "Yalıtım değiştiriliyor…" = "Changing isolation…";
 "<görüntü>" = "<snapshot>";
 "Şişenin anlık görüntüsünü al" = "Take a snapshot of a bottle";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "Delete the snapshot from %@?";
 "Anlık görüntü alınıyor…" = "Taking a snapshot…";
 "Şişe geri yükleniyor…" = "Restoring the bottle…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Programs can reach all of your files on this Mac. Do not run programs you do not trust. To turn off the internet, protect your files first.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Programs see only this bottle and the shared folders, and cannot reach the internet or the local network. Still, do not run programs you do not trust.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Turn the internet on or off for an isolated bottle";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Turn on isolation for “%@” first; the internet can only be turned off in an isolated bottle.";
+"İnternet ayarı değiştiriliyor…" = "Changing the internet setting…";
+"İnternet açıldı: %@" = "Internet turned on: %@";
+"İnternet kapatıldı: %@" = "Internet turned off: %@";
+"İnternete erişebilsin" = "Allow internet access";

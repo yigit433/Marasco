@@ -58,6 +58,8 @@ public struct Bottle: Codable, Equatable, Sendable {
     public var graphics: Graphics?
     /// Programlar macOS sandbox'ında mı çalışıyor? Bu ayardan önce oluşturulan şişelerde bulunmaz.
     var isolated: Bool?
+    /// İnternet kapalı mı? Yalnızca yalıtımlı şişelerde uygulanır.
+    var offline: Bool?
     /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.
     /// Eski şişelerde bulunmaz.
     var programs: [String]?
@@ -66,6 +68,7 @@ public struct Bottle: Codable, Equatable, Sendable {
 
     public var displayName: String { title ?? name }
     public var isIsolated: Bool { isolated ?? false }
+    public var isOffline: Bool { isIsolated && offline == true }
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name

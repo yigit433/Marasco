@@ -221,7 +221,6 @@
 "Yalıtım" = "İzolyasiya";
 "Mac dosyalarımı koru" = "Mac fayllarımı qoru";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Proqramlar yalnız bu şüşəni və paylaşılan qovluqları görür. İnternetə çıxa bilirlər. Etibar etmədiyin proqramları yenə də işə salma.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Proqramlar bu Mac-dakı bütün fayllarına çata bilər. Etibar etmədiyin proqramları işə salma.";
 "Yalıtım değiştiriliyor…" = "İzolyasiya dəyişdirilir…";
 "<görüntü>" = "<şəkil>";
 "Şişenin anlık görüntüsünü al" = "Şüşənin anlıq şəklini çək";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "%@ tarixli anlıq şəkil silinsin?";
 "Anlık görüntü alınıyor…" = "Anlıq şəkil çəkilir…";
 "Şişe geri yükleniyor…" = "Şüşə bərpa olunur…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Proqramlar bu Mac-dakı bütün fayllarına çata bilər. Etibar etmədiyin proqramları işə salma. İnterneti bağlamaq üçün əvvəlcə fayllarını qoru.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Proqramlar yalnız bu şüşəni və paylaşılan qovluqları görür, internetə və yerli şəbəkəyə çıxa bilmir. Yenə də etibar etmədiyin proqramları işə salma.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Təcrid olunmuş şüşənin internetini aç və ya bağla";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Əvvəlcə “%@” şüşəsinin təcridini aç; internet yalnız təcrid olunmuş şüşədə bağlana bilər.";
+"İnternet ayarı değiştiriliyor…" = "İnternet ayarı dəyişdirilir…";
+"İnternet açıldı: %@" = "İnternet açıldı: %@";
+"İnternet kapatıldı: %@" = "İnternet bağlandı: %@";
+"İnternete erişebilsin" = "İnternetə çıxışa icazə ver";

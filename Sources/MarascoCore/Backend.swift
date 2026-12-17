@@ -14,7 +14,7 @@ public protocol Backend: Sendable {
                     baseEnvironment: [String: String]) -> Invocation
     /// Komutu, yalnızca şişeyi ve `shares` klasörlerini gören bir sandbox'a alır.
     /// `program` bu klasörlerin dışındaki bir dosyaysa hata verir.
-    func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String]) throws -> Invocation
+    func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String], offline: Bool) throws -> Invocation
     /// Şişede çalışan her şeyi kapatan komut.
     func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation
 }
@@ -54,9 +54,10 @@ public struct WineBackend: Backend {
         }
     }
 
-    public func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String]) throws -> Invocation {
+    public func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String],
+                        offline: Bool) throws -> Invocation {
         let folders = shares.filter { $0.key != "z" }.sorted { $0.key < $1.key }.map { URL(fileURLWithPath: $0.value) }
-        let sandbox = Sandbox(prefix: prefix, wine: root, shares: folders)
+        let sandbox = Sandbox(prefix: prefix, wine: root, shares: folders, offline: offline)
         let file = URL(fileURLWithPath: program)
         if FileManager.default.fileExists(atPath: file.path), !sandbox.canOpen(file) {
             throw MarascoError.outsideSandbox(file.deletingLastPathComponent().path)

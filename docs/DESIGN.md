@@ -37,6 +37,8 @@ deprecated, but there is no other way to apply custom rules to a program that is
 - Creating a bottle runs `wineboot` outside the sandbox, since only Wine's own code runs then. Its `wineserver` is stopped afterwards.
 - While isolation is off, Wine adds the Mac's mounted disks as drives, each with a device link such as `d::`. Turning
   isolation on removes them and keeps only the folders that the user shared, which have no device link.
+- With the internet off, connections to IP addresses, listening on them and the `mDNSResponder` socket (name lookups) are
+  denied. The `wineserver` socket stays open. The setting is ignored while isolation is off, since there is no sandbox then.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
 ## Snapshots

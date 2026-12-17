@@ -149,6 +149,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle list` | Lists bottles |
 | `bottle graphics <name> dxmt\|dxvk\|wine` | Chooses the DirectX component |
 | `bottle isolate <bottle> on\|off` | Closes or opens the programs' access to Mac files |
+| `bottle network <bottle> on\|off` | Turns the internet on or off for an isolated bottle |
 | `bottle share <name> <folder>` | Shares a Mac folder with the bottle |
 | `bottle drives <name>` | Lists the folders the bottle can see |
 | `bottle unshare <name> <letter>` | Stops sharing a folder |
@@ -181,7 +182,10 @@ opens only after you share its folder.
 Bottles created before this feature are not isolated until you turn on **Isolation** in the bottle or run
 `marasco bottle isolate <bottle> on`. Apps packaged earlier contain the old launcher and ignore the setting; package them again.
 
-**Isolation does not make malware safe.** Programs can still use the internet, read the clipboard, change the folders you share
+An isolated bottle can also be cut off from the internet and the local network: turn off **Allow internet access** in the
+bottle or run `marasco bottle network <bottle> off`. Programs that need an account or online updates then stop working.
+
+**Isolation does not make malware safe.** Programs can still use the internet unless you turn it off, read the clipboard, change the folders you share
 and, from the command line, read your terminal's environment variables. Do not run programs you do not trust.
 
 ## Architecture

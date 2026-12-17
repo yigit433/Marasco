@@ -47,6 +47,35 @@ final class SandboxTests {
         #expect(try !succeeds("/usr/bin/true"))
     }
 
+    @Test func closesTheNetworkWhenOffline() throws {
+        // Bu Mac'te dinleyen bir TCP soketi; internete çıkmadan bağlantıyı dener.
+        let server = socket(AF_INET, SOCK_STREAM, 0)
+        defer { close(server) }
+        var address = sockaddr_in()
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var size = socklen_t(MemoryLayout<sockaddr_in>.size)
+        try withUnsafeMutablePointer(to: &address) { pointer in
+            try pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                guard bind(server, $0, size) == 0, listen(server, 4) == 0, getsockname(server, $0, &size) == 0 else {
+                    throw POSIXError(.EADDRNOTAVAIL)
+                }
+            }
+        }
+        let port = String(UInt16(bigEndian: address.sin_port))
+
+        func connects(offline: Bool) throws -> Bool {
+            let sandbox = Sandbox(prefix: temp.appending(path: "prefix"), wine: URL(fileURLWithPath: "/usr/bin"), shares: [],
+                                  offline: offline)
+            let plain = Invocation(executable: URL(fileURLWithPath: "/usr/bin/nc"), arguments: ["-z", "-w", "2", "127.0.0.1", port],
+                                   environment: [:])
+            do { try Cellar(root: temp).run(sandbox.wrap(plain), quiet: true) } catch MarascoError.commandFailed { return false }
+            return true
+        }
+        #expect(try connects(offline: false))
+        #expect(try !connects(offline: true))
+    }
+
     @Test func knowsWhichProgramsCanBeOpened() {
         #expect(sandbox.canOpen(temp.appending(path: "prefix/a")))
         #expect(sandbox.canOpen(temp.appending(path: "pay \"laş/a")))

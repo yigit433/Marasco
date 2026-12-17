@@ -221,7 +221,6 @@
 "Yalıtım" = "Izolimi";
 "Mac dosyalarımı koru" = "Mbro skedarët e mi në Mac";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programet shohin vetëm këtë shishe dhe dosjet e ndara. Ato kanë qasje në internet. Megjithatë, mos ekzekuto programe që nuk u beson.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programet mund të arrijnë të gjithë skedarët e tu në këtë Mac. Mos ekzekuto programe që nuk u beson.";
 "Yalıtım değiştiriliyor…" = "Izolimi po ndryshohet…";
 "<görüntü>" = "<fotografi>";
 "Şişenin anlık görüntüsünü al" = "Krijo një fotografi të shishes";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "Të fshihet fotografia e %@?";
 "Anlık görüntü alınıyor…" = "Po krijohet fotografia…";
 "Şişe geri yükleniyor…" = "Po rikthehet shishja…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Programet mund të arrijnë të gjithë skedarët e tu në këtë Mac. Mos ekzekuto programe që nuk u beson. Për të fikur internetin, mbro fillimisht skedarët e tu.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Programet shohin vetëm këtë shishe dhe dosjet e ndara, dhe nuk arrijnë internetin as rrjetin lokal. Megjithatë, mos ekzekuto programe që nuk u beson.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Ndiz ose fik internetin për një shishe të izoluar";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Ndiz fillimisht izolimin për “%@”; interneti mund të fiket vetëm në një shishe të izoluar.";
+"İnternet ayarı değiştiriliyor…" = "Po ndryshohet cilësimi i internetit…";
+"İnternet açıldı: %@" = "Interneti u ndez: %@";
+"İnternet kapatıldı: %@" = "Interneti u fik: %@";
+"İnternete erişebilsin" = "Lejo qasjen në internet";

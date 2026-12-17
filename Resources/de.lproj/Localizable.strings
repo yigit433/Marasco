@@ -221,7 +221,6 @@
 "Yalıtım" = "Isolierung";
 "Mac dosyalarımı koru" = "Meine Mac-Dateien schützen";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programme sehen nur diese Flasche und die freigegebenen Ordner. Sie haben Zugriff auf das Internet. Führe trotzdem keine Programme aus, denen du nicht vertraust.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programme können alle deine Dateien auf diesem Mac erreichen. Führe keine Programme aus, denen du nicht vertraust.";
 "Yalıtım değiştiriliyor…" = "Isolierung wird geändert…";
 "<görüntü>" = "<Schnappschuss>";
 "Şişenin anlık görüntüsünü al" = "Einen Schnappschuss einer Flasche erstellen";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "Schnappschuss vom %@ löschen?";
 "Anlık görüntü alınıyor…" = "Schnappschuss wird erstellt…";
 "Şişe geri yükleniyor…" = "Flasche wird wiederhergestellt…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Programme können alle deine Dateien auf diesem Mac erreichen. Führe keine Programme aus, denen du nicht vertraust. Um das Internet abzuschalten, schütze zuerst deine Dateien.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Programme sehen nur diese Flasche und die freigegebenen Ordner und erreichen weder das Internet noch das lokale Netzwerk. Führe trotzdem keine Programme aus, denen du nicht vertraust.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Internet für eine isolierte Flasche ein- oder ausschalten";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Schalte zuerst die Isolierung für „%@“ ein; das Internet lässt sich nur in einer isolierten Flasche abschalten.";
+"İnternet ayarı değiştiriliyor…" = "Interneteinstellung wird geändert…";
+"İnternet açıldı: %@" = "Internet eingeschaltet: %@";
+"İnternet kapatıldı: %@" = "Internet ausgeschaltet: %@";
+"İnternete erişebilsin" = "Internetzugriff erlauben";

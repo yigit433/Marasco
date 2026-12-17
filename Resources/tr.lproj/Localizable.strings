@@ -221,7 +221,6 @@
 "Yalıtım" = "Yalıtım";
 "Mac dosyalarımı koru" = "Mac dosyalarımı koru";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma.";
 "Yalıtım değiştiriliyor…" = "Yalıtım değiştiriliyor…";
 "<görüntü>" = "<görüntü>";
 "Şişenin anlık görüntüsünü al" = "Şişenin anlık görüntüsünü al";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "%@ tarihli anlık görüntü silinsin mi?";
 "Anlık görüntü alınıyor…" = "Anlık görüntü alınıyor…";
 "Şişe geri yükleniyor…" = "Şişe geri yükleniyor…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Yalıtımlı şişenin internetini aç ya da kapat";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir.";
+"İnternet ayarı değiştiriliyor…" = "İnternet ayarı değiştiriliyor…";
+"İnternet açıldı: %@" = "İnternet açıldı: %@";
+"İnternet kapatıldı: %@" = "İnternet kapatıldı: %@";
+"İnternete erişebilsin" = "İnternete erişebilsin";

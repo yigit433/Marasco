@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   **Snapshots** panel or with `marasco bottle snapshot`, `snapshots`, `restore` and `delete-snapshot`. They are APFS clones
   and take almost no space until the bottle changes
 
+- An isolated bottle can be cut off from the internet and the local network with **Allow internet access** or
+  `marasco bottle network`
+
 ### Changed
 - Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
   programs no longer hang with it. Bottles that exist keep their engine until you switch them

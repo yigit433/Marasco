@@ -221,7 +221,6 @@
 "Yalıtım" = "Aislamiento";
 "Mac dosyalarımı koru" = "Proteger mis archivos del Mac";
 "Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür. İnternete erişebilirler. Güvenmediğin programları yine de çalıştırma." = "Los programas solo ven esta botella y las carpetas compartidas. Pueden acceder a internet. Aun así, no ejecutes programas en los que no confíes.";
-"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma." = "Los programas pueden acceder a todos tus archivos en este Mac. No ejecutes programas en los que no confíes.";
 "Yalıtım değiştiriliyor…" = "Cambiando el aislamiento…";
 "<görüntü>" = "<instantánea>";
 "Şişenin anlık görüntüsünü al" = "Tomar una instantánea de una botella";
@@ -243,3 +242,11 @@
 "%@ tarihli anlık görüntü silinsin mi?" = "¿Eliminar la instantánea del %@?";
 "Anlık görüntü alınıyor…" = "Tomando una instantánea…";
 "Şişe geri yükleniyor…" = "Restaurando la botella…";
+"Programlar Mac'indeki bütün dosyalarına ulaşabilir. Güvenmediğin programları çalıştırma. İnterneti kapatmak için önce dosyalarını koru." = "Los programas pueden acceder a todos tus archivos en este Mac. No ejecutes programas en los que no confíes. Para desactivar internet, protege primero tus archivos.";
+"Programlar yalnızca bu şişeyi ve paylaşılan klasörleri görür, internete ve yerel ağa çıkamaz. Güvenmediğin programları yine de çalıştırma." = "Los programas solo ven esta botella y las carpetas compartidas, y no pueden acceder a internet ni a la red local. Aun así, no ejecutes programas en los que no confíes.";
+"Yalıtımlı şişenin internetini aç ya da kapat" = "Activar o desactivar internet en una botella aislada";
+"Önce “%@” şişesinin yalıtımını aç; internet ancak yalıtımlı şişede kapatılabilir." = "Activa primero el aislamiento de “%@”; internet solo se puede desactivar en una botella aislada.";
+"İnternet ayarı değiştiriliyor…" = "Cambiando el ajuste de internet…";
+"İnternet açıldı: %@" = "Internet activado: %@";
+"İnternet kapatıldı: %@" = "Internet desactivado: %@";
+"İnternete erişebilsin" = "Permitir acceso a internet";
