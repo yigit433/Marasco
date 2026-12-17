@@ -77,6 +77,9 @@ struct BottleView: View {
         }
         .onAppear(perform: refresh)
         .onChange(of: running.count) { refresh() }
+        // Şişe Marasco dışında, örneğin komut satırından değişmiş olabilir.
+        .onChange(of: bottle) { refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
     }
 
     private var header: some View {

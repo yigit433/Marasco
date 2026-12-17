@@ -4,7 +4,7 @@ The next steps, in order. Each step is one commit that builds and passes the tes
 translations and `CHANGELOG.md` it touches. A step is checked off in the commit that finishes it.
 
 ## Fixes found while running the Epic Games Launcher
-1. [ ] **Program list refresh** (`app`): a bottle's list did not change when its `bottle.json` changed outside the app.
+1. [x] **Program list refresh** (`app`): a bottle's list did not change when its `bottle.json` changed outside the app.
 2. [ ] **Drives left over from Wine** (`core`): while isolation is off, Wine adds the Mac's mounted disks as drives.
    Turning isolation on kept them as shared folders. Only folders shared by the user are kept.
 

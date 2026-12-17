@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
   programs no longer hang with it. Bottles that exist keep their engine until you switch them
 
+### Fixed
+- A bottle's program list and shared folders now update when the bottle is changed outside the app, for example with
+  `marasco`
+
 ## [0.4.0] - 2026-12-13
 ### Added
 - Wine can be downloaded and installed from the welcome screen, **Components** or `marasco engine install`. The file is
