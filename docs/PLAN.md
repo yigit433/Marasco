@@ -1,0 +1,32 @@
+# Plan
+
+The next steps, in order. Each step is one commit that builds and passes the tests, and updates the documents,
+translations and `CHANGELOG.md` it touches. A step is checked off in the commit that finishes it.
+
+## Fixes found while running the Epic Games Launcher
+1. [ ] **Program list refresh** (`app`): a bottle's list did not change when its `bottle.json` changed outside the app.
+2. [ ] **Drives left over from Wine** (`core`): while isolation is off, Wine adds the Mac's mounted disks as drives.
+   Turning isolation on kept them as shared folders. Only folders shared by the user are kept.
+
+## Features
+3. [ ] **Snapshots** (`core`, `cli`, `app`): save a bottle before an install or update and restore it in one step. Uses
+   APFS clones, so a snapshot takes almost no time or space. `marasco bottle snapshot|snapshots|restore`.
+4. [ ] **Internet switch** (`core`, `cli`, `app`): an isolated bottle can be cut off from the internet with a sandbox
+   rule. `marasco bottle network <bottle> on|off`.
+5. [ ] **Problem report** (`core`, `cli`, `app`): collects Marasco's, Wine's and the program's logs into one file and
+   removes access tokens, e-mail addresses and the user name. `marasco bottle report`.
+6. [ ] **Components** (`core`, `cli`, `app`): installs Visual C++ runtimes, DirectX (June 2010) and .NET Framework from
+   Microsoft's own addresses, checked with SHA-256. `marasco bottle install <bottle> <component>`.
+7. [ ] **Launcher presets** (`core`, `cli`, `app`): creates a bottle for Steam, Epic Games or GOG Galaxy with known
+   working settings and the components it needs. For Epic, the launcher that works in Wine is kept.
+8. [ ] **Performance overlay** (`core`, `cli`, `app`): turns Metal's frame rate overlay on per bottle.
+9. [ ] **Keyboard** (`core`, `cli`, `app`): lets ⌘ work like Ctrl in a bottle (Wine's Mac driver options).
+10. [ ] **Library view** (`app`): shows a bottle's programs as a grid of their icons, next to the list.
+
+## To investigate
+11. [ ] **First start after switching engines**: the Epic Games Launcher showed no window the first time after a
+    bottle moved to another engine; the second start worked. Find the cause and fix it.
+
+## marasco-wine (separate repository)
+- [ ] CI: the test run stopped during the Direct3D 11 test on GitHub's virtual GPU.
+- [ ] Publish 11.23-4 and let Marasco download it (`Download.swift`). Publishing needs approval.
