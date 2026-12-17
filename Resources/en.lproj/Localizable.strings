@@ -271,3 +271,4 @@
 "İçinde" = "Includes";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "The installer is downloaded and run silently. On first start the launcher updates itself, which can take a few minutes.";
 "Steam'i kurulu getiren şişe oluştur" = "Create a bottle with Steam installed";
+"Çalışma kitaplıkları" = "Runtimes";

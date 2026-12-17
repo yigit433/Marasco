@@ -45,7 +45,7 @@ kendi kodunun tamamı bu depodadır.
 - **Anlık görüntüler:** Bir kurulumdan ya da güncellemeden önce şişeyi kaydedip tek adımda geri dönebilirsin. APFS
   kopyası oldukları için şişe değişene kadar neredeyse hiç zaman ve yer harcamazlar.
 - **Hazır Steam:** yeni bir şişe, Steam kurulu ve gereken ayarlarıyla gelebilir.
-- **Bileşenler:** Visual C++ 2015–2022, DirectX (June 2010) ve .NET Framework 4.8, şişenin **Bileşenler** bölümünden tek
+- **Çalışma kitaplıkları:** Visual C++ 2015–2022, DirectX (June 2010) ve .NET Framework 4.8, şişenin **Çalışma kitaplıkları** bölümünden tek
   tıkla kurulur. Dosyalar Microsoft'tan indirilir ve kodda yazan özetlerle doğrulanır.
 - **Sorun raporu:** **Günlükle Çalıştır** Wine'ın hatalarını kaydeder, **Sorun Raporu Oluştur…** şişenin ayarlarını ve
   son günlükleri tek bir metin dosyasında toplar. Kullanıcı adın, e-postalar ve erişim anahtarları silinir.

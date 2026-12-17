@@ -24,8 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A new bottle can come with Steam installed, from **New Bottle** > **Includes** or with
   `marasco bottle create <name> <engine> steam`
 
-- Components: Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 can be installed from the bottle's
-  **Components** panel or with `marasco bottle install`. The files come from Microsoft and are checked with SHA-256; the bottle
+- Runtimes: Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 can be installed from the bottle's
+  **Runtimes** panel or with `marasco bottle install`. The files come from Microsoft and are checked with SHA-256; the bottle
   is restored if an installation fails
 
 - Problem reports: **Run with Log** records Wine's errors, and **Create Problem Report…** or `marasco bottle report`

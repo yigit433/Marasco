@@ -378,7 +378,7 @@ struct BottleView: View {
     }
 
     private var componentsPanel: some View {
-        Panel(title: "Bileşenler", symbol: "shippingbox") {
+        Panel(title: "Çalışma kitaplıkları", symbol: "books.vertical") {
             ForEach(Component.allCases, id: \.self) { component in
                 HStack {
                     Text(verbatim: component.title)
