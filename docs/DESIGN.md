@@ -41,6 +41,21 @@ deprecated, but there is no other way to apply custom rules to a program that is
   denied. The `wineserver` socket stays open. The setting is ignored while isolation is off, since there is no sandbox then.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
+## Components
+Installers come from Microsoft's versioned addresses, never from `aka.ms` links, which point to a new file with each
+release; the SHA-256 digests are in `Components.swift` and match winetricks. Downloads are kept in `Cache/Components`. Each
+install takes a snapshot first and restores it if a step fails, so a half-finished installer leaves nothing behind. The
+installers are copied into the bottle's `C:\windows\temp`, because an isolated bottle cannot open them in the cache.
+
+- **Visual C++:** the installer leaves Wine's `msvcp140.dll` and `msvcp140_2.dll` in place because their version numbers
+  are higher ([Wine bug 57518](https://bugs.winehq.org/show_bug.cgi?id=57518)). Microsoft's copies are taken from the
+  cabinet the installer leaves in `Package Cache`; macOS's `tar` reads cabinets. Then the DLLs are set to `native,builtin`.
+- **DirectX:** the June 2010 package installs D3DX, D3DCompiler, XAudio and XInput, but only D3DX and D3DCompiler are set
+  to `native,builtin`. Wine's XAudio and XInput stay in use, as they work with Mac sound and controllers.
+- **.NET 4.8:** follows winetricks: remove Wine Mono, which makes the .NET installers believe a newer version exists;
+  install 4.0 as Windows XP, set `mscoree` to native, install 4.8 as Windows 7, then return to Windows 10. Exit codes alone
+  are not trusted: the `Release` value must be at least 528049.
+
 ## Problem reports
 Programs normally run with `WINEDEBUG=-all`. **Run with Log** uses `err+all,warn+seh,+loaddll` and sends the output
 through a pipe to `Logs/<program>.log` next to `prefix`, because an isolated program cannot write to a file outside the

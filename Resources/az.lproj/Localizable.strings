@@ -257,3 +257,13 @@
 "Sorun Raporu Oluştur…" = "Problem hesabatı yarat…";
 "Sorun raporu oluştur; kişisel bilgiler silinir" = "Problem hesabatı yarat; şəxsi məlumatlar silinir";
 "Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Wine-ın xətalarını qeyd edir; problem hesabatı onları da əhatə edir";
+"%@ indirilir" = "%@ endirilir";
+"%@ kurulsun mu?" = "%@ quraşdırılsın?";
+"%@ kuruluyor…" = "%@ quraşdırılır…";
+"Bileşen kurulamadı: %@ (%d)" = "Komponent quraşdırıla bilmədi: %@ (%d)";
+"Bir program “MSVCP140.dll bulunamadı”, “d3dx9_43.dll eksik” ya da “.NET Framework gerekli” derse ilgili bileşeni kur. Dosyalar Microsoft'tan indirilir." = "Proqram “MSVCP140.dll tapılmadı”, “d3dx9_43.dll yoxdur” və ya “.NET Framework lazımdır” desə, uyğun komponenti quraşdır. Fayllar Microsoft-dan endirilir.";
+"Kur" = "Quraşdır";
+"Kuruldu" = "Quraşdırılıb";
+"Kuruldu: %@" = "Quraşdırıldı: %@";
+"Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Microsoft-dan %@ endirilir. Əvvəlcə butulkanın anlıq şəkli saxlanılır; quraşdırma alınmasa, butulka əvvəlki halına qayıdır. Bu butulkadakı açıq proqramlar bağlanır.";
+"Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Microsoft-un iş kitabxanasını endir və butulkaya quraşdır";

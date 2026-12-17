@@ -22,6 +22,8 @@ struct BottleView: View {
     /// Geri yüklenmesi ya da silinmesi için onay bekleyen görüntü.
     @State private var restoring: Snapshot?
     @State private var deleting: Snapshot?
+    /// Kurulması için onay bekleyen bileşen.
+    @State private var installing: Component?
 
     private var glass: Glass { .of(bottle.name) }
     private var prefix: URL { store.cellar.prefix(of: bottle) }
@@ -38,6 +40,7 @@ struct BottleView: View {
                     foldersPanel
                     isolationPanel
                     snapshotsPanel
+                    componentsPanel
                 }
             }
             .tint(.primary)  // Vişne rengi yazı, koyu düğmelerin üstünde okunmuyor.
@@ -69,6 +72,17 @@ struct BottleView: View {
             Button("Çalıştır") { store.run(file, in: bottle) }
         } message: { _ in
             Text("“\(bottle.displayName)” şişesinde açılır. Güvenmediğin programları çalıştırma.")
+        }
+        .confirmationDialog("\(installing?.title ?? "") kurulsun mu?", isPresented: confirmsInstall,
+                            presenting: installing) { component in
+            Button("Kur") {
+                Task {
+                    await store.install(component, in: bottle)
+                    refresh()
+                }
+            }
+        } message: { component in
+            Text("Microsoft'tan \(component.size.formatted(.byteCount(style: .file))) indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır.")
         }
         .confirmationDialog("“\(bottle.displayName)” “\(newEngine ?? "")” motoruna geçsin mi?", isPresented: confirmsEngine,
                             presenting: newEngine) { engine in
@@ -361,6 +375,30 @@ struct BottleView: View {
     private func delete(_ snapshot: Snapshot) {
         store.attempt { try store.cellar.deleteSnapshot(snapshot.id, bottle: bottle.name) }
         refresh()
+    }
+
+    private var componentsPanel: some View {
+        Panel(title: "Bileşenler", symbol: "shippingbox") {
+            ForEach(Component.allCases, id: \.self) { component in
+                HStack {
+                    Text(verbatim: component.title)
+                    Spacer()
+                    if bottle.components?.contains(component) == true {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.secondary).help("Kuruldu")
+                    } else {
+                        Button("Kur") { installing = component }
+                            .help("\(component.size.formatted(.byteCount(style: .file))) indirilir")
+                    }
+                }
+                .disabled(store.busy != nil || !running.isEmpty)
+            }
+            Text("Bir program “MSVCP140.dll bulunamadı”, “d3dx9_43.dll eksik” ya da “.NET Framework gerekli” derse ilgili bileşeni kur. Dosyalar Microsoft'tan indirilir.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var confirmsInstall: Binding<Bool> {
+        Binding { installing != nil } set: { if !$0 { installing = nil } }
     }
 
     private var online: Binding<Bool> {

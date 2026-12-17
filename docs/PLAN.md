@@ -15,7 +15,7 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
    rule. `marasco bottle network <bottle> on|off`.
 5. [x] **Problem report** (`core`, `cli`, `app`): collects Marasco's, Wine's and the program's logs into one file and
    removes access tokens, e-mail addresses and the user name. `marasco bottle report`.
-6. [ ] **Components** (`core`, `cli`, `app`): installs Visual C++ runtimes, DirectX (June 2010) and .NET Framework from
+6. [x] **Components** (`core`, `cli`, `app`): installs Visual C++ runtimes, DirectX (June 2010) and .NET Framework from
    Microsoft's own addresses, checked with SHA-256. `marasco bottle install <bottle> <component>`.
 7. [ ] **Launcher presets** (`core`, `cli`, `app`): creates a bottle for Steam, Epic Games or GOG Galaxy with known
    working settings and the components it needs. For Epic, the launcher that works in Wine is kept.

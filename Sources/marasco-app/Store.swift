@@ -88,6 +88,27 @@ final class Store: ObservableObject {
 
     func cancelDownload() { download?.cancel() }
 
+    /// İndirme sürerken ilerleme gösterilir ve iptal edilebilir; kurulum başlayınca iptal etkisizdir.
+    func install(_ component: Component, in bottle: Bottle) async {
+        guard busy == nil else { return }
+        let name = bottle.name, root = cellar.root
+        busy = String(localized: "\(component.title) kuruluyor…")
+        progress = 0
+        let task = Task.detached {
+            try await Cellar(root: root).installComponent(component, bottle: name) { value in
+                Task { @MainActor in if self.progress != nil { self.progress = value < 1 ? value : nil } }
+            }
+        }
+        download = task
+        let result = await task.result
+        (busy, progress, download) = (nil, nil, nil)
+        reload()
+        switch result {
+        case .success, .failure(is CancellationError): break
+        case .failure(let error): show(error)
+        }
+    }
+
     /// `logging` açıksa Wine'ın hataları şişenin Logs klasörüne yazılır; sorun raporu onları da içerir.
     func run(_ program: URL, arguments: [String] = [], in bottle: Bottle, logging: Bool = false) {
         attempt {

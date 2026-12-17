@@ -44,6 +44,8 @@ kendi kodunun tamamı bu depodadır.
   üzerinden çalışan DXVK de eklenebilir. Seçim şişe başına yapılır.
 - **Anlık görüntüler:** Bir kurulumdan ya da güncellemeden önce şişeyi kaydedip tek adımda geri dönebilirsin. APFS
   kopyası oldukları için şişe değişene kadar neredeyse hiç zaman ve yer harcamazlar.
+- **Bileşenler:** Visual C++ 2015–2022, DirectX (June 2010) ve .NET Framework 4.8, şişenin **Bileşenler** bölümünden tek
+  tıkla kurulur. Dosyalar Microsoft'tan indirilir ve kodda yazan özetlerle doğrulanır.
 - **Sorun raporu:** **Günlükle Çalıştır** Wine'ın hatalarını kaydeder, **Sorun Raporu Oluştur…** şişenin ayarlarını ve
   son günlükleri tek bir metin dosyasında toplar. Kullanıcı adın, e-postalar ve erişim anahtarları silinir.
 - **Sekiz dil:** Türkçe, İngilizce, Almanca, Arnavutça, Azerice, İspanyolca, İtalyanca ve Rusça. Uygulama Mac'in
@@ -157,6 +159,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle snapshots <şişe>` | Şişenin anlık görüntülerini listeler |
 | `bottle restore <şişe> <görüntü>` | Şişeyi görüntüdeki hâline döndürür; görüntü silinmez |
 | `bottle delete-snapshot <şişe> <görüntü>` | Anlık görüntüyü siler |
+| `bottle install <şişe> vcredist\|directx\|dotnet48` | Microsoft'un çalışma kitaplığını indirir ve şişeye kurar |
 | `bottle report <şişe> [dosya]` | Sorun raporu yazar; kişisel bilgiler silinir |
 | `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
 | `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |

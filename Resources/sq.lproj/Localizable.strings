@@ -257,3 +257,13 @@
 "Sorun Raporu Oluştur…" = "Krijo raport problemi…";
 "Sorun raporu oluştur; kişisel bilgiler silinir" = "Krijo një raport problemi; të dhënat personale hiqen";
 "Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Regjistron gabimet e Wine; raporti i problemit i përfshin ato";
+"%@ indirilir" = "Shkarkohen %@";
+"%@ kurulsun mu?" = "Të instalohet %@?";
+"%@ kuruluyor…" = "Po instalohet %@…";
+"Bileşen kurulamadı: %@ (%d)" = "Komponenti nuk u instalua: %@ (%d)";
+"Bir program “MSVCP140.dll bulunamadı”, “d3dx9_43.dll eksik” ya da “.NET Framework gerekli” derse ilgili bileşeni kur. Dosyalar Microsoft'tan indirilir." = "Nëse një program thotë “MSVCP140.dll nuk u gjet”, “mungon d3dx9_43.dll” ose “nevojitet .NET Framework”, instalo komponentin përkatës. Skedarët shkarkohen nga Microsoft.";
+"Kur" = "Instalo";
+"Kuruldu" = "I instaluar";
+"Kuruldu: %@" = "U instalua: %@";
+"Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Shkarkohen %@ nga Microsoft. Më parë ruhet një fotografi e shishes; nëse instalimi dështon, shishja kthehet si ishte. Programet e hapura në këtë shishe mbyllen.";
+"Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Shkarko një librari Microsoft dhe instaloje në shishe";

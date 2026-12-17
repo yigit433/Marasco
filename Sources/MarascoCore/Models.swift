@@ -58,6 +58,8 @@ public struct Bottle: Codable, Equatable, Sendable {
     public var graphics: Graphics?
     /// Programlar macOS sandbox'ında mı çalışıyor? Bu ayardan önce oluşturulan şişelerde bulunmaz.
     var isolated: Bool?
+    /// Marasco'nun kurduğu bileşenler.
+    public internal(set) var components: [Component]?
     /// İnternet kapalı mı? Yalnızca yalıtımlı şişelerde uygulanır.
     var offline: Bool?
     /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.

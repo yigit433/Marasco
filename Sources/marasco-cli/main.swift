@@ -29,6 +29,7 @@ func usage() -> String {
         ("bottle snapshots \(bottle)", text("Şişenin anlık görüntülerini listele")),
         ("bottle restore \(bottle) \(snapshot)", text("Şişeyi anlık görüntüdeki hâline döndür")),
         ("bottle delete-snapshot \(bottle) \(snapshot)", text("Anlık görüntüyü sil")),
+        ("bottle install \(bottle) vcredist|directx|dotnet48", text("Microsoft'un çalışma kitaplığını indir ve şişeye kur")),
         ("bottle report \(bottle) [\(text("<dosya>"))]", text("Sorun raporu oluştur; kişisel bilgiler silinir")),
         ("bottle trash \(bottle)", text("Şişeyi Çöp Sepeti'ne taşı")),
         ("run \(bottle) \(program) [args...]", text("Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır")),
@@ -133,6 +134,14 @@ do {
         guard ["on", "off"].contains(args[3]) else { fail(usage(), code: 64) }
         try cellar.setOnline(args[3] == "on", bottle: cellar.bottle(titled: args[2]).name)
         print(args[3] == "on" ? text("İnternet açıldı: \(args[2])") : text("İnternet kapatıldı: \(args[2])"))
+    case ("bottle", "install", 4):
+        guard let component = Component(rawValue: args[3]) else { fail(usage(), code: 64) }
+        let showsProgress = isatty(STDERR_FILENO) == 1
+        try await cellar.installComponent(component, bottle: cellar.bottle(titled: args[2]).name) { value in
+            if showsProgress { FileHandle.standardError.write(Data("\r\(Int(value * 100))%".utf8)) }
+        }
+        if showsProgress { FileHandle.standardError.write(Data("\r".utf8)) }
+        print(text("Kuruldu: \(component.title)"))
     case ("bottle", "report", 3...4):
         let bottle = try cellar.bottle(titled: args[2])
         let date = Date().formatted(.iso8601.year().month().day())

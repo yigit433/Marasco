@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An isolated bottle can be cut off from the internet and the local network with **Allow internet access** or
   `marasco bottle network`
 
+- Components: Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 can be installed from the bottle's
+  **Components** panel or with `marasco bottle install`. The files come from Microsoft and are checked with SHA-256; the bottle
+  is restored if an installation fails
+
 - Problem reports: **Run with Log** records Wine's errors, and **Create Problem Report…** or `marasco bottle report`
   writes the bottle's settings and recent logs to a text file without the user name, e-mail addresses or access tokens
 

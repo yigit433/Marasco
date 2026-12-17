@@ -46,6 +46,8 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
   goes through Vulkan, can be added. You choose per bottle.
 - **Snapshots:** Save a bottle before an installation or update and return to it in one step. They are APFS clones, so
   they take almost no time or space until the bottle changes.
+- **Components:** Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 install in one click from the bottle's
+  **Components** panel. The files come from Microsoft and are checked against digests in the code.
 - **Problem reports:** **Run with Log** records Wine's errors, and **Create Problem Report…** puts the bottle's settings
   and recent logs into one text file. Your user name, e-mail addresses and access tokens are removed.
 - **App and command line:** Both use the same core.
@@ -162,6 +164,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle snapshots <bottle>` | Lists the bottle's snapshots |
 | `bottle restore <bottle> <snapshot>` | Returns the bottle to a snapshot; the snapshot is kept |
 | `bottle delete-snapshot <bottle> <snapshot>` | Deletes a snapshot |
+| `bottle install <bottle> vcredist\|directx\|dotnet48` | Downloads a Microsoft runtime and installs it in the bottle |
 | `bottle report <bottle> [file]` | Writes a problem report; personal data is removed |
 | `bottle trash <name>` | Moves the bottle to the Trash |
 | `run <bottle> <program> [args…]` | Runs a program or installer; for `.msi` and `.msp`, extra options go to `msiexec` (e.g. `/qn`) |

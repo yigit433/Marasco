@@ -257,3 +257,13 @@
 "Sorun Raporu Oluştur…" = "Crear informe de problema…";
 "Sorun raporu oluştur; kişisel bilgiler silinir" = "Crear un informe de problema; se eliminan los datos personales";
 "Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Registra los errores de Wine; el informe de problema los incluye";
+"%@ indirilir" = "Descarga %@";
+"%@ kurulsun mu?" = "¿Instalar %@?";
+"%@ kuruluyor…" = "Instalando %@…";
+"Bileşen kurulamadı: %@ (%d)" = "No se pudo instalar el componente: %@ (%d)";
+"Bir program “MSVCP140.dll bulunamadı”, “d3dx9_43.dll eksik” ya da “.NET Framework gerekli” derse ilgili bileşeni kur. Dosyalar Microsoft'tan indirilir." = "Si un programa dice «No se encontró MSVCP140.dll», «Falta d3dx9_43.dll» o «Se necesita .NET Framework», instala el componente correspondiente. Los archivos se descargan de Microsoft.";
+"Kur" = "Instalar";
+"Kuruldu" = "Instalado";
+"Kuruldu: %@" = "Instalado: %@";
+"Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Se descargan %@ de Microsoft. Antes se guarda una instantánea de la botella; si la instalación falla, la botella vuelve a como estaba. Los programas abiertos en esta botella se cierran.";
+"Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Descargar una biblioteca de Microsoft e instalarla en la botella";
