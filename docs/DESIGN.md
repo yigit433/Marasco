@@ -35,6 +35,8 @@ deprecated, but there is no other way to apply custom rules to a program that is
 - Only the engine's own files can be executed, and `open`, Apple events and launchd jobs are blocked. They would start
   programs outside the sandbox.
 - Creating a bottle runs `wineboot` outside the sandbox, since only Wine's own code runs then. Its `wineserver` is stopped afterwards.
+- While isolation is off, Wine adds the Mac's mounted disks as drives, each with a device link such as `d::`. Turning
+  isolation on removes them and keeps only the folders that the user shared, which have no device link.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
 Renaming a bottle only changes the name that is shown. Its folder keeps the first name, because packaged apps and programs

@@ -18,6 +18,7 @@ public struct WinePrefix {
     /// `shares`, kullanıcının paylaştığı klasörlerdir; bunlar açık kalır.
     func closeMacAccess(wineRoot: URL, shares: [String: String] = [:]) throws {
         for letter in try drives().keys { try fm.removeItem(at: device(letter)) }
+        for letter in try diskLetters() { try fm.removeItem(at: devices.appending(path: "\(letter)::")) }
         try fm.createSymbolicLink(at: device("z"), withDestinationURL: wineRoot)
         for (letter, path) in shares where letter != "z" {
             try fm.createSymbolicLink(atPath: device(letter).path, withDestinationPath: path)
@@ -45,6 +46,21 @@ public struct WinePrefix {
             result[String(name.prefix(1))] = try fm.destinationOfSymbolicLink(atPath: devices.appending(path: name).path)
         }
         return result
+    }
+
+    /// Kullanıcının paylaştığı klasörler. Z: ve Wine'ın kendi bağladığı Mac diskleri bunlara girmez.
+    public func shares() throws -> [String: String] {
+        let disks = Set(try diskLetters())
+        return try drives().filter { $0.key != "z" && !disks.contains($0.key) }
+    }
+
+    /// Yalıtım kapalıyken Wine, Mac'e takılı diskleri sürücü olarak ekler ve yanına "d::" gibi bir aygıt bağlantısı
+    /// koyar. Kullanıcının paylaştığı klasörlerde bu bağlantı yoktur.
+    private func diskLetters() throws -> [String] {
+        guard fm.fileExists(atPath: devices.path) else { return [] }
+        return try fm.contentsOfDirectory(atPath: devices.path)
+            .filter { $0.count == 3 && $0.hasSuffix("::") && $0.lowercased() != "c::" }
+            .map { String($0.prefix(1)) }
     }
 
     /// Klasörü boştaki ilk sürücü harfiyle paylaşır ve harfi döndürür.

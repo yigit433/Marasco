@@ -227,15 +227,16 @@ public struct Cellar {
         }
         do {
             let drives = try WinePrefix(prefix).drives()
+            let shares = try WinePrefix(prefix).shares()
             // Eski ayarla oluşturulan şişe bütün diski görür; motor değişirken bu ayara dokunma.
             let isClosed = drives["z"] != "/"
             // Yeni motor Mono'yu z: üzerinden bulur, bu yüzden güncellemeden önce de gerekir.
-            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
+            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: shares) }
             bottle.engine = engineName
             try run(command(program: "wineboot", arguments: ["--update"], bottle: bottle, backend: backend,
                             baseEnvironment: ProcessInfo.processInfo.environment))
             // Güncelleme, kullanıcı klasörlerini yeniden Mac'e bağlayabilir.
-            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: drives) }
+            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: shares) }
             if let graphics = bottle.graphics {
                 let files = self.files(of: graphics, backend: backend)
                 try backend.installGraphics(graphics, files: files, prefix: prefix)
@@ -290,7 +291,7 @@ public struct Cellar {
         try stop(backend, prefix: prefix(of: bottle))
         if isolated {
             // Eski ayarla oluşturulan şişe bütün diski paylaşır; o bağlantı kalırsa yalıtımın anlamı olmaz.
-            let shares = try WinePrefix(prefix(of: bottle)).drives().filter { $0.key != "z" && $0.value != "/" }
+            let shares = try WinePrefix(prefix(of: bottle)).shares().filter { $0.value != "/" }
             try backend.closeMacAccess(prefix: prefix(of: bottle), shares: shares)
         }
         bottle.isolated = isolated

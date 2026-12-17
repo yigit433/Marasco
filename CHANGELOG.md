@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - A bottle's program list and shared folders now update when the bottle is changed outside the app, for example with
   `marasco`
+- Turning isolation on kept the Mac disks that Wine had added while it was off as shared folders. Only the folders that
+  you shared are kept now
 
 ## [0.4.0] - 2026-12-13
 ### Added

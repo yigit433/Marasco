@@ -110,6 +110,25 @@ final class CellarTests {
         #expect(try fm.contentsOfDirectory(atPath: url.deletingLastPathComponent().path).sorted() == ["bottle.json", "prefix"])
     }
 
+    @Test func isolationKeepsOnlyUserShares() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "motor")
+        let bottle = try cellar.createBottle(named: "b", engine: "motor")
+        try cellar.setIsolated(false, bottle: "b")
+        let url = cellar.prefix(of: bottle), prefix = WinePrefix(url)
+        let shared = temp.appending(path: "ortak")
+        try fm.createDirectory(at: shared, withIntermediateDirectories: true)
+        try prefix.share(shared)
+        // Yalıtım kapalıyken Wine'ın bağladığı bir Mac diski.
+        try fm.createSymbolicLink(atPath: url.path + "/dosdevices/e:", withDestinationPath: "/Volumes/Disk")
+        try fm.createSymbolicLink(atPath: url.path + "/dosdevices/e::", withDestinationPath: "/dev/rdisk9s1")
+        #expect(try prefix.shares() == ["d": shared.standardizedFileURL.path])
+
+        try cellar.setIsolated(true, bottle: "b")
+        #expect(try prefix.drives().filter { $0.key != "z" } == ["d": shared.standardizedFileURL.path])
+        #expect((try? fm.destinationOfSymbolicLink(atPath: url.path + "/dosdevices/e::")) == nil)
+    }
+
     @Test func restoresBottleWhenSwitchingFails() throws {
         try cellar.addEngine(from: fakeEngine(), name: "eski")
         try cellar.addEngine(from: fakeEngine(exitCode: 3), name: "bozuk")
