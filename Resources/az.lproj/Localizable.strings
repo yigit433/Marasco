@@ -265,12 +265,12 @@
 "Kur" = "Quraşdır";
 "Kuruldu" = "Quraşdırılıb";
 "Kuruldu: %@" = "Quraşdırıldı: %@";
-"Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Microsoft-dan %@ endirilir. Əvvəlcə butulkanın anlıq şəkli saxlanılır; quraşdırma alınmasa, butulka əvvəlki halına qayıdır. Bu butulkadakı açıq proqramlar bağlanır.";
-"Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Microsoft-un iş kitabxanasını endir və butulkaya quraşdır";
+"Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Microsoft-dan %@ endirilir. Əvvəlcə şüşənin anlıq şəkli saxlanılır; quraşdırma alınmasa, şüşə əvvəlki halına qayıdır. Bu şüşədəki açıq proqramlar bağlanır.";
+"Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Microsoft-un iş kitabxanasını endir və şüşəyə quraşdır";
 "Boş" = "Boş";
 "İçinde" = "İçində";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Quraşdırma faylı endirilir və səssiz quraşdırılır. İlk açılışda başladıcı özünü yeniləyir; bu bir neçə dəqiqə çəkə bilər.";
-"Steam'i kurulu getiren şişe oluştur" = "Steam quraşdırılmış butulka yarat";
+"Steam'i kurulu getiren şişe oluştur" = "Steam quraşdırılmış şüşə yarat";
 "Çalışma kitaplıkları" = "İş kitabxanaları";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Metal-ın kadr sürəti göstəricisini aç və ya bağla";
 "Performans göstergesi açıldı: %@" = "Performans göstəricisi açıldı: %@";
@@ -279,8 +279,8 @@
 "Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Kadr sürətini və kadr müddətlərini pəncərənin küncündə göstərir. Yalnız DXMT və ya DXVK ilə çəkən oyunlarda görünür; proqram yenidən açılanda qüvvəyə minir.";
 "Klavye" = "Klaviatura";
 "⌘ tuşu Ctrl gibi çalışsın" = "⌘ düyməsi Ctrl kimi işləsin";
-"⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır." = "⌘C kopyalayır, ⌘V yapışdırır, ⌘S saxlayır. Dəyişdirəndə bu butulkadakı açıq proqramlar bağlanır.";
-"Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır." = "Windows qısayolları Ctrl ilə işləyir; ⌘ Mac-də qalır. Dəyişdirəndə bu butulkadakı açıq proqramlar bağlanır.";
+"⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır." = "⌘C kopyalayır, ⌘V yapışdırır, ⌘S saxlayır. Dəyişdirəndə bu şüşədəki açıq proqramlar bağlanır.";
+"Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır." = "Windows qısayolları Ctrl ilə işləyir; ⌘ Mac-də qalır. Dəyişdirəndə bu şüşədəki açıq proqramlar bağlanır.";
 "Klavye ayarı değiştiriliyor…" = "Klaviatura ayarı dəyişdirilir…";
 "⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın" = "⌘ Windows proqramlarında Ctrl kimi işləsin və ya Mac-dəki kimi qalsın";
 "⌘ artık Ctrl gibi çalışıyor: %@" = "⌘ artıq Ctrl kimi işləyir: %@";
