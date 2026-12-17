@@ -309,6 +309,13 @@ public struct Cellar {
         try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
+    /// Metal'in kare hızı göstergesini açar ya da kapatır; programların bir sonraki açılışında geçerli olur.
+    public func setHUD(_ shown: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        bottle.hud = shown ? true : nil
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
     /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
     public func listedPrograms(of bottle: Bottle) -> [ListedProgram] {
         let drive = prefix(of: bottle).appending(path: "drive_c", directoryHint: .isDirectory)

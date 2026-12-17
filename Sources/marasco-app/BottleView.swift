@@ -238,7 +238,16 @@ struct BottleView: View {
                 ForEach(availableGraphics, id: \.self) { Text($0.title).tag(Graphics?.some($0)) }
             }
             .disabled(store.busy != nil || !running.isEmpty)
+            Toggle("Performans göstergesi", isOn: hud)
+                .help("Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur.")
             Text(graphicsNote).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var hud: Binding<Bool> {
+        Binding { bottle.showsHUD } set: { shown in
+            store.attempt { try store.cellar.setHUD(shown, bottle: bottle.name) }
+            store.reload()
         }
     }
 

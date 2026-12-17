@@ -62,6 +62,8 @@ public struct Bottle: Codable, Equatable, Sendable {
     public internal(set) var components: [Component]?
     /// İnternet kapalı mı? Yalnızca yalıtımlı şişelerde uygulanır.
     var offline: Bool?
+    /// Metal'in kare hızı göstergesi açık mı?
+    var hud: Bool?
     /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.
     /// Eski şişelerde bulunmaz.
     var programs: [String]?
@@ -71,6 +73,7 @@ public struct Bottle: Codable, Equatable, Sendable {
     public var displayName: String { title ?? name }
     public var isIsolated: Bool { isolated ?? false }
     public var isOffline: Bool { isIsolated && offline == true }
+    public var showsHUD: Bool { hud == true }
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name

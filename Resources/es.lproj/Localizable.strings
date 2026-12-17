@@ -272,3 +272,8 @@
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "El instalador se descarga y se ejecuta sin preguntas. En el primer inicio el lanzador se actualiza solo, lo que puede tardar unos minutos.";
 "Steam'i kurulu getiren şişe oluştur" = "Crear una botella con Steam instalado";
 "Çalışma kitaplıkları" = "Bibliotecas de ejecución";
+"Metal'in kare hızı göstergesini aç ya da kapat" = "Activar o desactivar el indicador de fotogramas de Metal";
+"Performans göstergesi açıldı: %@" = "Indicador de rendimiento activado: %@";
+"Performans göstergesi kapatıldı: %@" = "Indicador de rendimiento desactivado: %@";
+"Performans göstergesi" = "Indicador de rendimiento";
+"Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Muestra los fotogramas por segundo y sus tiempos en una esquina de la ventana. Solo aparece en juegos que dibujan con DXMT o DXVK y se aplica al volver a abrir el programa.";

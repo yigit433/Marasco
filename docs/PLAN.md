@@ -20,7 +20,7 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
 7. [x] **Launcher presets** (`core`, `cli`, `app`): creates a bottle for Steam, Epic Games or GOG Galaxy with known
    working settings and the components it needs. For Epic, the launcher that works in Wine is kept.
    Done for Steam; Epic and GOG Galaxy did not work yet and moved to items 13 and 14.
-8. [ ] **Performance overlay** (`core`, `cli`, `app`): turns Metal's frame rate overlay on per bottle.
+8. [x] **Performance overlay** (`core`, `cli`, `app`): turns Metal's frame rate overlay on per bottle.
 9. [ ] **Keyboard** (`core`, `cli`, `app`): lets ⌘ work like Ctrl in a bottle (Wine's Mac driver options).
 10. [ ] **Library view** (`app`): shows a bottle's programs as a grid of their icons, next to the list.
 

@@ -272,3 +272,8 @@
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Instaluesi shkarkohet dhe ekzekutohet në heshtje. Në nisjen e parë lëshuesi përditësohet vetë; kjo mund të zgjasë disa minuta.";
 "Steam'i kurulu getiren şişe oluştur" = "Krijo një shishe me Steam të instaluar";
 "Çalışma kitaplıkları" = "Libraritë e ekzekutimit";
+"Metal'in kare hızı göstergesini aç ya da kapat" = "Ndiz ose fik treguesin e kuadrove të Metal";
+"Performans göstergesi açıldı: %@" = "Treguesi i performancës u ndez: %@";
+"Performans göstergesi kapatıldı: %@" = "Treguesi i performancës u fik: %@";
+"Performans göstergesi" = "Treguesi i performancës";
+"Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Shfaq shpejtësinë dhe kohët e kuadrove në cep të dritares. Shfaqet vetëm në lojërat që vizatojnë me DXMT ose DXVK dhe vlen kur programi hapet përsëri.";

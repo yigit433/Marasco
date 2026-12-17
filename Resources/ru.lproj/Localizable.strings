@@ -272,3 +272,8 @@
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Установщик загружается и запускается без вопросов. При первом запуске лаунчер обновляется сам, это может занять несколько минут.";
 "Steam'i kurulu getiren şişe oluştur" = "Создать бутылку с установленным Steam";
 "Çalışma kitaplıkları" = "Библиотеки среды выполнения";
+"Metal'in kare hızı göstergesini aç ya da kapat" = "Включить или выключить счётчик кадров Metal";
+"Performans göstergesi açıldı: %@" = "Счётчик производительности включён: %@";
+"Performans göstergesi kapatıldı: %@" = "Счётчик производительности выключен: %@";
+"Performans göstergesi" = "Счётчик производительности";
+"Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Показывает частоту и время кадров в углу окна. Появляется только в играх, которые рисуют через DXMT или DXVK, и действует после повторного запуска программы.";

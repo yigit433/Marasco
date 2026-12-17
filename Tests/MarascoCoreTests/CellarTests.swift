@@ -434,6 +434,21 @@ final class CellarTests {
         #expect(builtin.workingDirectory == nil)
     }
 
+    @Test func showsTheMetalHUDOnlyWhenAsked() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "b", engine: "test")
+        func hud() throws -> String? {
+            try cellar.invocation(program: "winecfg", arguments: [], bottleName: "b", baseEnvironment: [:])
+                .environment["MTL_HUD_ENABLED"]
+        }
+        #expect(try hud() == nil)
+        try cellar.setHUD(true, bottle: "b")
+        #expect(try hud() == "1")
+        try cellar.setHUD(false, bottle: "b")
+        #expect(try hud() == nil)
+        #expect(try cellar.bottle(named: "b").hud == nil)
+    }
+
     @Test func opensInstallerPackagesWithMsiexec() throws {
         let folder = temp.appending(path: "Kurulum ığ")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

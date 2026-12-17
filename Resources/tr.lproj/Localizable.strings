@@ -272,3 +272,8 @@
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir.";
 "Steam'i kurulu getiren şişe oluştur" = "Steam'i kurulu getiren şişe oluştur";
 "Çalışma kitaplıkları" = "Çalışma kitaplıkları";
+"Metal'in kare hızı göstergesini aç ya da kapat" = "Metal'in kare hızı göstergesini aç ya da kapat";
+"Performans göstergesi açıldı: %@" = "Performans göstergesi açıldı: %@";
+"Performans göstergesi kapatıldı: %@" = "Performans göstergesi kapatıldı: %@";
+"Performans göstergesi" = "Performans göstergesi";
+"Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur.";

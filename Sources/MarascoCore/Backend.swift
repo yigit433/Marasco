@@ -76,6 +76,8 @@ public struct WineBackend: Backend {
         // Günlükleri varsayılan olarak kıs; kullanıcı ya da şişe ayarı bunları değiştirebilir.
         if env["WINEDEBUG"] == nil { env["WINEDEBUG"] = "-all" }
         if env["MVK_CONFIG_LOG_LEVEL"] == nil { env["MVK_CONFIG_LOG_LEVEL"] = "1" }  // MoltenVK: yalnızca hatalar
+        // Gösterge yalnızca Metal ile çizen programlarda (DXMT, DXVK) görünür; Wine'ın DirectX'i OpenGL kullanır.
+        if bottle.showsHUD { env["MTL_HUD_ENABLED"] = "1" }
         env.merge(bottle.environment) { _, new in new }
         if let graphics = bottle.graphics {
             // Sonra gelen kazanır; kullanıcının kendi ayarı bizimkini ezebilsin.

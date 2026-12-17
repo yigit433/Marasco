@@ -272,3 +272,8 @@
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "The installer is downloaded and run silently. On first start the launcher updates itself, which can take a few minutes.";
 "Steam'i kurulu getiren şişe oluştur" = "Create a bottle with Steam installed";
 "Çalışma kitaplıkları" = "Runtimes";
+"Metal'in kare hızı göstergesini aç ya da kapat" = "Turn Metal's frame rate overlay on or off";
+"Performans göstergesi açıldı: %@" = "Performance overlay on: %@";
+"Performans göstergesi kapatıldı: %@" = "Performance overlay off: %@";
+"Performans göstergesi" = "Performance overlay";
+"Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Shows the frame rate and frame times in the corner of the window. It appears only in games drawn with DXMT or DXVK, and takes effect when the program is opened again.";

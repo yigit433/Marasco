@@ -46,6 +46,8 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
   goes through Vulkan, can be added. You choose per bottle.
 - **Snapshots:** Save a bottle before an installation or update and return to it in one step. They are APFS clones, so
   they take almost no time or space until the bottle changes.
+- **Performance overlay:** **Performance overlay** in the bottle's graphics panel shows Metal's frame rate and frame times
+  in games drawn with DXMT or DXVK.
 - **Steam ready to use:** a new bottle can come with Steam installed and the settings it needs.
 - **Runtimes:** Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 install in one click from the bottle's
   **Runtimes** panel. The files come from Microsoft and are checked against digests in the code.
@@ -154,6 +156,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `bottle create <name> <engine> steam` | Creates a bottle with Steam installed |
 | `bottle list` | Lists bottles |
 | `bottle graphics <name> dxmt\|dxvk\|wine` | Chooses the DirectX component |
+| `bottle hud <bottle> on\|off` | Turns Metal's frame rate overlay on or off |
 | `bottle isolate <bottle> on\|off` | Closes or opens the programs' access to Mac files |
 | `bottle network <bottle> on\|off` | Turns the internet on or off for an isolated bottle |
 | `bottle share <name> <folder>` | Shares a Mac folder with the bottle |

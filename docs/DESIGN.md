@@ -41,6 +41,11 @@ deprecated, but there is no other way to apply custom rules to a program that is
   denied. The `wineserver` socket stays open. The setting is ignored while isolation is off, since there is no sandbox then.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
+## Performance overlay
+The overlay is Metal's own HUD, turned on with `MTL_HUD_ENABLED=1` when a program starts. It draws only over Metal layers,
+so it appears with DXMT and DXVK (through MoltenVK) and not with Wine's DirectX, which draws with OpenGL. A variable in
+the bottle's own environment wins over the setting.
+
 ## Presets
 A preset creates a bottle with a launcher installed. Only launchers tried with Marasco's engine are offered. Steam's
 installer is downloaded before the bottle is created and checked against its digest; Valve serves the newest file at a fixed

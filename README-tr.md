@@ -44,6 +44,8 @@ kendi kodunun tamamı bu depodadır.
   üzerinden çalışan DXVK de eklenebilir. Seçim şişe başına yapılır.
 - **Anlık görüntüler:** Bir kurulumdan ya da güncellemeden önce şişeyi kaydedip tek adımda geri dönebilirsin. APFS
   kopyası oldukları için şişe değişene kadar neredeyse hiç zaman ve yer harcamazlar.
+- **Performans göstergesi:** Şişenin grafik bölümündeki **Performans göstergesi**, DXMT ya da DXVK ile çizen oyunlarda
+  Metal'in kare hızını ve kare sürelerini gösterir.
 - **Hazır Steam:** yeni bir şişe, Steam kurulu ve gereken ayarlarıyla gelebilir.
 - **Çalışma kitaplıkları:** Visual C++ 2015–2022, DirectX (June 2010) ve .NET Framework 4.8, şişenin **Çalışma kitaplıkları** bölümünden tek
   tıkla kurulur. Dosyalar Microsoft'tan indirilir ve kodda yazan özetlerle doğrulanır.
@@ -149,6 +151,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `bottle create <ad> <motor> steam` | Steam'i kurulu getiren şişe oluşturur |
 | `bottle list` | Şişeleri listeler |
 | `bottle graphics <ad> dxmt\|dxvk\|wine` | DirectX bileşenini seçer |
+| `bottle hud <şişe> on\|off` | Metal'in kare hızı göstergesini açar ya da kapatır |
 | `bottle isolate <şişe> on\|off` | Programların Mac dosyalarına erişimini kapatır ya da açar |
 | `bottle network <şişe> on\|off` | Yalıtımlı şişenin internetini açar ya da kapatır |
 | `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
