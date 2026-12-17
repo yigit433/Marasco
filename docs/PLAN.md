@@ -22,7 +22,8 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
    Done for Steam; Epic and GOG Galaxy did not work yet and moved to items 13 and 14.
 8. [x] **Performance overlay** (`core`, `cli`, `app`): turns Metal's frame rate overlay on per bottle.
 9. [x] **Keyboard** (`core`, `cli`, `app`): lets ⌘ work like Ctrl in a bottle (Wine's Mac driver options).
-10. [ ] **Library view** (`app`): shows a bottle's programs as a grid of their icons, next to the list.
+10. [x] **Library view** (`app`): shows a bottle's programs as a grid of their icons, next to the list. The bottle
+    already showed a grid of cards, so the library gathers the programs of every bottle instead.
 
 ## To investigate
 11. [ ] **First start after switching engines**: the Epic Games Launcher showed no window the first time after a

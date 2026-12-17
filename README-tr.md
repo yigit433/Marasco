@@ -44,6 +44,7 @@ kendi kodunun tamamı bu depodadır.
   üzerinden çalışan DXVK de eklenebilir. Seçim şişe başına yapılır.
 - **Anlık görüntüler:** Bir kurulumdan ya da güncellemeden önce şişeyi kaydedip tek adımda geri dönebilirsin. APFS
   kopyası oldukları için şişe değişene kadar neredeyse hiç zaman ve yer harcamazlar.
+- **Kitaplık:** Kenar çubuğundaki **Kitaplık**, bütün şişelerin listedeki programlarını aranabilir tek bir ızgarada toplar.
 - **Klavye:** Şişenin klavye bölümündeki **⌘ tuşu Ctrl gibi çalışsın**, ⌘C, ⌘V gibi kısayolları Windows programlarında
   çalıştırır.
 - **Performans göstergesi:** Şişenin grafik bölümündeki **Performans göstergesi**, DXMT ya da DXVK ile çizen oyunlarda

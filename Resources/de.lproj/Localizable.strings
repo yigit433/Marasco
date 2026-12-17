@@ -285,3 +285,9 @@
 "⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın" = "⌘ in Windows-Programmen als Strg nutzen oder wie am Mac belassen";
 "⌘ artık Ctrl gibi çalışıyor: %@" = "⌘ funktioniert jetzt als Strg: %@";
 "⌘ artık Mac'teki gibi çalışıyor: %@" = "⌘ funktioniert jetzt wie am Mac: %@";
+"Aramaya uyan program yok." = "Kein Programm passt zur Suche.";
+"Kitaplık" = "Bibliothek";
+"Program ara" = "Programme suchen";
+"Çift tıklayınca açılır" = "Zum Öffnen doppelklicken";
+"Şişelerin listesine eklediğin programlar burada toplanır." = "Programme, die du den Listen deiner Flaschen hinzufügst, werden hier gesammelt.";
+"Şişeyi Göster" = "Flasche zeigen";

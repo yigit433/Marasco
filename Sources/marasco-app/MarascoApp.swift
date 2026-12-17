@@ -29,6 +29,9 @@ struct MarascoApp: App {
     }
 }
 
+/// Kenar çubuğunda kitaplığın seçimi. Şişe adları nokta ile başlayamaz, karışmaz.
+let librarySelection = ".library"
+
 struct ContentView: View {
     @EnvironmentObject private var store: Store
     @State private var selection: String?
@@ -42,6 +45,9 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
+                if !store.bottles.isEmpty {
+                    Label("Kitaplık", systemImage: "square.grid.2x2").tag(librarySelection)
+                }
                 if !store.bottles.isEmpty {
                     Section("Şişeler") {
                         ForEach(store.bottles, id: \.name) { bottle in
@@ -147,6 +153,8 @@ struct ContentView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Elimde Wine var…") { showsComponents = true }.buttonStyle(.link)
             }
+        } else if selection == librarySelection, !store.bottles.isEmpty {
+            LibraryView { selection = $0 }
         } else if let bottle = store.bottles.first(where: { $0.name == selection }) {
             BottleView(bottle: bottle) { rename(bottle) } trash: { trashing = bottle }.id(bottle.name)
         } else {

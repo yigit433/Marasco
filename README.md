@@ -46,6 +46,7 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
   goes through Vulkan, can be added. You choose per bottle.
 - **Snapshots:** Save a bottle before an installation or update and return to it in one step. They are APFS clones, so
   they take almost no time or space until the bottle changes.
+- **Library:** **Library** in the sidebar gathers the listed programs of every bottle in one searchable grid.
 - **Keyboard:** **Use ⌘ as Ctrl** in the bottle's keyboard panel makes ⌘C, ⌘V and other shortcuts work in Windows programs.
 - **Performance overlay:** **Performance overlay** in the bottle's graphics panel shows Metal's frame rate and frame times
   in games drawn with DXMT or DXVK.

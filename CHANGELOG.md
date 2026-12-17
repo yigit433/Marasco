@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An isolated bottle can be cut off from the internet and the local network with **Allow internet access** or
   `marasco bottle network`
 
+- **Library** in the sidebar shows the listed programs of every bottle in one grid; double-click one to open it
+
 - **Use ⌘ as Ctrl** makes ⌘C, ⌘V and other shortcuts work in a bottle's Windows programs, also with
   `marasco bottle command-key`
 
