@@ -267,3 +267,7 @@
 "Kuruldu: %@" = "Quraşdırıldı: %@";
 "Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Microsoft-dan %@ endirilir. Əvvəlcə butulkanın anlıq şəkli saxlanılır; quraşdırma alınmasa, butulka əvvəlki halına qayıdır. Bu butulkadakı açıq proqramlar bağlanır.";
 "Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Microsoft-un iş kitabxanasını endir və butulkaya quraşdır";
+"Boş" = "Boş";
+"İçinde" = "İçində";
+"Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Quraşdırma faylı endirilir və səssiz quraşdırılır. İlk açılışda başladıcı özünü yeniləyir; bu bir neçə dəqiqə çəkə bilər.";
+"Steam'i kurulu getiren şişe oluştur" = "Steam quraşdırılmış butulka yarat";

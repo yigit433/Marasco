@@ -8,6 +8,7 @@ struct NewBottleView: View {
 
     @State private var name = ""
     @State private var engine = ""
+    @State private var preset: Preset?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,7 +33,13 @@ struct NewBottleView: View {
             Picker("Wine motoru", selection: $engine) {
                 ForEach(store.engines, id: \.name) { Text($0.name).tag($0.name) }
             }
-            Text("Oluşturma 20 saniye kadar sürebilir. Mac klasörlerin şişeye bağlanmaz.")
+            Picker("İçinde", selection: $preset) {
+                Text("Boş").tag(Preset?.none)
+                ForEach(Preset.allCases, id: \.self) { Text(verbatim: $0.title).tag(Preset?.some($0)) }
+            }
+            Text(preset == nil
+                 ? "Oluşturma 20 saniye kadar sürebilir. Mac klasörlerin şişeye bağlanmaz."
+                 : "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir.")
                 .font(.callout).foregroundStyle(.secondary)
         }
         .formStyle(.grouped)
@@ -44,6 +51,10 @@ struct NewBottleView: View {
     private func create() {
         let name = trimmed, engine = engine
         dismiss()
+        if let preset {
+            Task { if let bottle = await store.create(name, engine: engine, preset: preset) { created(bottle) } }
+            return
+        }
         Task {
             if await store.perform("“\(name)” oluşturuluyor…", { try $0.createBottle(named: name, engine: engine) }),
                let bottle = store.bottles.first(where: { $0.displayName == name }) {

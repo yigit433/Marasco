@@ -46,6 +46,7 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
   goes through Vulkan, can be added. You choose per bottle.
 - **Snapshots:** Save a bottle before an installation or update and return to it in one step. They are APFS clones, so
   they take almost no time or space until the bottle changes.
+- **Steam ready to use:** a new bottle can come with Steam installed and the settings it needs.
 - **Components:** Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 install in one click from the bottle's
   **Components** panel. The files come from Microsoft and are checked against digests in the code.
 - **Problem reports:** **Run with Log** records Wine's errors, and **Create Problem Report…** puts the bottle's settings
@@ -150,6 +151,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `engine list` | Lists engines |
 | `graphics add dxvk <folder\|archive>` | Adds DXVK |
 | `bottle create <name> <engine>` | Creates a bottle |
+| `bottle create <name> <engine> steam` | Creates a bottle with Steam installed |
 | `bottle list` | Lists bottles |
 | `bottle graphics <name> dxmt\|dxvk\|wine` | Chooses the DirectX component |
 | `bottle isolate <bottle> on\|off` | Closes or opens the programs' access to Mac files |

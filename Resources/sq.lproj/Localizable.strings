@@ -267,3 +267,7 @@
 "Kuruldu: %@" = "U instalua: %@";
 "Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Shkarkohen %@ nga Microsoft. Më parë ruhet një fotografi e shishes; nëse instalimi dështon, shishja kthehet si ishte. Programet e hapura në këtë shishe mbyllen.";
 "Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Shkarko një librari Microsoft dhe instaloje në shishe";
+"Boş" = "Bosh";
+"İçinde" = "Përmban";
+"Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Instaluesi shkarkohet dhe ekzekutohet në heshtje. Në nisjen e parë lëshuesi përditësohet vetë; kjo mund të zgjasë disa minuta.";
+"Steam'i kurulu getiren şişe oluştur" = "Krijo një shishe me Steam të instaluar";

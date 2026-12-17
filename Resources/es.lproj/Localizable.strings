@@ -267,3 +267,7 @@
 "Kuruldu: %@" = "Instalado: %@";
 "Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Se descargan %@ de Microsoft. Antes se guarda una instantánea de la botella; si la instalación falla, la botella vuelve a como estaba. Los programas abiertos en esta botella se cierran.";
 "Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Descargar una biblioteca de Microsoft e instalarla en la botella";
+"Boş" = "Vacía";
+"İçinde" = "Incluye";
+"Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "El instalador se descarga y se ejecuta sin preguntas. En el primer inicio el lanzador se actualiza solo, lo que puede tardar unos minutos.";
+"Steam'i kurulu getiren şişe oluştur" = "Crear una botella con Steam instalado";

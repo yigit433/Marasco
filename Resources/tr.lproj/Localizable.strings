@@ -267,3 +267,7 @@
 "Kuruldu: %@" = "Kuruldu: %@";
 "Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır.";
 "Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Microsoft'un çalışma kitaplığını indir ve şişeye kur";
+"Boş" = "Boş";
+"İçinde" = "İçinde";
+"Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir.";
+"Steam'i kurulu getiren şişe oluştur" = "Steam'i kurulu getiren şişe oluştur";

@@ -267,3 +267,7 @@
 "Kuruldu: %@" = "Установлено: %@";
 "Microsoft'tan %@ indirilir. Kurulumdan önce şişenin anlık görüntüsü alınır; kurulum yarıda kalırsa şişe eski hâline döner. Bu şişedeki açık programlar kapatılır." = "С сайта Microsoft будет загружено %@. Сначала сохраняется снимок бутылки; если установка не удастся, бутылка вернётся в прежнее состояние. Открытые программы этой бутылки будут закрыты.";
 "Microsoft'un çalışma kitaplığını indir ve şişeye kur" = "Загрузить библиотеку Microsoft и установить её в бутылку";
+"Boş" = "Пустая";
+"İçinde" = "Содержит";
+"Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Установщик загружается и запускается без вопросов. При первом запуске лаунчер обновляется сам, это может занять несколько минут.";
+"Steam'i kurulu getiren şişe oluştur" = "Создать бутылку с установленным Steam";

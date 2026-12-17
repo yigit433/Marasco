@@ -15,6 +15,7 @@ func usage() -> String {
         ("engine list", text("Motorları listele")),
         ("graphics add dxvk \(source)", text("DXVK'yi (DirectX 10/11 → Vulkan) ekle")),
         ("bottle create \(name) \(engine)", text("Yeni şişe oluştur")),
+        ("bottle create \(name) \(engine) steam", text("Steam'i kurulu getiren şişe oluştur")),
         ("bottle list", text("Şişeleri listele")),
         ("bottle rename \(bottle) \(name)", text("Şişeyi yeniden adlandır")),
         ("bottle import \(bottle) \(folder)", text("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")),
@@ -114,6 +115,14 @@ do {
         print(text("Motor eklendi: \(args[2])"))
     case ("bottle", "list", 2):
         for bottle in try cellar.bottles() { print("\(bottle.displayName)\t\(bottle.engine)\t\(bottle.graphics?.rawValue ?? "wine")") }
+    case ("bottle", "create", 5):
+        guard let preset = Preset(rawValue: args[4]) else { fail(usage(), code: 64) }
+        let showsProgress = isatty(STDERR_FILENO) == 1
+        try await cellar.createBottle(named: args[2], engine: args[3], preset: preset) { value in
+            if showsProgress { FileHandle.standardError.write(Data("\r\(Int(value * 100))%".utf8)) }
+        }
+        if showsProgress { FileHandle.standardError.write(Data("\r".utf8)) }
+        print(text("Şişe hazır: \(args[2])"))
     case ("bottle", "create", 4):
         try cellar.createBottle(named: args[2], engine: args[3])
         print(text("Şişe hazır: \(args[2])"))

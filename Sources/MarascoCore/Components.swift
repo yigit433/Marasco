@@ -94,7 +94,7 @@ extension Cellar {
     }
 
     /// Önbellekte doğru dosya varsa onu kullanır.
-    private func fetch(_ downloads: [Download], progress: @escaping @Sendable (Double) -> Void) async throws -> [URL] {
+    func fetch(_ downloads: [Download], progress: @escaping @Sendable (Double) -> Void) async throws -> [URL] {
         try fm.createDirectory(at: componentCache, withIntermediateDirectories: true)
         let total = Double(max(downloads.reduce(0) { $0 + $1.size }, 1))
         var done: Int64 = 0, files: [URL] = []

@@ -88,6 +88,29 @@ final class Store: ObservableObject {
 
     func cancelDownload() { download?.cancel() }
 
+    /// Hazır ayarlı şişe; başarılıysa şişenin klasör adını döndürür.
+    func create(_ name: String, engine: String, preset: Preset) async -> String? {
+        guard busy == nil else { return nil }
+        let root = cellar.root
+        busy = String(localized: "“\(name)” oluşturuluyor…")
+        progress = 0
+        let task = Task.detached {
+            try await Cellar(root: root).createBottle(named: name, engine: engine, preset: preset) { value in
+                Task { @MainActor in if self.progress != nil { self.progress = value < 1 ? value : nil } }
+            }
+        }
+        // İptal düğmesi download'ı iptal eder; bu da asıl işe iletilir.
+        download = Task { try await withTaskCancellationHandler { _ = try await task.value } onCancel: { task.cancel() } }
+        let result = await task.result
+        (busy, progress, download) = (nil, nil, nil)
+        reload()
+        switch result {
+        case .success(let bottle): return bottle.name
+        case .failure(is CancellationError): return nil
+        case .failure(let error): show(error); return nil
+        }
+    }
+
     /// İndirme sürerken ilerleme gösterilir ve iptal edilebilir; kurulum başlayınca iptal etkisizdir.
     func install(_ component: Component, in bottle: Bottle) async {
         guard busy == nil else { return }

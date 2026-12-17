@@ -17,8 +17,9 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
    removes access tokens, e-mail addresses and the user name. `marasco bottle report`.
 6. [x] **Components** (`core`, `cli`, `app`): installs Visual C++ runtimes, DirectX (June 2010) and .NET Framework from
    Microsoft's own addresses, checked with SHA-256. `marasco bottle install <bottle> <component>`.
-7. [ ] **Launcher presets** (`core`, `cli`, `app`): creates a bottle for Steam, Epic Games or GOG Galaxy with known
+7. [x] **Launcher presets** (`core`, `cli`, `app`): creates a bottle for Steam, Epic Games or GOG Galaxy with known
    working settings and the components it needs. For Epic, the launcher that works in Wine is kept.
+   Done for Steam; Epic and GOG Galaxy did not work yet and moved to items 13 and 14.
 8. [ ] **Performance overlay** (`core`, `cli`, `app`): turns Metal's frame rate overlay on per bottle.
 9. [ ] **Keyboard** (`core`, `cli`, `app`): lets ⌘ work like Ctrl in a bottle (Wine's Mac driver options).
 10. [ ] **Library view** (`app`): shows a bottle's programs as a grid of their icons, next to the list.
@@ -28,6 +29,10 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
     bottle moved to another engine; the second start worked. Find the cause and fix it.
 12. [ ] **Console output**: the output of a short console program sometimes does not reach the terminal with
     `marasco run`, while the program ran and wrote its files. Find out where it is lost.
+13. [ ] **Epic Games Launcher preset**: `EpicInstaller-20.3.3.msi` has a versioned address and can be pinned, but it took
+    36 minutes to install, then the launcher updated itself to 20.3.13 and showed no sign-in page in 6 minutes.
+14. [ ] **GOG Galaxy preset**: `setup_galaxy_2.1.13.83.exe` installs silently with `/VERYSILENT`, but `GalaxyClientService`
+    does not start in Wine (error 1053) and Galaxy shows an error window.
 
 ## marasco-wine (separate repository)
 - [ ] CI: the test run stopped during the Direct3D 11 test on GitHub's virtual GPU.

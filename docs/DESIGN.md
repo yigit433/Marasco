@@ -41,6 +41,12 @@ deprecated, but there is no other way to apply custom rules to a program that is
   denied. The `wineserver` socket stays open. The setting is ignored while isolation is off, since there is no sandbox then.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
+## Presets
+A preset creates a bottle with a launcher installed. Only launchers tried with Marasco's engine are offered. Steam's
+installer is downloaded before the bottle is created and checked against its digest; Valve serves the newest file at a fixed
+address, so a new installer stops the preset until the digest is updated. The bottle uses Wine's DirectX: Steam's interface
+did not draw with DXMT. If any step fails, the new bottle is removed.
+
 ## Components
 Installers come from Microsoft's versioned addresses, never from `aka.ms` links, which point to a new file with each
 release; the SHA-256 digests are in `Components.swift` and match winetricks. Downloads are kept in `Cache/Components`. Each
