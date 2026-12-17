@@ -250,3 +250,10 @@
 "İnternet açıldı: %@" = "Internet turned on: %@";
 "İnternet kapatıldı: %@" = "Internet turned off: %@";
 "İnternete erişebilsin" = "Allow internet access";
+"<dosya>" = "<file>";
+"Günlükle Çalıştır" = "Run with Log";
+"Rapor yazıldı: %@" = "Report written: %@";
+"Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at." = "The report contains the bottle's settings and recent logs. Your user name, e-mail addresses and access tokens are removed; still, look through it before you send it.";
+"Sorun Raporu Oluştur…" = "Create Problem Report…";
+"Sorun raporu oluştur; kişisel bilgiler silinir" = "Create a problem report; personal data is removed";
+"Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Records Wine's errors; the problem report includes them";

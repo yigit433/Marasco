@@ -250,3 +250,10 @@
 "İnternet açıldı: %@" = "İnternet açıldı: %@";
 "İnternet kapatıldı: %@" = "İnternet kapatıldı: %@";
 "İnternete erişebilsin" = "İnternete erişebilsin";
+"<dosya>" = "<dosya>";
+"Günlükle Çalıştır" = "Günlükle Çalıştır";
+"Rapor yazıldı: %@" = "Rapor yazıldı: %@";
+"Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at." = "Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at.";
+"Sorun Raporu Oluştur…" = "Sorun Raporu Oluştur…";
+"Sorun raporu oluştur; kişisel bilgiler silinir" = "Sorun raporu oluştur; kişisel bilgiler silinir";
+"Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Wine'ın hatalarını kaydeder; sorun raporu bunları içerir";

@@ -88,20 +88,65 @@ final class Store: ObservableObject {
 
     func cancelDownload() { download?.cancel() }
 
-    func run(_ program: URL, arguments: [String] = [], in bottle: Bottle) {
+    /// `logging` açıksa Wine'ın hataları şişenin Logs klasörüne yazılır; sorun raporu onları da içerir.
+    func run(_ program: URL, arguments: [String] = [], in bottle: Bottle, logging: Bool = false) {
         attempt {
-            let invocation = try cellar.invocation(program: program.path, arguments: arguments, bottleName: bottle.name)
+            var environment = ProcessInfo.processInfo.environment
+            if logging { environment["WINEDEBUG"] = Cellar.loggingDebug }
+            let invocation = try cellar.invocation(program: program.path, arguments: arguments, bottleName: bottle.name,
+                                                   baseEnvironment: environment)
             let entry = Running(bottle: bottle.name, program: program)
             let process = Process()
             process.executableURL = invocation.executable
             process.arguments = invocation.arguments
             process.environment = invocation.environment
             process.currentDirectoryURL = invocation.workingDirectory
+            // Yalıtımlı program dosyaya yazamaz; çıktıyı boru üzerinden Marasco yazar.
+            let log = logging ? try Self.openLog(cellar.logFile(for: program, bottle: bottle.name)) : nil
+            let pipe = logging ? Pipe() : nil
+            if let log, let pipe {
+                process.standardOutput = pipe
+                process.standardError = pipe
+                pipe.fileHandleForReading.readabilityHandler = { handle in
+                    Self.append(handle.availableData, to: log)
+                }
+            }
             process.terminationHandler = { _ in
+                if let log, let reader = pipe?.fileHandleForReading {
+                    reader.readabilityHandler = nil
+                    Self.append((try? reader.readToEnd()) ?? Data(), to: log)
+                    try? log.close()
+                }
                 Task { @MainActor in self.running.removeAll { $0.id == entry.id } }
             }
             try process.run()
             running.append(entry)
+        }
+    }
+
+    /// Çok konuşan bir program diski doldurmasın.
+    nonisolated private static func append(_ data: Data, to log: FileHandle) {
+        guard !data.isEmpty, ((try? log.offset()) ?? 0) < 50_000_000 else { return }
+        try? log.write(contentsOf: data)
+    }
+
+    private static func openLog(_ file: URL) throws -> FileHandle {
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        return try FileHandle(forWritingTo: file)
+    }
+
+    /// Sorun raporunu seçilen yere yazar ve Finder'da gösterir.
+    func saveReport(for bottle: Bottle) {
+        let panel = NSSavePanel()
+        let date = Date().formatted(.iso8601.year().month().day())
+        panel.nameFieldStringValue = "Marasco-\(bottle.displayName)-\(date).txt"
+        panel.message = String(localized: "Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at.")
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        attempt {
+            try cellar.problemReport(bottle: bottle.name, appVersion: version).write(to: file, atomically: true, encoding: .utf8)
+            NSWorkspace.shared.activateFileViewerSelecting([file])
         }
     }
 

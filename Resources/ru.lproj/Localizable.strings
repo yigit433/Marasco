@@ -250,3 +250,10 @@
 "İnternet açıldı: %@" = "Интернет включён: %@";
 "İnternet kapatıldı: %@" = "Интернет отключён: %@";
 "İnternete erişebilsin" = "Разрешить доступ в интернет";
+"<dosya>" = "<файл>";
+"Günlükle Çalıştır" = "Запустить с журналом";
+"Rapor yazıldı: %@" = "Отчёт записан: %@";
+"Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at." = "Отчёт содержит настройки бутылки и последние журналы. Имя пользователя, адреса эл. почты и ключи доступа удаляются; всё же просмотрите его перед отправкой.";
+"Sorun Raporu Oluştur…" = "Создать отчёт о проблеме…";
+"Sorun raporu oluştur; kişisel bilgiler silinir" = "Создать отчёт о проблеме; личные данные удаляются";
+"Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Записывает ошибки Wine; они войдут в отчёт о проблеме";

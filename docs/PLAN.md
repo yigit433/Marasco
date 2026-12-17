@@ -13,7 +13,7 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
    APFS clones, so a snapshot takes almost no time or space. `marasco bottle snapshot|snapshots|restore`.
 4. [x] **Internet switch** (`core`, `cli`, `app`): an isolated bottle can be cut off from the internet with a sandbox
    rule. `marasco bottle network <bottle> on|off`.
-5. [ ] **Problem report** (`core`, `cli`, `app`): collects Marasco's, Wine's and the program's logs into one file and
+5. [x] **Problem report** (`core`, `cli`, `app`): collects Marasco's, Wine's and the program's logs into one file and
    removes access tokens, e-mail addresses and the user name. `marasco bottle report`.
 6. [ ] **Components** (`core`, `cli`, `app`): installs Visual C++ runtimes, DirectX (June 2010) and .NET Framework from
    Microsoft's own addresses, checked with SHA-256. `marasco bottle install <bottle> <component>`.

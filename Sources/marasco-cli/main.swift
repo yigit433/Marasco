@@ -29,6 +29,7 @@ func usage() -> String {
         ("bottle snapshots \(bottle)", text("Şişenin anlık görüntülerini listele")),
         ("bottle restore \(bottle) \(snapshot)", text("Şişeyi anlık görüntüdeki hâline döndür")),
         ("bottle delete-snapshot \(bottle) \(snapshot)", text("Anlık görüntüyü sil")),
+        ("bottle report \(bottle) [\(text("<dosya>"))]", text("Sorun raporu oluştur; kişisel bilgiler silinir")),
         ("bottle trash \(bottle)", text("Şişeyi Çöp Sepeti'ne taşı")),
         ("run \(bottle) \(program) [args...]", text("Programı ya da kurulum dosyasını (.exe, .msi, .msp) çalıştır")),
         ("app create \(name) \(bottle) <exe> [args...]", text("Çift tıklanan .app oluştur (~/Applications)")),
@@ -57,6 +58,14 @@ func replaceProcess(with invocation: Invocation) -> Never {
     let envp = invocation.environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
     execve(invocation.executable.path, argv, envp)
     fail(text("Wine başlatılamadı: \(String(cString: strerror(errno)))"))
+}
+
+/// Araç uygulamanın Contents/Helpers klasöründe durur; sürüm uygulamanınkidir.
+func appVersion() -> String {
+    let info = Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent()
+        .deletingLastPathComponent().appending(path: "Info.plist")
+    let plist = info.flatMap { NSDictionary(contentsOf: $0) }
+    return plist?["CFBundleShortVersionString"] as? String ?? "development"
 }
 
 func doctor(_ cellar: Cellar) throws {
@@ -124,6 +133,12 @@ do {
         guard ["on", "off"].contains(args[3]) else { fail(usage(), code: 64) }
         try cellar.setOnline(args[3] == "on", bottle: cellar.bottle(titled: args[2]).name)
         print(args[3] == "on" ? text("İnternet açıldı: \(args[2])") : text("İnternet kapatıldı: \(args[2])"))
+    case ("bottle", "report", 3...4):
+        let bottle = try cellar.bottle(titled: args[2])
+        let date = Date().formatted(.iso8601.year().month().day())
+        let file = URL(fileURLWithPath: args.count == 4 ? args[3] : "Marasco-\(bottle.displayName)-\(date).txt")
+        try cellar.problemReport(bottle: bottle.name, appVersion: appVersion()).write(to: file, atomically: true, encoding: .utf8)
+        print(text("Rapor yazıldı: \(file.path)"))
     case ("bottle", "import", 4):
         let added = try cellar.addProgramFolder(URL(fileURLWithPath: args[3], isDirectory: true),
                                                 bottle: cellar.bottle(titled: args[2]).name)

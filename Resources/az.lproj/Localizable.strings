@@ -250,3 +250,10 @@
 "İnternet açıldı: %@" = "İnternet açıldı: %@";
 "İnternet kapatıldı: %@" = "İnternet bağlandı: %@";
 "İnternete erişebilsin" = "İnternetə çıxışa icazə ver";
+"<dosya>" = "<fayl>";
+"Günlükle Çalıştır" = "Jurnalla işə sal";
+"Rapor yazıldı: %@" = "Hesabat yazıldı: %@";
+"Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at." = "Hesabatda şüşənin ayarları və son jurnallar var. İstifadəçi adın, e-poçtlar və giriş açarları silinir; yenə də göndərməzdən əvvəl nəzər sal.";
+"Sorun Raporu Oluştur…" = "Problem hesabatı yarat…";
+"Sorun raporu oluştur; kişisel bilgiler silinir" = "Problem hesabatı yarat; şəxsi məlumatlar silinir";
+"Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Wine-ın xətalarını qeyd edir; problem hesabatı onları da əhatə edir";

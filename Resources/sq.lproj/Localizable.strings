@@ -250,3 +250,10 @@
 "İnternet açıldı: %@" = "Interneti u ndez: %@";
 "İnternet kapatıldı: %@" = "Interneti u fik: %@";
 "İnternete erişebilsin" = "Lejo qasjen në internet";
+"<dosya>" = "<skedar>";
+"Günlükle Çalıştır" = "Ekzekuto me regjistër";
+"Rapor yazıldı: %@" = "Raporti u shkrua: %@";
+"Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at." = "Raporti përmban cilësimet e shishes dhe regjistrat e fundit. Emri yt i përdoruesit, adresat e e-postës dhe çelësat e qasjes hiqen; megjithatë, shqyrtoje para se ta dërgosh.";
+"Sorun Raporu Oluştur…" = "Krijo raport problemi…";
+"Sorun raporu oluştur; kişisel bilgiler silinir" = "Krijo një raport problemi; të dhënat personale hiqen";
+"Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Regjistron gabimet e Wine; raporti i problemit i përfshin ato";

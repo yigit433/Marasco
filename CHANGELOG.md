@@ -21,6 +21,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An isolated bottle can be cut off from the internet and the local network with **Allow internet access** or
   `marasco bottle network`
 
+- Problem reports: **Run with Log** records Wine's errors, and **Create Problem Report…** or `marasco bottle report`
+  writes the bottle's settings and recent logs to a text file without the user name, e-mail addresses or access tokens
+
 ### Changed
 - Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
   programs no longer hang with it. Bottles that exist keep their engine until you switch them

@@ -57,6 +57,7 @@ struct BottleView: View {
                 Button("C: Sürücüsünü Finder'da Aç") { NSWorkspace.shared.open(prefix.appending(path: "drive_c")) }
                 Button("Programları Kapat") { stop() }
                 Button("Yeniden Adlandır…") { rename() }
+                Button("Sorun Raporu Oluştur…") { store.saveReport(for: bottle) }
                 Divider()
                 Button("Çöp Sepeti'ne Taşı…", role: .destructive) { trash() }
             }
@@ -188,6 +189,8 @@ struct BottleView: View {
                         ProgramCard(program: program, location: location(of: program.url),
                                     isRunning: running.contains { $0.program == program.url }) {
                             store.run(program.url, arguments: program.arguments, in: bottle)
+                        } runWithLog: {
+                            store.run(program.url, arguments: program.arguments, in: bottle, logging: true)
                         } edit: {
                             editing = program
                         } package: {

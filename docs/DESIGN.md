@@ -41,6 +41,14 @@ deprecated, but there is no other way to apply custom rules to a program that is
   denied. The `wineserver` socket stays open. The setting is ignored while isolation is off, since there is no sandbox then.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
+## Problem reports
+Programs normally run with `WINEDEBUG=-all`. **Run with Log** uses `err+all,warn+seh,+loaddll` and sends the output
+through a pipe to `Logs/<program>.log` next to `prefix`, because an isolated program cannot write to a file outside the
+bottle. A log stops growing at 50 MB. The report adds the newest of these logs and the `.log` and `.txt` files that changed
+in the last day in `AppData`, `ProgramData` and the folders of listed programs inside `C:`. `Redactor` replaces the home
+folder, the user's names, e-mail addresses, tokens and values such as `password=` before the text is written. The report is
+in English for the people who read it.
+
 ## Snapshots
 A snapshot is a copy of the bottle's `prefix`, `bottle.json` and `Icons` in `Snapshots/<id>`, made with `clonefile`. On
 APFS the copy shares the disk blocks until one side changes; other disks get a normal copy. `snapshot.json` is written last,

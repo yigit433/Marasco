@@ -250,3 +250,10 @@
 "İnternet açıldı: %@" = "Internet activado: %@";
 "İnternet kapatıldı: %@" = "Internet desactivado: %@";
 "İnternete erişebilsin" = "Permitir acceso a internet";
+"<dosya>" = "<archivo>";
+"Günlükle Çalıştır" = "Ejecutar con registro";
+"Rapor yazıldı: %@" = "Informe guardado: %@";
+"Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at." = "El informe contiene los ajustes de la botella y los registros recientes. Se eliminan tu nombre de usuario, las direcciones de correo y las claves de acceso; aun así, revísalo antes de enviarlo.";
+"Sorun Raporu Oluştur…" = "Crear informe de problema…";
+"Sorun raporu oluştur; kişisel bilgiler silinir" = "Crear un informe de problema; se eliminan los datos personales";
+"Wine'ın hatalarını kaydeder; sorun raporu bunları içerir" = "Registra los errores de Wine; el informe de problema los incluye";
