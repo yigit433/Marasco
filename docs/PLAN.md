@@ -28,8 +28,10 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
 ## To investigate
 11. [ ] **First start after switching engines**: the Epic Games Launcher showed no window the first time after a
     bottle moved to another engine; the second start worked. Find the cause and fix it.
-12. [ ] **Console output**: the output of a short console program sometimes does not reach the terminal with
+12. [x] **Console output**: the output of a short console program sometimes does not reach the terminal with
     `marasco run`, while the program ran and wrote its files. Find out where it is lost.
+    Could not be reproduced: a console program and the network test printed every time, isolated and not, with the
+    internet off, with another program open in the bottle, through a pipe and through a terminal.
 13. [ ] **Epic Games Launcher preset**: `EpicInstaller-20.3.3.msi` has a versioned address and can be pinned, but it took
     36 minutes to install, then the launcher updated itself to 20.3.13 and showed no sign-in page in 6 minutes.
 14. [ ] **GOG Galaxy preset**: `setup_galaxy_2.1.13.83.exe` installs silently with `/VERYSILENT`, but `GalaxyClientService`
