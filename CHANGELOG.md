@@ -47,6 +47,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `marasco`
 - Turning isolation on kept the Mac disks that Wine had added while it was off as shared folders. Only the folders that
   you shared are kept now
+- After a bottle moved to another engine, the Epic Games Launcher showed no window the first time it was opened. The
+  update started the programs that run at Windows sign-in, so Epic was already running hidden. The update no longer
+  starts them
 
 ## [0.4.0] - 2026-12-13
 ### Added

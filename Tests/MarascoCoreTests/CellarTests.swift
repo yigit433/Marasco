@@ -102,7 +102,8 @@ final class CellarTests {
 
         try cellar.setEngine("yeni", bottle: "b")
         #expect(try cellar.bottle(named: "b").engine == "yeni")
-        #expect(try String(contentsOf: url.appending(path: "log"), encoding: .utf8) == "wineboot --update\n")
+        // --restart olmadan Wine, şişenin "Run" kayıtlarındaki programları da başlatır.
+        #expect(try String(contentsOf: url.appending(path: "log"), encoding: .utf8) == "wineboot --update --restart\n")
         let drives = try prefix.drives()
         #expect(drives["d"] == shared.standardizedFileURL.path)
         #expect(drives["z"]?.contains("/Engines/yeni/") == true)

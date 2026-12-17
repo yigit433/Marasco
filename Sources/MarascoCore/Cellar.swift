@@ -233,8 +233,12 @@ public struct Cellar {
             // Yeni motor Mono'yu z: üzerinden bulur, bu yüzden güncellemeden önce de gerekir.
             if isClosed { try backend.closeMacAccess(prefix: prefix, shares: shares) }
             bottle.engine = engineName
-            try run(command(program: "wineboot", arguments: ["--update"], bottle: bottle, backend: backend,
+            // --restart olmadan güncelleme, Windows'taki oturum açılışı gibi "Run" kayıtlarını da çalıştırır. Epic Games
+            // Launcher orada kendini gizli başlatır; sonra açılan Epic de pencere göstermeden o kopyaya devreder.
+            try run(command(program: "wineboot", arguments: ["--update", "--restart"], bottle: bottle, backend: backend,
                             baseEnvironment: ProcessInfo.processInfo.environment))
+            // Güncellemenin başlattığı bir şey kalırsa ilk program ona bağlanmasın.
+            try stop(backend, prefix: prefix)
             // Güncelleme, kullanıcı klasörlerini yeniden Mac'e bağlayabilir.
             if isClosed { try backend.closeMacAccess(prefix: prefix, shares: shares) }
             if let graphics = bottle.graphics {

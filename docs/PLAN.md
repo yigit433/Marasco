@@ -26,8 +26,11 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
     already showed a grid of cards, so the library gathers the programs of every bottle instead.
 
 ## To investigate
-11. [ ] **First start after switching engines**: the Epic Games Launcher showed no window the first time after a
+11. [x] **First start after switching engines**: the Epic Games Launcher showed no window the first time after a
     bottle moved to another engine; the second start worked. Find the cause and fix it.
+    `wineboot --update` also runs the programs listed under the `Run` registry key, as Windows does at sign-in. Epic lists
+    itself there with `-silent`, so it was already running hidden and the opened launcher handed over to it. The switch
+    now runs `wineboot --update --restart`, which skips those programs, and stops what the update left running.
 12. [x] **Console output**: the output of a short console program sometimes does not reach the terminal with
     `marasco run`, while the program ran and wrote its files. Find out where it is lost.
     Could not be reproduced: a console program and the network test printed every time, isolated and not, with the
