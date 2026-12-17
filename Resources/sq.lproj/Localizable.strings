@@ -277,3 +277,11 @@
 "Performans göstergesi kapatıldı: %@" = "Treguesi i performancës u fik: %@";
 "Performans göstergesi" = "Treguesi i performancës";
 "Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Shfaq shpejtësinë dhe kohët e kuadrove në cep të dritares. Shfaqet vetëm në lojërat që vizatojnë me DXMT ose DXVK dhe vlen kur programi hapet përsëri.";
+"Klavye" = "Tastiera";
+"⌘ tuşu Ctrl gibi çalışsın" = "Përdor ⌘ si Ctrl";
+"⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır." = "⌘C kopjon, ⌘V ngjit, ⌘S ruan. Ndryshimi mbyll programet e hapura në këtë shishe.";
+"Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır." = "Shkurtoret e Windows përdorin Ctrl; ⌘ mbetet për Mac. Ndryshimi mbyll programet e hapura në këtë shishe.";
+"Klavye ayarı değiştiriliyor…" = "Po ndryshohet cilësimi i tastierës…";
+"⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın" = "⌘ të punojë si Ctrl në programet Windows ose të mbetet si në Mac";
+"⌘ artık Ctrl gibi çalışıyor: %@" = "⌘ tani punon si Ctrl: %@";
+"⌘ artık Mac'teki gibi çalışıyor: %@" = "⌘ tani punon si në Mac: %@";

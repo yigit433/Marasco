@@ -41,6 +41,11 @@ deprecated, but there is no other way to apply custom rules to a program that is
   denied. The `wineserver` socket stays open. The setting is ignored while isolation is off, since there is no sandbox then.
 - Output redirected to a file (`marasco run … > file`) is written only if the file is in a shared folder. Pipes work.
 
+## Keyboard
+**Use ⌘ as Ctrl** sets `LeftCommandIsCtrl` and `RightCommandIsCtrl` under `HKCU\Software\Wine\Mac Driver` with
+`regedit`, from a file written into the bottle so an isolated bottle can read it. The Mac driver reads these values when
+it starts, so open programs are closed first. When it is off, ⌘ shortcuts stay with macOS and do not reach the program.
+
 ## Performance overlay
 The overlay is Metal's own HUD, turned on with `MTL_HUD_ENABLED=1` when a program starts. It draws only over Metal layers,
 so it appears with DXMT and DXVK (through MoltenVK) and not with Wine's DirectX, which draws with OpenGL. A variable in

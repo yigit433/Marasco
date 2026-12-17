@@ -449,6 +449,22 @@ final class CellarTests {
         #expect(try cellar.bottle(named: "b").hud == nil)
     }
 
+    @Test func sendsCommandAsControlThroughTheRegistry() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let bottle = try cellar.createBottle(named: "b", engine: "test")
+        try cellar.setIsolated(false, bottle: "b")  // Sahte wine bir betik; sandbox /bin/sh'ı çalıştırmaz.
+        let prefix = cellar.prefix(of: bottle)
+        try cellar.setCommandAsControl(true, bottle: "b")
+        // Sahte wine'ın echo'su ters eğik çizgileri yorumlar; yalnızca komut ve dosya adı karşılaştırılır.
+        let log = try String(contentsOf: prefix.appending(path: "log"), encoding: .utf8)
+        #expect(log.hasPrefix("regedit /S C:") && log.contains("marasco-keyboard-"))
+        #expect(try cellar.bottle(named: "b").usesCommandAsControl)
+        // Kayıt dosyası şişede kalmaz.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: prefix.appending(path: "drive_c/windows/temp").path).isEmpty)
+        try cellar.setCommandAsControl(false, bottle: "b")
+        #expect(try cellar.bottle(named: "b").commandIsControl == nil)
+    }
+
     @Test func opensInstallerPackagesWithMsiexec() throws {
         let folder = temp.appending(path: "Kurulum ığ")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

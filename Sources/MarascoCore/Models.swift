@@ -64,6 +64,8 @@ public struct Bottle: Codable, Equatable, Sendable {
     var offline: Bool?
     /// Metal'in kare hızı göstergesi açık mı?
     var hud: Bool?
+    /// ⌘ tuşları Windows programlarına Ctrl olarak mı gidiyor?
+    var commandIsControl: Bool?
     /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.
     /// Eski şişelerde bulunmaz.
     var programs: [String]?
@@ -74,6 +76,7 @@ public struct Bottle: Codable, Equatable, Sendable {
     public var isIsolated: Bool { isolated ?? false }
     public var isOffline: Bool { isIsolated && offline == true }
     public var showsHUD: Bool { hud == true }
+    public var usesCommandAsControl: Bool { commandIsControl == true }
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name

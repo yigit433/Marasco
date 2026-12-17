@@ -39,6 +39,7 @@ struct BottleView: View {
                     graphicsPanel
                     foldersPanel
                     isolationPanel
+                    keyboardPanel
                     snapshotsPanel
                     componentsPanel
                 }
@@ -241,6 +242,27 @@ struct BottleView: View {
             Toggle("Performans göstergesi", isOn: hud)
                 .help("Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur.")
             Text(graphicsNote).font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var keyboardPanel: some View {
+        Panel(title: "Klavye", symbol: "command") {
+            Toggle("⌘ tuşu Ctrl gibi çalışsın", isOn: commandAsControl)
+                .disabled(store.busy != nil)
+            Text(bottle.usesCommandAsControl
+                 ? "⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır."
+                 : "Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var commandAsControl: Binding<Bool> {
+        Binding { bottle.usesCommandAsControl } set: { choice in
+            let name = bottle.name
+            Task {
+                await store.perform("Klavye ayarı değiştiriliyor…") { try $0.setCommandAsControl(choice, bottle: name) }
+                refresh()
+            }
         }
     }
 

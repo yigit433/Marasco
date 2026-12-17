@@ -277,3 +277,11 @@
 "Performans göstergesi kapatıldı: %@" = "Performance overlay off: %@";
 "Performans göstergesi" = "Performance overlay";
 "Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Shows the frame rate and frame times in the corner of the window. It appears only in games drawn with DXMT or DXVK, and takes effect when the program is opened again.";
+"Klavye" = "Keyboard";
+"⌘ tuşu Ctrl gibi çalışsın" = "Use ⌘ as Ctrl";
+"⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır." = "⌘C copies, ⌘V pastes, ⌘S saves. Changing this closes open programs in this bottle.";
+"Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır." = "Windows shortcuts use Ctrl; ⌘ stays with the Mac. Changing this closes open programs in this bottle.";
+"Klavye ayarı değiştiriliyor…" = "Changing the keyboard setting…";
+"⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın" = "Make ⌘ work as Ctrl in Windows programs, or keep it as on the Mac";
+"⌘ artık Ctrl gibi çalışıyor: %@" = "⌘ now works as Ctrl: %@";
+"⌘ artık Mac'teki gibi çalışıyor: %@" = "⌘ now works as on the Mac: %@";

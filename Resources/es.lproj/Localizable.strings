@@ -277,3 +277,11 @@
 "Performans göstergesi kapatıldı: %@" = "Indicador de rendimiento desactivado: %@";
 "Performans göstergesi" = "Indicador de rendimiento";
 "Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Muestra los fotogramas por segundo y sus tiempos en una esquina de la ventana. Solo aparece en juegos que dibujan con DXMT o DXVK y se aplica al volver a abrir el programa.";
+"Klavye" = "Teclado";
+"⌘ tuşu Ctrl gibi çalışsın" = "Usar ⌘ como Ctrl";
+"⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır." = "⌘C copia, ⌘V pega, ⌘S guarda. Al cambiarlo se cierran los programas abiertos de esta botella.";
+"Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır." = "Los atajos de Windows usan Ctrl; ⌘ queda para el Mac. Al cambiarlo se cierran los programas abiertos de esta botella.";
+"Klavye ayarı değiştiriliyor…" = "Cambiando el ajuste del teclado…";
+"⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın" = "Hacer que ⌘ funcione como Ctrl en programas de Windows o dejarlo como en el Mac";
+"⌘ artık Ctrl gibi çalışıyor: %@" = "⌘ ahora funciona como Ctrl: %@";
+"⌘ artık Mac'teki gibi çalışıyor: %@" = "⌘ ahora funciona como en el Mac: %@";

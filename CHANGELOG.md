@@ -21,6 +21,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An isolated bottle can be cut off from the internet and the local network with **Allow internet access** or
   `marasco bottle network`
 
+- **Use ⌘ as Ctrl** makes ⌘C, ⌘V and other shortcuts work in a bottle's Windows programs, also with
+  `marasco bottle command-key`
+
 - **Performance overlay** shows Metal's frame rate in games drawn with DXMT or DXVK, or turn it on with `marasco bottle hud`
 
 - A new bottle can come with Steam installed, from **New Bottle** > **Includes** or with

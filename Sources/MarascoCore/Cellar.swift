@@ -316,6 +316,26 @@ public struct Cellar {
         try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
+    /// ⌘ tuşlarını Windows programlarına Ctrl olarak gönderir: ⌘C kopyalar, ⌘V yapıştırır. Ayar Wine'ın Mac sürücüsünündür
+    /// ve şişenin kayıt defterinde durur; açık programlar kapatılır, çünkü sürücü onu yalnızca açılışta okur.
+    public func setCommandAsControl(_ enabled: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        let backend = backend(for: try engine(named: bottle.engine))
+        try stop(backend, prefix: prefix(of: bottle))
+        let value = enabled ? "\"y\"" : "-"
+        let text = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\Software\\Wine\\Mac Driver]\r\n"
+            + "\"LeftCommandIsCtrl\"=\(value)\r\n\"RightCommandIsCtrl\"=\(value)\r\n"
+        // Yalıtımlı şişe yalnızca kendi dosyalarını açabilir; dosya şişenin içine yazılır.
+        let file = "marasco-keyboard-\(UUID().uuidString).reg"
+        let url = prefix(of: bottle).appending(path: "drive_c/windows/temp").appending(path: file)
+        try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        defer { try? fm.removeItem(at: url) }
+        try run(try invocation(program: "regedit", arguments: ["/S", "C:\\windows\\temp\\\(file)"], bottleName: name))
+        bottle.commandIsControl = enabled ? true : nil
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
     /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
     public func listedPrograms(of bottle: Bottle) -> [ListedProgram] {
         let drive = prefix(of: bottle).appending(path: "drive_c", directoryHint: .isDirectory)

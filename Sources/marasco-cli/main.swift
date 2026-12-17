@@ -22,6 +22,7 @@ func usage() -> String {
         ("bottle engine \(bottle) \(engine)", text("Şişeyi başka bir Wine motoruna geçir")),
         ("bottle graphics \(bottle) dxmt|dxvk|wine", text("Şişenin DirectX bileşenini seç")),
         ("bottle hud \(bottle) on|off", text("Metal'in kare hızı göstergesini aç ya da kapat")),
+        ("bottle command-key \(bottle) ctrl|mac", text("⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın")),
         ("bottle isolate \(bottle) on|off", text("Programların Mac dosyalarına erişimini sandbox ile kapat ya da aç")),
         ("bottle network \(bottle) on|off", text("Yalıtımlı şişenin internetini aç ya da kapat")),
         ("bottle share \(bottle) \(folder)", text("Mac klasörünü şişeyle paylaş")),
@@ -144,6 +145,10 @@ do {
         guard ["on", "off"].contains(args[3]) else { fail(usage(), code: 64) }
         try cellar.setHUD(args[3] == "on", bottle: cellar.bottle(titled: args[2]).name)
         print(args[3] == "on" ? text("Performans göstergesi açıldı: \(args[2])") : text("Performans göstergesi kapatıldı: \(args[2])"))
+    case ("bottle", "command-key", 4):
+        guard ["ctrl", "mac"].contains(args[3]) else { fail(usage(), code: 64) }
+        try cellar.setCommandAsControl(args[3] == "ctrl", bottle: cellar.bottle(titled: args[2]).name)
+        print(args[3] == "ctrl" ? text("⌘ artık Ctrl gibi çalışıyor: \(args[2])") : text("⌘ artık Mac'teki gibi çalışıyor: \(args[2])"))
     case ("bottle", "network", 4):
         guard ["on", "off"].contains(args[3]) else { fail(usage(), code: 64) }
         try cellar.setOnline(args[3] == "on", bottle: cellar.bottle(titled: args[2]).name)

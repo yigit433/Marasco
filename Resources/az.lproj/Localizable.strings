@@ -277,3 +277,11 @@
 "Performans göstergesi kapatıldı: %@" = "Performans göstəricisi bağlandı: %@";
 "Performans göstergesi" = "Performans göstəricisi";
 "Kare hızını ve kare sürelerini pencerenin köşesinde gösterir. Yalnızca DXMT ya da DXVK ile çizen oyunlarda görünür; programı yeniden açınca geçerli olur." = "Kadr sürətini və kadr müddətlərini pəncərənin küncündə göstərir. Yalnız DXMT və ya DXVK ilə çəkən oyunlarda görünür; proqram yenidən açılanda qüvvəyə minir.";
+"Klavye" = "Klaviatura";
+"⌘ tuşu Ctrl gibi çalışsın" = "⌘ düyməsi Ctrl kimi işləsin";
+"⌘C kopyalar, ⌘V yapıştırır, ⌘S kaydeder. Değiştirince bu şişedeki açık programlar kapatılır." = "⌘C kopyalayır, ⌘V yapışdırır, ⌘S saxlayır. Dəyişdirəndə bu butulkadakı açıq proqramlar bağlanır.";
+"Windows kısayolları Ctrl ile çalışır; ⌘ tuşu Mac'te kalır. Değiştirince bu şişedeki açık programlar kapatılır." = "Windows qısayolları Ctrl ilə işləyir; ⌘ Mac-də qalır. Dəyişdirəndə bu butulkadakı açıq proqramlar bağlanır.";
+"Klavye ayarı değiştiriliyor…" = "Klaviatura ayarı dəyişdirilir…";
+"⌘ tuşu Windows programlarında Ctrl gibi çalışsın ya da Mac'teki gibi kalsın" = "⌘ Windows proqramlarında Ctrl kimi işləsin və ya Mac-dəki kimi qalsın";
+"⌘ artık Ctrl gibi çalışıyor: %@" = "⌘ artıq Ctrl kimi işləyir: %@";
+"⌘ artık Mac'teki gibi çalışıyor: %@" = "⌘ artıq Mac-dəki kimi işləyir: %@";
