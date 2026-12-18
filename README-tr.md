@@ -49,7 +49,7 @@ kendi kodunun tamamı bu depodadır.
   çalıştırır.
 - **Performans göstergesi:** Şişenin grafik bölümündeki **Performans göstergesi**, DXMT ya da DXVK ile çizen oyunlarda
   Metal'in kare hızını ve kare sürelerini gösterir.
-- **Hazır Steam:** yeni bir şişe, Steam kurulu ve gereken ayarlarıyla gelebilir.
+- **Hazır Steam ve Epic:** yeni bir şişe, Steam ya da Epic Games Launcher kurulu ve gereken ayarlarıyla gelebilir.
 - **Çalışma kitaplıkları:** Visual C++ 2015–2022, DirectX (June 2010) ve .NET Framework 4.8, şişenin **Çalışma kitaplıkları** bölümünden tek
   tıkla kurulur. Dosyalar Microsoft'tan indirilir ve kodda yazan özetlerle doğrulanır.
 - **Sorun raporu:** **Günlükle Çalıştır** Wine'ın hatalarını kaydeder, **Sorun Raporu Oluştur…** şişenin ayarlarını ve
@@ -151,7 +151,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `engine list` | Motorları listeler |
 | `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |
 | `bottle create <ad> <motor>` | Şişe oluşturur |
-| `bottle create <ad> <motor> steam` | Steam'i kurulu getiren şişe oluşturur |
+| `bottle create <ad> <motor> steam\|epic` | Steam ya da Epic Games Launcher kurulu getiren şişe oluşturur |
 | `bottle list` | Şişeleri listeler |
 | `bottle graphics <ad> dxmt\|dxvk\|wine` | DirectX bileşenini seçer |
 | `bottle command-key <şişe> ctrl\|mac` | ⌘ tuşu Windows programlarında Ctrl gibi çalışır ya da Mac'teki gibi kalır |

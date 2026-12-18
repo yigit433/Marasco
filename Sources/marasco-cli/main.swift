@@ -15,7 +15,7 @@ func usage() -> String {
         ("engine list", text("Motorları listele")),
         ("graphics add dxvk \(source)", text("DXVK'yi (DirectX 10/11 → Vulkan) ekle")),
         ("bottle create \(name) \(engine)", text("Yeni şişe oluştur")),
-        ("bottle create \(name) \(engine) steam", text("Steam'i kurulu getiren şişe oluştur")),
+        ("bottle create \(name) \(engine) steam|epic", text("Steam ya da Epic Games Launcher kurulu getiren şişe oluştur")),
         ("bottle list", text("Şişeleri listele")),
         ("bottle rename \(bottle) \(name)", text("Şişeyi yeniden adlandır")),
         ("bottle import \(bottle) \(folder)", text("Kurulum gerektirmeyen bir programın klasörünü şişeye kopyala")),

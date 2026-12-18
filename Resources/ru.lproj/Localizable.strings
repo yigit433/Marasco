@@ -270,7 +270,7 @@
 "Boş" = "Пустая";
 "İçinde" = "Содержит";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Установщик загружается и запускается без вопросов. При первом запуске лаунчер обновляется сам, это может занять несколько минут.";
-"Steam'i kurulu getiren şişe oluştur" = "Создать бутылку с установленным Steam";
+"Steam ya da Epic Games Launcher kurulu getiren şişe oluştur" = "Создать бутылку с установленным Steam или Epic Games Launcher";
 "Çalışma kitaplıkları" = "Библиотеки среды выполнения";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Включить или выключить счётчик кадров Metal";
 "Performans göstergesi açıldı: %@" = "Счётчик производительности включён: %@";

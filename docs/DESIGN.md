@@ -55,7 +55,9 @@ the bottle's own environment wins over the setting.
 A preset creates a bottle with a launcher installed. Only launchers tried with Marasco's engine are offered. Steam's
 installer is downloaded before the bottle is created and checked against its digest; Valve serves the newest file at a fixed
 address, so a new installer stops the preset until the digest is updated. The bottle uses Wine's DirectX: Steam's interface
-did not draw with DXMT. If any step fails, the new bottle is removed.
+did not draw with DXMT. The Epic Games Launcher is pinned to the installer at a versioned address and updates itself on
+its first start; it crashed while starting with Wine's DirectX, so its bottle switches to DXMT after the install, and an
+engine without DXMT is refused before anything is downloaded. If any step fails, the new bottle is removed.
 
 ## Components
 Installers come from Microsoft's versioned addresses, never from `aka.ms` links, which point to a new file with each

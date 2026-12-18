@@ -50,7 +50,8 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
 - **Keyboard:** **Use ⌘ as Ctrl** in the bottle's keyboard panel makes ⌘C, ⌘V and other shortcuts work in Windows programs.
 - **Performance overlay:** **Performance overlay** in the bottle's graphics panel shows Metal's frame rate and frame times
   in games drawn with DXMT or DXVK.
-- **Steam ready to use:** a new bottle can come with Steam installed and the settings it needs.
+- **Steam and Epic ready to use:** a new bottle can come with Steam or the Epic Games Launcher installed and the settings
+  it needs.
 - **Runtimes:** Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 install in one click from the bottle's
   **Runtimes** panel. The files come from Microsoft and are checked against digests in the code.
 - **Problem reports:** **Run with Log** records Wine's errors, and **Create Problem Report…** puts the bottle's settings
@@ -155,7 +156,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | `engine list` | Lists engines |
 | `graphics add dxvk <folder\|archive>` | Adds DXVK |
 | `bottle create <name> <engine>` | Creates a bottle |
-| `bottle create <name> <engine> steam` | Creates a bottle with Steam installed |
+| `bottle create <name> <engine> steam\|epic` | Creates a bottle with Steam or the Epic Games Launcher installed |
 | `bottle list` | Lists bottles |
 | `bottle graphics <name> dxmt\|dxvk\|wine` | Chooses the DirectX component |
 | `bottle command-key <bottle> ctrl\|mac` | Makes ⌘ work as Ctrl in Windows programs, or keeps it as on the Mac |

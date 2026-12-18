@@ -270,7 +270,7 @@
 "Boş" = "Empty";
 "İçinde" = "Includes";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "The installer is downloaded and run silently. On first start the launcher updates itself, which can take a few minutes.";
-"Steam'i kurulu getiren şişe oluştur" = "Create a bottle with Steam installed";
+"Steam ya da Epic Games Launcher kurulu getiren şişe oluştur" = "Create a bottle with Steam or the Epic Games Launcher installed";
 "Çalışma kitaplıkları" = "Runtimes";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Turn Metal's frame rate overlay on or off";
 "Performans göstergesi açıldı: %@" = "Performance overlay on: %@";

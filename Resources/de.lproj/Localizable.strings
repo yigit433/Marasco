@@ -270,7 +270,7 @@
 "Boş" = "Leer";
 "İçinde" = "Enthält";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Das Installationsprogramm wird geladen und still ausgeführt. Beim ersten Start aktualisiert sich der Launcher selbst; das kann einige Minuten dauern.";
-"Steam'i kurulu getiren şişe oluştur" = "Eine Flasche mit installiertem Steam erstellen";
+"Steam ya da Epic Games Launcher kurulu getiren şişe oluştur" = "Eine Flasche mit installiertem Steam oder Epic Games Launcher erstellen";
 "Çalışma kitaplıkları" = "Laufzeitbibliotheken";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Die Bildraten-Anzeige von Metal ein- oder ausschalten";
 "Performans göstergesi açıldı: %@" = "Leistungsanzeige eingeschaltet: %@";

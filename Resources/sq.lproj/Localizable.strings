@@ -270,7 +270,7 @@
 "Boş" = "Bosh";
 "İçinde" = "Përmban";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Instaluesi shkarkohet dhe ekzekutohet në heshtje. Në nisjen e parë lëshuesi përditësohet vetë; kjo mund të zgjasë disa minuta.";
-"Steam'i kurulu getiren şişe oluştur" = "Krijo një shishe me Steam të instaluar";
+"Steam ya da Epic Games Launcher kurulu getiren şişe oluştur" = "Krijo një shishe me Steam ose Epic Games Launcher të instaluar";
 "Çalışma kitaplıkları" = "Libraritë e ekzekutimit";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Ndiz ose fik treguesin e kuadrove të Metal";
 "Performans göstergesi açıldı: %@" = "Treguesi i performancës u ndez: %@";

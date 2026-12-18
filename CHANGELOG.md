@@ -28,8 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Performance overlay** shows Metal's frame rate in games drawn with DXMT or DXVK, or turn it on with `marasco bottle hud`
 
-- A new bottle can come with Steam installed, from **New Bottle** > **Includes** or with
-  `marasco bottle create <name> <engine> steam`
+- A new bottle can come with Steam or the Epic Games Launcher installed, from **New Bottle** > **Includes** or with
+  `marasco bottle create <name> <engine> steam|epic`
 
 - Runtimes: Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 can be installed from the bottle's
   **Runtimes** panel or with `marasco bottle install`. The files come from Microsoft and are checked with SHA-256; the bottle

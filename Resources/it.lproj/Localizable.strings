@@ -270,7 +270,7 @@
 "Boş" = "Vuota";
 "İçinde" = "Include";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Il programma di installazione viene scaricato ed eseguito in silenzio. Al primo avvio il launcher si aggiorna da solo; può richiedere qualche minuto.";
-"Steam'i kurulu getiren şişe oluştur" = "Crea una bottiglia con Steam installato";
+"Steam ya da Epic Games Launcher kurulu getiren şişe oluştur" = "Crea una bottiglia con Steam o Epic Games Launcher installato";
 "Çalışma kitaplıkları" = "Librerie di runtime";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Attiva o disattiva l'indicatore di frame rate di Metal";
 "Performans göstergesi açıldı: %@" = "Indicatore delle prestazioni attivato: %@";

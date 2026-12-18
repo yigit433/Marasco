@@ -102,7 +102,7 @@ public struct Cellar {
     }
 
     /// Bileşenin dosyaları: motorun içindekiler, yoksa kullanıcının ekledikleri.
-    private func files(of graphics: Graphics, backend: any Backend) -> URL? {
+    func files(of graphics: Graphics, backend: any Backend) -> URL? {
         backend.bundledFiles(of: graphics) ?? (isInstalled(graphics) ? directory(of: graphics) : nil)
     }
 

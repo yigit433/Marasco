@@ -270,7 +270,7 @@
 "Boş" = "Boş";
 "İçinde" = "İçində";
 "Kurulum dosyası indirilip sessizce kurulur. İlk açılışta başlatıcı kendini günceller; bu birkaç dakika sürebilir." = "Quraşdırma faylı endirilir və səssiz quraşdırılır. İlk açılışda başladıcı özünü yeniləyir; bu bir neçə dəqiqə çəkə bilər.";
-"Steam'i kurulu getiren şişe oluştur" = "Steam quraşdırılmış şüşə yarat";
+"Steam ya da Epic Games Launcher kurulu getiren şişe oluştur" = "Steam və ya Epic Games Launcher quraşdırılmış şüşə yarat";
 "Çalışma kitaplıkları" = "İş kitabxanaları";
 "Metal'in kare hızı göstergesini aç ya da kapat" = "Metal-ın kadr sürəti göstəricisini aç və ya bağla";
 "Performans göstergesi açıldı: %@" = "Performans göstəricisi açıldı: %@";

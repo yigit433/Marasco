@@ -35,8 +35,11 @@ translations and `CHANGELOG.md` it touches. A step is checked off in the commit 
     `marasco run`, while the program ran and wrote its files. Find out where it is lost.
     Could not be reproduced: a console program and the network test printed every time, isolated and not, with the
     internet off, with another program open in the bottle, through a pipe and through a terminal.
-13. [ ] **Epic Games Launcher preset**: `EpicInstaller-20.3.3.msi` has a versioned address and can be pinned, but it took
+13. [x] **Epic Games Launcher preset**: `EpicInstaller-20.3.3.msi` has a versioned address and can be pinned, but it took
     36 minutes to install, then the launcher updated itself to 20.3.13 and showed no sign-in page in 6 minutes.
+    The long installs were the Mac sleeping during the test: every pause matched a sleep in `pmset -g log`. Awake, the
+    install takes 22–40 seconds. The missing sign-in page was Wine's DirectX: the launcher crashes while starting with it.
+    With DXMT it updated itself to 20.3.13 and showed the sign-in page 37 seconds after the first start.
 14. [ ] **GOG Galaxy preset**: `setup_galaxy_2.1.13.83.exe` installs silently with `/VERYSILENT`, but `GalaxyClientService`
     does not start in Wine (error 1053) and Galaxy shows an error window.
 
