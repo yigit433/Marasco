@@ -502,10 +502,12 @@ public struct Cellar {
         return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
     }
 
+    /// Okunamayan bir dosya, örneğin daha yeni bir sürümün yazdığı bir ayar, ötekileri gizlemesin. Dosyaya dokunulmaz:
+    /// yeni sürüm onu yine okuyabilir.
     private func loadAll<T: Decodable>(in directory: URL, manifest: String) throws -> [T] {
         guard fm.fileExists(atPath: directory.path) else { return [] }
         return try fm.contentsOfDirectory(atPath: directory.path).sorted()
             .filter { !$0.hasPrefix(".") && fm.fileExists(atPath: directory.appending(path: $0).appending(path: manifest).path) }
-            .map { try load($0, in: directory, manifest: manifest) }
+            .compactMap { try? load($0, in: directory, manifest: manifest) }
     }
 }

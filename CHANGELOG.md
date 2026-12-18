@@ -50,6 +50,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - After a bottle moved to another engine, the Epic Games Launcher showed no window the first time it was opened. The
   update started the programs that run at Windows sign-in, so Epic was already running hidden. The update no longer
   starts them
+- A bottle that could not be read, for example one saved by a newer version of Marasco, emptied the whole bottle list
+  with "The data couldn't be read because it isn't in the correct format". The other bottles are listed now
 
 ## [0.4.0] - 2026-12-13
 ### Added

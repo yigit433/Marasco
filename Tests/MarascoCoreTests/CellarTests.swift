@@ -36,6 +36,19 @@ final class CellarTests {
         #expect(root() == "Marasco")
     }
 
+    @Test func listsTheOtherBottlesWhenOneCannotBeRead() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "iyi", engine: "test")
+        let other = cellar.root.appending(path: "Bottles/yeni")
+        try fm.createDirectory(at: other, withIntermediateDirectories: true)
+        // Daha yeni bir sürümün yazdığı, bu sürümün tanımadığı bir değer.
+        let text = #"{"name": "yeni", "engine": "test", "environment": {}, "graphics": "gelecek"}"#
+        try text.write(to: other.appending(path: "bottle.json"), atomically: true, encoding: .utf8)
+        #expect(try cellar.bottles().map(\.name) == ["iyi"])
+        #expect(try String(contentsOf: other.appending(path: "bottle.json"), encoding: .utf8) == text)
+    }
+
     @Test func createsBottleFromFolderEngine() throws {
         try cellar.addEngine(from: fakeEngine(), name: "test")
         let bottle = try cellar.createBottle(named: "Oyun Şişesi", engine: "test")
