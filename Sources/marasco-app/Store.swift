@@ -59,14 +59,12 @@ final class Store: ObservableObject {
         return true
     }
 
-    /// Önerilen Wine kurulu mu? Arşivi elle ekleyenlerde ad, dosyanın adı olabilir.
-    var hasRecommendedWine: Bool {
-        engines.contains { $0.name == Download.wine.name || $0.name.hasPrefix("marasco-wine-\(Download.wine.version)-") }
-    }
+    /// Arşivi elle ekleyenlerde motorun adı, dosyanın adı olabilir.
+    func isInstalled(_ distributor: WineDistributor) -> Bool { distributor.isInstalled(in: engines) }
 
-    func installWine() async {
+    func installWine(from distributor: WineDistributor = .recommended) async {
         guard busy == nil else { return }
-        let wine = Download.wine
+        let wine = distributor.download
         let archive = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).tar.xz")
         defer { try? FileManager.default.removeItem(at: archive) }
         busy = String(localized: "Wine indiriliyor…")

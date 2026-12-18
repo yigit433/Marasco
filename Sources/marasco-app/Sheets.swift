@@ -338,17 +338,15 @@ struct ComponentsView: View {
         Form {
             Section("Wine motorları") {
                 ForEach(store.engines, id: \.name) { installed($0.name) }
-                if !store.hasRecommendedWine {
+                ForEach(WineDistributor.allCases.filter { !store.isInstalled($0) }, id: \.self) { distributor in
                     LabeledContent {
-                        Button("İndir ve Kur") { Task { await store.installWine() } }.tint(.primary)
+                        Button("İndir ve Kur") { Task { await store.installWine(from: distributor) } }.tint(.primary)
                     } label: {
-                        Text(verbatim: "Wine \(Download.wine.version)")
-                        Text("Marasco için derlendi, GitHub'dan iner, \(Download.wine.size.formatted(.byteCount(style: .file))).")
+                        Text(verbatim: "Wine \(distributor.download.version) (\(distributor.title))")
+                        Text(distributor.summary)
                     }
                 }
                 Button("Dosyadan Motor Ekle…", action: addEngine).tint(.primary)
-                Link("Diğer Wine derlemeleri (Gcenx, GitHub)",
-                     destination: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases")!)
             }
             .disabled(store.busy != nil)
             Section("Grafik") {
@@ -376,5 +374,16 @@ struct ComponentsView: View {
     private func addDXVK() {
         guard let source = choose("DXVK arşivini (.tar.gz) ya da klasörünü seç", folders: true) else { return }
         Task { await store.perform("DXVK ekleniyor…") { try $0.addGraphics(.dxvk, from: source) } }
+    }
+}
+
+extension WineDistributor {
+    /// Seçerken gösterilen açıklama.
+    var summary: String {
+        let size = download.size.formatted(.byteCount(style: .file))
+        return switch self {
+        case .marasco: String(localized: "Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, \(size).")
+        case .gcenx: String(localized: "Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, \(size).")
+        }
     }
 }

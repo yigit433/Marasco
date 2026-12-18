@@ -50,7 +50,6 @@
 "DirectX 10 ve 11 oyunlarında DXVK'yi seç." = "Choose DXVK for DirectX 10 and 11 games.";
 "DirectX bileşeni değiştiriliyor…" = "Changing the DirectX component…";
 "DirectX" = "DirectX";
-"Diğer Wine derlemeleri (Gcenx, GitHub)" = "Other Wine builds (Gcenx, GitHub)";
 "Diğer" = "More";
 "Dosya" = "File";
 "Dosyadan Ekle…" = "Add from File…";
@@ -63,7 +62,6 @@
 "En yeni sürümü kullanıyorsun: %@" = "You are using the latest version: %@";
 "Eşleşen program yok." = "No matching programs.";
 "Finder'da Göster" = "Show in Finder";
-"Marasco için derlendi, GitHub'dan iner, %@." = "Built for Marasco, downloaded from GitHub, %@.";
 "Geliştiren: %@" = "Developed by %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Invalid name: “%@”. A name cannot be empty, start with “.” or “-”, or contain “/” or “:”.";
 "Grafik" = "Graphics";
@@ -141,7 +139,6 @@
 "Vazgeç" = "Cancel";
 "Windows programlarını Mac'te çalıştırır." = "Runs Windows programs on your Mac.";
 "Windows programlarını çalıştırmak için önce Wine gerekir." = "Running Windows programs requires Wine first.";
-"Wine %@ indir ve kur" = "Download and install Wine %@";
 "Wine %@ İndir ve Kur" = "Download and Install Wine %@";
 "Wine arşivini (.tar.xz) ya da klasörünü seç" = "Choose the Wine archive (.tar.xz) or folder";
 "Wine başlatılamadı: %@" = "Could not start Wine: %@";
@@ -291,3 +288,7 @@
 "Çift tıklayınca açılır" = "Double-click to open";
 "Şişelerin listesine eklediğin programlar burada toplanır." = "Programs you add to your bottles' lists are gathered here.";
 "Şişeyi Göster" = "Show Bottle";
+"Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir" = "Download and install a ready-made Wine build; Marasco's is recommended";
+"Dağıtımcı" = "Distributor";
+"Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Built for Marasco: comes with DXMT and Marasco's fixes. Downloaded from GitHub, %@.";
+"Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "Gcenx's unpatched build: no DXMT and none of Marasco's fixes. Downloaded from GitHub, %@.";

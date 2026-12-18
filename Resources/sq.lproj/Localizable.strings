@@ -50,7 +50,6 @@
 "DirectX 10 ve 11 oyunlarında DXVK'yi seç." = "Zgjidh DXVK për lojërat me DirectX 10 dhe 11.";
 "DirectX bileşeni değiştiriliyor…" = "Po ndryshohet përbërësi DirectX…";
 "DirectX" = "DirectX";
-"Diğer Wine derlemeleri (Gcenx, GitHub)" = "Versione të tjera të Wine (Gcenx, GitHub)";
 "Diğer" = "Më shumë";
 "Dosya" = "Skedari";
 "Dosyadan Ekle…" = "Shto nga skedari…";
@@ -63,7 +62,6 @@
 "En yeni sürümü kullanıyorsun: %@" = "Po përdor versionin më të ri: %@";
 "Eşleşen program yok." = "Asnjë program që përputhet.";
 "Finder'da Göster" = "Shfaq në Finder";
-"Marasco için derlendi, GitHub'dan iner, %@." = "Ndërtuar për Marasco, shkarkohet nga GitHub, %@.";
 "Geliştiren: %@" = "Zhvilluar nga %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Emër i pavlefshëm: “%@”. Emri nuk mund të jetë bosh, të fillojë me “.” ose “-”, apo të përmbajë “/” ose “:”.";
 "Grafik" = "Grafika";
@@ -141,7 +139,6 @@
 "Vazgeç" = "Anulo";
 "Windows programlarını Mac'te çalıştırır." = "Ekzekuton programe Windows në Mac.";
 "Windows programlarını çalıştırmak için önce Wine gerekir." = "Për të ekzekutuar programe Windows duhet më parë Wine.";
-"Wine %@ indir ve kur" = "Shkarko dhe instalo Wine %@";
 "Wine %@ İndir ve Kur" = "Shkarko dhe instalo Wine %@";
 "Wine arşivini (.tar.xz) ya da klasörünü seç" = "Zgjidh arkivin (.tar.xz) ose dosjen e Wine";
 "Wine başlatılamadı: %@" = "Wine nuk u nis dot: %@";
@@ -291,3 +288,7 @@
 "Çift tıklayınca açılır" = "Kliko dy herë për ta hapur";
 "Şişelerin listesine eklediğin programlar burada toplanır." = "Këtu mblidhen programet që shton në listat e shisheve.";
 "Şişeyi Göster" = "Shfaq shishen";
+"Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir" = "Shkarko dhe instalo një ndërtim të gatshëm të Wine; rekomandohet ai i Marasco-s";
+"Dağıtımcı" = "Shpërndarësi";
+"Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Ndërtuar për Marasco: vjen me DXMT dhe rregullimet e Marasco-s. Shkarkohet nga GitHub, %@.";
+"Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "Ndërtimi pa arna i Gcenx: pa DXMT dhe pa rregullimet e Marasco-s. Shkarkohet nga GitHub, %@.";

@@ -50,7 +50,6 @@
 "DirectX 10 ve 11 oyunlarında DXVK'yi seç." = "DirectX 10 ve 11 oyunlarında DXVK'yi seç.";
 "DirectX bileşeni değiştiriliyor…" = "DirectX bileşeni değiştiriliyor…";
 "DirectX" = "DirectX";
-"Diğer Wine derlemeleri (Gcenx, GitHub)" = "Diğer Wine derlemeleri (Gcenx, GitHub)";
 "Diğer" = "Diğer";
 "Dosya" = "Dosya";
 "Dosyadan Ekle…" = "Dosyadan Ekle…";
@@ -63,7 +62,6 @@
 "En yeni sürümü kullanıyorsun: %@" = "En yeni sürümü kullanıyorsun: %@";
 "Eşleşen program yok." = "Eşleşen program yok.";
 "Finder'da Göster" = "Finder'da Göster";
-"Marasco için derlendi, GitHub'dan iner, %@." = "Marasco için derlendi, GitHub'dan iner, %@.";
 "Geliştiren: %@" = "Geliştiren: %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez.";
 "Grafik" = "Grafik";
@@ -141,7 +139,6 @@
 "Vazgeç" = "Vazgeç";
 "Windows programlarını Mac'te çalıştırır." = "Windows programlarını Mac'te çalıştırır.";
 "Windows programlarını çalıştırmak için önce Wine gerekir." = "Windows programlarını çalıştırmak için önce Wine gerekir.";
-"Wine %@ indir ve kur" = "Wine %@ indir ve kur";
 "Wine %@ İndir ve Kur" = "Wine %@ İndir ve Kur";
 "Wine arşivini (.tar.xz) ya da klasörünü seç" = "Wine arşivini (.tar.xz) ya da klasörünü seç";
 "Wine başlatılamadı: %@" = "Wine başlatılamadı: %@";
@@ -291,3 +288,7 @@
 "Çift tıklayınca açılır" = "Çift tıklayınca açılır";
 "Şişelerin listesine eklediğin programlar burada toplanır." = "Şişelerin listesine eklediğin programlar burada toplanır.";
 "Şişeyi Göster" = "Şişeyi Göster";
+"Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir" = "Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir";
+"Dağıtımcı" = "Dağıtımcı";
+"Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@.";
+"Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@.";

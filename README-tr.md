@@ -83,12 +83,14 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
   ```bash
   softwareupdate --install-rosetta
   ```
-- Wine: Marasco senin için indirebilir (201 MB, kurulunca yaklaşık 930 MB); istersen başka bir derleme de ekleyebilirsin,
-  örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
+- Wine: Marasco senin için indirebilir; istersen başka bir derleme de ekleyebilirsin. İndirirken dağıtımcıyı seçersin:
+  Marasco'nun kendi derlemesi (önerilen) ya da DXMT ve Marasco'nun düzeltmeleri olmayan
+  [Gcenx'inki](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
 
-Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen, Marasco için kaynaktan derlenen
-[marasco-wine](https://github.com/yigit433/marasco-wine) GitHub'dan indirilir ve kaynak koddaki SHA-256 ile karşılaştırılır.
+Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen, seçtiğin dağıtımcının derlemesi GitHub'dan indirilir
+ve kaynak koddaki SHA-256 ile karşılaştırılır. Varsayılan, Marasco için kaynaktan derlenen
+[marasco-wine](https://github.com/yigit433/marasco-wine)'dır.
 
 ## Kurulum
 ### İndirme
@@ -146,7 +148,7 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | Komut | İşlevi |
 |---|---|
 | `doctor` | Sistemi denetler |
-| `engine install` | Denenmiş Wine derlemesini indirir ve kurar |
+| `engine install [marasco\|gcenx]` | Denenmiş bir Wine derlemesini indirir ve kurar; varsayılan Marasco'nunki |
 | `engine add <ad> <klasör\|arşiv>` | Wine motoru ekler |
 | `engine list` | Motorları listeler |
 | `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |

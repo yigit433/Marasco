@@ -39,8 +39,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   writes the bottle's settings and recent logs to a text file without the user name, e-mail addresses or access tokens
 
 ### Changed
-- Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
-  programs no longer hang with it. Bottles that exist keep their engine until you switch them
+- Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-4, with DXMT
+  and Marasco's fixes; 32-bit `.NET` programs no longer hang with it. Gcenx's build can still be chosen, from the welcome
+  screen, **Components** or `marasco engine install gcenx`. Bottles that exist keep their engine until you switch them
 
 ### Fixed
 - A bottle's program list and shared folders now update when the bottle is changed outside the app, for example with
