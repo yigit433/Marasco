@@ -57,9 +57,9 @@ public enum WineDistributor: String, CaseIterable, Sendable {
     public var download: Download {
         switch self {
         case .marasco:
-            Download(name: "wine-11.23-4", version: "11.23-4", size: 0,
+            Download(name: "wine-11.23-4", version: "11.23-4", size: 212_464_140,
                      url: URL(string: "https://github.com/yigit433/marasco-wine/releases/download/11.23-4/marasco-wine-11.23-4-x86_64.tar.xz")!,
-                     sha256: "0000000000000000000000000000000000000000000000000000000000000000")
+                     sha256: "aa2efea9023fa1dc8ba4274634996d8a59a918d990bcd2a10a26a51bb86a90ed")
         case .gcenx:
             Download(name: "wine-11.23", version: "11.23", size: 225_802_776,
                      url: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.23/wine-devel-11.23-macos-x64.tar.xz")!,
