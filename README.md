@@ -239,10 +239,15 @@ The tests do not need a real Wine. Details and commit rules: [CONTRIBUTING.md](C
 - [x] DXVK support
 - [x] SwiftUI interface
 - [x] `.msi` support
-- [ ] Reproducible Wine build from source
-- [ ] DXMT (needs a patched Wine)
-- [ ] Packages that include Wine and can be shared with other Macs
+- [x] Wine built from source with Marasco's own patches ([marasco-wine](https://github.com/yigit433/marasco-wine))
+- [x] DXMT, included in Marasco's Wine
 - [x] Real isolation with the macOS sandbox
+- [x] Snapshots, internet switch and problem reports
+- [x] Visual C++, DirectX and .NET Framework from Microsoft
+- [x] Bottles with Steam or the Epic Games Launcher installed
+- [x] Performance overlay, ⌘ as Ctrl and a library of every bottle's programs
+- [ ] Bottles with GOG Galaxy installed (its service does not start in Wine yet)
+- [ ] Packages that include Wine and can be shared with other Macs
 - [ ] After Rosetta: ARM64 Wine
 
 ## FAQ

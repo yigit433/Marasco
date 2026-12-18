@@ -234,10 +234,15 @@ Testler gerçek Wine'a ihtiyaç duymaz. Ayrıntılar ve commit kuralları: [CONT
 - [x] DXVK desteği
 - [x] SwiftUI arayüzü
 - [x] `.msi` desteği
-- [ ] Kaynaktan, tekrarlanabilir Wine derlemesi
-- [ ] DXMT (yamalı Wine gerektirir)
-- [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket
+- [x] Marasco'nun kendi yamalarıyla kaynaktan derlenen Wine ([marasco-wine](https://github.com/yigit433/marasco-wine))
+- [x] Marasco'nun Wine'ıyla gelen DXMT
 - [x] macOS sandbox'ı ile gerçek yalıtım
+- [x] Anlık görüntüler, internet anahtarı ve sorun raporu
+- [x] Microsoft'tan Visual C++, DirectX ve .NET Framework
+- [x] Steam ya da Epic Games Launcher kurulu gelen şişeler
+- [x] Performans göstergesi, Ctrl gibi çalışan ⌘ ve bütün şişelerin programlarını toplayan kitaplık
+- [ ] GOG Galaxy kurulu gelen şişeler (hizmeti henüz Wine'da başlamıyor)
+- [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket
 - [ ] Rosetta sonrası: ARM64 Wine
 
 ## Sık sorulanlar
