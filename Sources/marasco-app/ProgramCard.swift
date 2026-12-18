@@ -6,6 +6,7 @@ struct ProgramCard: View {
     let location: String
     let isRunning: Bool
     let run: () -> Void
+    let runWithLog: () -> Void
     let edit: () -> Void
     let package: () -> Void
     let remove: () -> Void
@@ -66,6 +67,8 @@ struct ProgramCard: View {
 
     @ViewBuilder private var actions: some View {
         Button("Çalıştır", action: run)
+        Button("Günlükle Çalıştır", action: runWithLog)
+            .help("Wine'ın hatalarını kaydeder; sorun raporu bunları içerir")
         Button("Düzenle…", action: edit)
         Button("Mac Uygulaması Yap…", action: package)
         Divider()

@@ -59,9 +59,9 @@ final class Store: ObservableObject {
         return true
     }
 
-    /// Arayüzden kurulan Wine var mı? Aynı arşivi elle ekleyenlere ikinci kez önerilmez.
+    /// Önerilen Wine kurulu mu? Arşivi elle ekleyenlerde ad, dosyanın adı olabilir.
     var hasRecommendedWine: Bool {
-        engines.contains { $0.name == Download.wine.name || $0.name.hasPrefix("wine-devel-\(Download.wine.version)") }
+        engines.contains { $0.name == Download.wine.name || $0.name.hasPrefix("marasco-wine-\(Download.wine.version)-") }
     }
 
     func installWine() async {
@@ -88,20 +88,109 @@ final class Store: ObservableObject {
 
     func cancelDownload() { download?.cancel() }
 
-    func run(_ program: URL, arguments: [String] = [], in bottle: Bottle) {
+    /// Hazır ayarlı şişe; başarılıysa şişenin klasör adını döndürür.
+    func create(_ name: String, engine: String, preset: Preset) async -> String? {
+        guard busy == nil else { return nil }
+        let root = cellar.root
+        busy = String(localized: "“\(name)” oluşturuluyor…")
+        progress = 0
+        let task = Task.detached {
+            try await Cellar(root: root).createBottle(named: name, engine: engine, preset: preset) { value in
+                Task { @MainActor in if self.progress != nil { self.progress = value < 1 ? value : nil } }
+            }
+        }
+        // İptal düğmesi download'ı iptal eder; bu da asıl işe iletilir.
+        download = Task { try await withTaskCancellationHandler { _ = try await task.value } onCancel: { task.cancel() } }
+        let result = await task.result
+        (busy, progress, download) = (nil, nil, nil)
+        reload()
+        switch result {
+        case .success(let bottle): return bottle.name
+        case .failure(is CancellationError): return nil
+        case .failure(let error): show(error); return nil
+        }
+    }
+
+    /// İndirme sürerken ilerleme gösterilir ve iptal edilebilir; kurulum başlayınca iptal etkisizdir.
+    func install(_ component: Component, in bottle: Bottle) async {
+        guard busy == nil else { return }
+        let name = bottle.name, root = cellar.root
+        busy = String(localized: "\(component.title) kuruluyor…")
+        progress = 0
+        let task = Task.detached {
+            try await Cellar(root: root).installComponent(component, bottle: name) { value in
+                Task { @MainActor in if self.progress != nil { self.progress = value < 1 ? value : nil } }
+            }
+        }
+        download = task
+        let result = await task.result
+        (busy, progress, download) = (nil, nil, nil)
+        reload()
+        switch result {
+        case .success, .failure(is CancellationError): break
+        case .failure(let error): show(error)
+        }
+    }
+
+    /// `logging` açıksa Wine'ın hataları şişenin Logs klasörüne yazılır; sorun raporu onları da içerir.
+    func run(_ program: URL, arguments: [String] = [], in bottle: Bottle, logging: Bool = false) {
         attempt {
-            let invocation = try cellar.invocation(program: program.path, arguments: arguments, bottleName: bottle.name)
+            var environment = ProcessInfo.processInfo.environment
+            if logging { environment["WINEDEBUG"] = Cellar.loggingDebug }
+            let invocation = try cellar.invocation(program: program.path, arguments: arguments, bottleName: bottle.name,
+                                                   baseEnvironment: environment)
             let entry = Running(bottle: bottle.name, program: program)
             let process = Process()
             process.executableURL = invocation.executable
             process.arguments = invocation.arguments
             process.environment = invocation.environment
             process.currentDirectoryURL = invocation.workingDirectory
+            // Yalıtımlı program dosyaya yazamaz; çıktıyı boru üzerinden Marasco yazar.
+            let log = logging ? try Self.openLog(cellar.logFile(for: program, bottle: bottle.name)) : nil
+            let pipe = logging ? Pipe() : nil
+            if let log, let pipe {
+                process.standardOutput = pipe
+                process.standardError = pipe
+                pipe.fileHandleForReading.readabilityHandler = { handle in
+                    Self.append(handle.availableData, to: log)
+                }
+            }
             process.terminationHandler = { _ in
+                if let log, let reader = pipe?.fileHandleForReading {
+                    reader.readabilityHandler = nil
+                    Self.append((try? reader.readToEnd()) ?? Data(), to: log)
+                    try? log.close()
+                }
                 Task { @MainActor in self.running.removeAll { $0.id == entry.id } }
             }
             try process.run()
             running.append(entry)
+        }
+    }
+
+    /// Çok konuşan bir program diski doldurmasın.
+    nonisolated private static func append(_ data: Data, to log: FileHandle) {
+        guard !data.isEmpty, ((try? log.offset()) ?? 0) < 50_000_000 else { return }
+        try? log.write(contentsOf: data)
+    }
+
+    private static func openLog(_ file: URL) throws -> FileHandle {
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        return try FileHandle(forWritingTo: file)
+    }
+
+    /// Sorun raporunu seçilen yere yazar ve Finder'da gösterir.
+    func saveReport(for bottle: Bottle) {
+        let panel = NSSavePanel()
+        let date = Date().formatted(.iso8601.year().month().day())
+        panel.nameFieldStringValue = "Marasco-\(bottle.displayName)-\(date).txt"
+        panel.message = String(localized: "Rapor, şişenin ayarlarını ve son günlükleri içerir. Kullanıcı adın, e-postalar ve erişim anahtarları silinir; göndermeden önce yine de göz at.")
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        attempt {
+            try cellar.problemReport(bottle: bottle.name, appVersion: version).write(to: file, atomically: true, encoding: .utf8)
+            NSWorkspace.shared.activateFileViewerSelecting([file])
         }
     }
 

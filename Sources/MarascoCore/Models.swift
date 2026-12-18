@@ -9,12 +9,24 @@ public struct Engine: Codable, Equatable, Sendable {
 
 /// Wine'ın kendi DirectX'i yerine kullanılabilen bileşenler.
 public enum Graphics: String, Codable, CaseIterable, Sendable {
+    /// Motorla birlikte gelir; eskilerinde ve başka derlemelerde bulunmaz.
+    case dxmt
+    /// Kullanıcı ayrıca ekler, bütün motorlarda çalışır.
     case dxvk
 
     /// Wine'ınkilerin yerine geçen DLL'ler.
     var dlls: [String] {
         switch self {
+        case .dxmt: ["d3d11", "d3d10core", "dxgi"]
         case .dxvk: ["d3d11", "d3d10core"]
+        }
+    }
+
+    /// Yoksa programın klasörüne günlük ve önbellek dosyaları bırakırlar.
+    var environment: [String: String] {
+        switch self {
+        case .dxmt: ["DXMT_LOG_LEVEL": "error", "DXMT_LOG_PATH": "none"]
+        case .dxvk: ["DXVK_LOG_LEVEL": "error", "DXVK_LOG_PATH": "none", "DXVK_STATE_CACHE_PATH": "C:\\ProgramData"]
         }
     }
 }
@@ -34,18 +46,37 @@ public enum InstallerPackage: String, CaseIterable, Sendable {
     }
 }
 
-/// Ayrı bir Windows ortamı (Wine prefix'i). Güvenlik sınırı değildir.
+/// Ayrı bir Windows ortamı (Wine prefix'i).
 public struct Bottle: Codable, Equatable, Sendable {
+    /// Şişenin klasörü. Paketlenmiş uygulamalar buna bağlı olduğu için hiç değişmez.
     public let name: String
+    /// Kullanıcının sonradan verdiği ad; değiştirilmemişse nil.
+    var title: String?
     public var engine: String
     public var environment: [String: String]
     /// nil ise Wine'ın kendi DirectX'i kullanılır.
     public var graphics: Graphics?
+    /// Programlar macOS sandbox'ında mı çalışıyor? Bu ayardan önce oluşturulan şişelerde bulunmaz.
+    var isolated: Bool?
+    /// Marasco'nun kurduğu bileşenler.
+    public internal(set) var components: [Component]?
+    /// İnternet kapalı mı? Yalnızca yalıtımlı şişelerde uygulanır.
+    var offline: Bool?
+    /// Metal'in kare hızı göstergesi açık mı?
+    var hud: Bool?
+    /// ⌘ tuşları Windows programlarına Ctrl olarak mı gidiyor?
+    var commandIsControl: Bool?
     /// Kullanıcının listede görmek istediği programlar: C: içindekiler drive_c'ye göre, dışarıdakiler tam yolla.
     /// Eski şişelerde bulunmaz.
     var programs: [String]?
     /// Programların kullanıcı tarafından değiştirilen ayarları; anahtarlar `programs` ile aynı biçimdedir.
     var settings: [String: ProgramSettings]?
+
+    public var displayName: String { title ?? name }
+    public var isIsolated: Bool { isolated ?? false }
+    public var isOffline: Bool { isIsolated && offline == true }
+    public var showsHUD: Bool { hud == true }
+    public var usesCommandAsControl: Bool { commandIsControl == true }
 
     public init(name: String, engine: String, environment: [String: String] = [:], graphics: Graphics? = nil) {
         self.name = name

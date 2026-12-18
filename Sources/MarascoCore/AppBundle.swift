@@ -35,6 +35,8 @@ extension Cellar {
         }
         // Kurulum dosyası her açılışta yeniden kurardı; paketlenecek olan, kurulan programdır.
         guard InstallerPackage(program) == nil else { throw MarascoError.notAProgram(program.lastPathComponent) }
+        // Şişenin göremediği program hiç açılmazdı; bunu şimdi söyle.
+        if bottle.isIsolated { _ = try invocation(program: program.path, arguments: [], bottleName: bottle.name) }
         let app = folder.appending(path: "\(name).app", directoryHint: .isDirectory)
         guard !fm.fileExists(atPath: app.path) else { throw MarascoError.alreadyExists(app.path) }
 

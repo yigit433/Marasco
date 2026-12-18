@@ -22,6 +22,7 @@ final class CellarTests {
         let wine = bin.appending(path: "wine")
         try "#!/bin/sh\nmkdir -p \"$WINEPREFIX/dosdevices\"\necho \"$@\" > \"$WINEPREFIX/log\"\nexit \(exitCode)\n".write(to: wine, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wine.path)
+        try FileManager.default.createSymbolicLink(atPath: bin.path + "/wineserver", withDestinationPath: "/usr/bin/true")
         return source
     }
 
@@ -35,12 +36,162 @@ final class CellarTests {
         #expect(root() == "Marasco")
     }
 
+    @Test func listsTheOtherBottlesWhenOneCannotBeRead() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "iyi", engine: "test")
+        let other = cellar.root.appending(path: "Bottles/yeni")
+        try fm.createDirectory(at: other, withIntermediateDirectories: true)
+        // Daha yeni bir sürümün yazdığı, bu sürümün tanımadığı bir değer.
+        let text = #"{"name": "yeni", "engine": "test", "environment": {}, "graphics": "gelecek"}"#
+        try text.write(to: other.appending(path: "bottle.json"), atomically: true, encoding: .utf8)
+        #expect(try cellar.bottles().map(\.name) == ["iyi"])
+        #expect(try String(contentsOf: other.appending(path: "bottle.json"), encoding: .utf8) == text)
+    }
+
     @Test func createsBottleFromFolderEngine() throws {
         try cellar.addEngine(from: fakeEngine(), name: "test")
         let bottle = try cellar.createBottle(named: "Oyun Şişesi", engine: "test")
         #expect(try cellar.bottles() == [bottle])
         let log = try String(contentsOf: cellar.prefix(of: bottle).appending(path: "log"), encoding: .utf8)
         #expect(log == "wineboot --init\n")
+    }
+
+    @Test func isolatesNewBottles() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let bottle = try cellar.createBottle(named: "b", engine: "test")
+        let prefix = WinePrefix(cellar.prefix(of: bottle))
+        func executable() throws -> String {
+            try cellar.invocation(program: "winecfg", arguments: [], bottleName: "b").executable.lastPathComponent
+        }
+        #expect(bottle.isIsolated)
+        #expect(try executable() == "sandbox-exec")
+        try cellar.setIsolated(false, bottle: "b")
+        #expect(try executable() == "wine")
+
+        // Bütün diski gösteren bağlantılar yalıtım açılınca kalkar, paylaşılan klasör kalır.
+        try prefix.share(temp)
+        try prefix.share(URL(fileURLWithPath: "/"))
+        try cellar.setIsolated(true, bottle: "b")
+        #expect(try prefix.drives().filter { $0.key != "z" } == ["d": temp.path])
+
+        // Ayarı bilmeyen sürümlerin şişeleri olduğu gibi çalışmaya devam eder.
+        let old = try JSONDecoder().decode(Bottle.self, from: Data(#"{"name":"b","engine":"e","environment":{}}"#.utf8))
+        #expect(!old.isIsolated)
+    }
+
+    @Test func renamesWithoutMovingTheBottle() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let old = try cellar.createBottle(named: "Eski", engine: "test")
+        try cellar.renameBottle(named: "Eski", to: " Yeni ")
+        let renamed = try cellar.bottle(titled: "Yeni")
+        #expect(renamed.displayName == "Yeni")
+        #expect(cellar.prefix(of: renamed) == cellar.prefix(of: old))
+        #expect(try cellar.invocation(program: "a.exe", arguments: [], bottleName: "Eski").arguments.last == "a.exe")
+
+        // Boşalan ad yeni bir şişeye verilebilir; klasörler karışmaz.
+        let second = try cellar.createBottle(named: "Eski", engine: "test")
+        #expect(second.name == "Eski 2" && second.displayName == "Eski")
+        #expect(try cellar.bottle(titled: "Eski").name == "Eski 2")
+        #expect(throws: MarascoError.alreadyExists("Yeni")) { try cellar.renameBottle(named: "Eski 2", to: "Yeni") }
+        #expect(throws: MarascoError.alreadyExists("Yeni")) { try cellar.createBottle(named: "Yeni", engine: "test") }
+        #expect(throws: MarascoError.invalidName("")) { try cellar.renameBottle(named: "Eski", to: "  ") }
+    }
+
+    @Test func switchesEngineAndKeepsShares() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "eski")
+        try cellar.addEngine(from: fakeEngine(), name: "yeni")
+        let bottle = try cellar.createBottle(named: "b", engine: "eski")
+        try cellar.setIsolated(false, bottle: "b")  // Sahte wine bir betik; sandbox /bin/sh'ı çalıştırmaz.
+        let url = cellar.prefix(of: bottle), prefix = WinePrefix(url)
+        let shared = temp.appending(path: "ortak")
+        try fm.createDirectory(at: shared, withIntermediateDirectories: true)
+        try prefix.share(shared)
+        // Wine'ın güncellemede yeniden açabileceği bağlantı.
+        let user = url.appending(path: "drive_c/users/ben")
+        try fm.createDirectory(at: user, withIntermediateDirectories: true)
+        try fm.createSymbolicLink(at: user.appending(path: "Documents"), withDestinationURL: shared)
+
+        try cellar.setEngine("yeni", bottle: "b")
+        #expect(try cellar.bottle(named: "b").engine == "yeni")
+        // --restart olmadan Wine, şişenin "Run" kayıtlarındaki programları da başlatır.
+        #expect(try String(contentsOf: url.appending(path: "log"), encoding: .utf8) == "wineboot --update --restart\n")
+        let drives = try prefix.drives()
+        #expect(drives["d"] == shared.standardizedFileURL.path)
+        #expect(drives["z"]?.contains("/Engines/yeni/") == true)
+        #expect(throws: (any Error).self) { try fm.destinationOfSymbolicLink(atPath: user.path + "/Documents") }
+        #expect(try fm.contentsOfDirectory(atPath: url.deletingLastPathComponent().path).sorted() == ["bottle.json", "prefix"])
+    }
+
+    @Test func isolationKeepsOnlyUserShares() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "motor")
+        let bottle = try cellar.createBottle(named: "b", engine: "motor")
+        try cellar.setIsolated(false, bottle: "b")
+        let url = cellar.prefix(of: bottle), prefix = WinePrefix(url)
+        let shared = temp.appending(path: "ortak")
+        try fm.createDirectory(at: shared, withIntermediateDirectories: true)
+        try prefix.share(shared)
+        // Yalıtım kapalıyken Wine'ın bağladığı bir Mac diski.
+        try fm.createSymbolicLink(atPath: url.path + "/dosdevices/e:", withDestinationPath: "/Volumes/Disk")
+        try fm.createSymbolicLink(atPath: url.path + "/dosdevices/e::", withDestinationPath: "/dev/rdisk9s1")
+        #expect(try prefix.shares() == ["d": shared.standardizedFileURL.path])
+
+        try cellar.setIsolated(true, bottle: "b")
+        #expect(try prefix.drives().filter { $0.key != "z" } == ["d": shared.standardizedFileURL.path])
+        #expect((try? fm.destinationOfSymbolicLink(atPath: url.path + "/dosdevices/e::")) == nil)
+    }
+
+    @Test func turnsTheInternetOffOnlyWhenIsolated() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "motor")
+        try cellar.createBottle(named: "b", engine: "motor")
+        try cellar.setOnline(false, bottle: "b")
+        #expect(try cellar.bottle(named: "b").isOffline)
+        try cellar.setIsolated(false, bottle: "b")
+        #expect(try !cellar.bottle(named: "b").isOffline)
+        #expect(throws: MarascoError.needsIsolation("b")) { try cellar.setOnline(false, bottle: "b") }
+        try cellar.setIsolated(true, bottle: "b")
+        try cellar.setOnline(true, bottle: "b")
+        #expect(try !cellar.bottle(named: "b").isOffline)
+        #expect(try cellar.bottle(named: "b").offline == nil)
+    }
+
+    @Test func restoresBottleWhenSwitchingFails() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "eski")
+        try cellar.addEngine(from: fakeEngine(exitCode: 3), name: "bozuk")
+        let bottle = try cellar.createBottle(named: "b", engine: "eski")
+        let url = cellar.prefix(of: bottle)
+        try cellar.setIsolated(false, bottle: "b")  // Sahte wine bir betik; sandbox /bin/sh'ı çalıştırmaz.
+        let before = try WinePrefix(url).drives()
+        #expect(throws: MarascoError.commandFailed("wine", 3)) { try cellar.setEngine("bozuk", bottle: "b") }
+        #expect(throws: MarascoError.notFound("yok")) { try cellar.setEngine("yok", bottle: "b") }
+        #expect(try cellar.bottle(named: "b").engine == bottle.engine)
+        #expect(try WinePrefix(url).drives() == before)
+        #expect(try String(contentsOf: url.appending(path: "log"), encoding: .utf8) == "wineboot --init\n")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path).sorted() == ["bottle.json", "prefix"])
+    }
+
+    @Test func copiesProgramFolder() throws {
+        let fm = FileManager.default
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "b", engine: "test")
+        let source = temp.appending(path: "Defter")
+        try fm.createDirectory(at: source.appending(path: "veri"), withIntermediateDirectories: true)
+        #expect(throws: MarascoError.noProgramInFolder("Defter")) { try cellar.addProgramFolder(source, bottle: "b") }
+        try "MZ".write(to: source.appending(path: "defter.exe"), atomically: true, encoding: .utf8)
+        try "x".write(to: source.appending(path: "veri/a.txt"), atomically: true, encoding: .utf8)
+
+        let added = try cellar.addProgramFolder(source, bottle: "b")
+        #expect(added.map(\.lastPathComponent) == ["defter.exe"])
+        let files = cellar.prefix(of: try cellar.bottle(named: "b")).appending(path: "drive_c/Program Files")
+        #expect(fm.fileExists(atPath: files.appending(path: "Defter/veri/a.txt").path))
+        #expect(try fm.contentsOfDirectory(atPath: files.path) == ["Defter"])
+        #expect(try cellar.programs(inBottle: "b").map(\.lastPathComponent) == ["defter.exe"])
+        #expect(fm.fileExists(atPath: source.path))
+        #expect(throws: MarascoError.alreadyExists("Defter")) { try cellar.addProgramFolder(source, bottle: "b") }
+        // Şişeyi içeren klasör kendi içine kopyalanmaz.
+        #expect(throws: MarascoError.self) { try cellar.addProgramFolder(temp, bottle: "b") }
     }
 
     @Test func closesMacAccessAndSharesOnRequest() throws {
@@ -70,6 +221,40 @@ final class CellarTests {
         try prefix.unshare("D:")
         #expect(try prefix.drives() == ["z": "/motor"])
         #expect(fm.fileExists(atPath: mac.path + "/dosya"))  // Mac dosyaları silinmez
+    }
+
+    @Test func usesBundledGraphicsOnlyWithItsEngine() throws {
+        let fm = FileManager.default
+        func engine(_ name: String, dxmt: Bool) throws {
+            let source = try fakeEngine(), root = source.appending(path: "Wine.app/Contents/Resources/wine")
+            let folders = ["lib/wine/x86_64-windows", "lib/wine/i386-windows"] + (dxmt ? ["share/dxmt/x64", "share/dxmt/x32"] : [])
+            for folder in folders {
+                try fm.createDirectory(at: root.appending(path: folder), withIntermediateDirectories: true)
+                for dll in Graphics.dxmt.dlls {
+                    try Data((folder.hasPrefix("share") ? "dxmt" : name).utf8).write(to: root.appending(path: "\(folder)/\(dll).dll"))
+                }
+            }
+            try cellar.addEngine(from: source, name: name)
+        }
+        try engine("yeni", dxmt: true)
+        try engine("eski", dxmt: false)
+        let bottle = try cellar.createBottle(named: "b", engine: "yeni")
+        let system = cellar.prefix(of: bottle).appending(path: "drive_c/windows/system32")
+        try fm.createDirectory(at: system, withIntermediateDirectories: true)
+        func installed() throws -> String { try String(contentsOf: system.appending(path: "dxgi.dll"), encoding: .utf8) }
+
+        try cellar.setIsolated(false, bottle: "b")  // Sahte wine bir betik; sandbox /bin/sh'ı çalıştırmaz.
+        #expect(cellar.availableGraphics(for: bottle) == [.dxmt])
+        try cellar.setGraphics(.dxmt, bottle: "b")
+        #expect(try installed() == "dxmt")
+        let env = try cellar.invocation(program: "x", arguments: [], bottleName: "b", baseEnvironment: ["DXMT_LOG_PATH": "/günlük"]).environment
+        #expect(env["WINEDLLOVERRIDES"] == "d3d11,d3d10core,dxgi=n,b")
+        #expect(env["DXMT_LOG_PATH"] == "/günlük")
+
+        try cellar.setEngine("eski", bottle: "b")
+        #expect(try installed() == "eski")
+        #expect(try cellar.bottle(named: "b").graphics == nil)
+        #expect(throws: MarascoError.engineWithoutDXMT("eski")) { try cellar.setGraphics(.dxmt, bottle: "b") }
     }
 
     @Test func switchesGraphicsAndRestoresWine() throws {
@@ -183,6 +368,9 @@ final class CellarTests {
         try cellar.createBottle(named: "b", engine: "test")
         let exe = temp.appending(path: "oyun.exe")
         try Data("MZ bozuk".utf8).write(to: exe)  // Simgesi okunamayan dosya da paketlenebilmeli.
+        // Yalıtılmış şişe dışarıdaki programı açamaz.
+        #expect(throws: MarascoError.outsideSandbox(temp.path)) { try create() }
+        try cellar.setIsolated(false, bottle: "b")
         func create() throws -> URL {
             try cellar.createApp(named: "Oyun & Co", bottle: "b", program: exe, arguments: ["-w"],
                                  launcher: URL(fileURLWithPath: "/usr/bin/true"), in: temp.appending(path: "apps"))
@@ -258,6 +446,37 @@ final class CellarTests {
         let builtin = backend.invocation(program: "winecfg", arguments: [], bottle: bottle, prefix: prefix, baseEnvironment: [:])
         #expect(builtin.arguments == ["winecfg"])
         #expect(builtin.workingDirectory == nil)
+    }
+
+    @Test func showsTheMetalHUDOnlyWhenAsked() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        try cellar.createBottle(named: "b", engine: "test")
+        func hud() throws -> String? {
+            try cellar.invocation(program: "winecfg", arguments: [], bottleName: "b", baseEnvironment: [:])
+                .environment["MTL_HUD_ENABLED"]
+        }
+        #expect(try hud() == nil)
+        try cellar.setHUD(true, bottle: "b")
+        #expect(try hud() == "1")
+        try cellar.setHUD(false, bottle: "b")
+        #expect(try hud() == nil)
+        #expect(try cellar.bottle(named: "b").hud == nil)
+    }
+
+    @Test func sendsCommandAsControlThroughTheRegistry() throws {
+        try cellar.addEngine(from: fakeEngine(), name: "test")
+        let bottle = try cellar.createBottle(named: "b", engine: "test")
+        try cellar.setIsolated(false, bottle: "b")  // Sahte wine bir betik; sandbox /bin/sh'ı çalıştırmaz.
+        let prefix = cellar.prefix(of: bottle)
+        try cellar.setCommandAsControl(true, bottle: "b")
+        // Sahte wine'ın echo'su ters eğik çizgileri yorumlar; yalnızca komut ve dosya adı karşılaştırılır.
+        let log = try String(contentsOf: prefix.appending(path: "log"), encoding: .utf8)
+        #expect(log.hasPrefix("regedit /S C:") && log.contains("marasco-keyboard-"))
+        #expect(try cellar.bottle(named: "b").usesCommandAsControl)
+        // Kayıt dosyası şişede kalmaz.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: prefix.appending(path: "drive_c/windows/temp").path).isEmpty)
+        try cellar.setCommandAsControl(false, bottle: "b")
+        #expect(try cellar.bottle(named: "b").commandIsControl == nil)
     }
 
     @Test func opensInstallerPackagesWithMsiexec() throws {

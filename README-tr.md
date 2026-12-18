@@ -40,7 +40,20 @@ kendi kodunun tamamı bu depodadır.
   İstediğin klasörü sen paylaşırsın.
 - **Paketleyici:** Bir `.exe` dosyasını kendi simgesiyle, çift tıklanan bir `.app` haline getirir.
 - **Kurulum dosyaları:** `.exe` yanında `.msi` ve `.msp` dosyalarını da açar; klasörlerini paylaşman gerekmez.
-- **DXVK:** DirectX 10 ve 11'i Vulkan ve Metal üzerinden çalıştırır. Şişe başına açılıp kapanır.
+- **DirectX 10 ve 11:** DXMT bunları doğrudan Metal'e çevirir ve Marasco'nun indirdiği Wine ile birlikte gelir. Vulkan
+  üzerinden çalışan DXVK de eklenebilir. Seçim şişe başına yapılır.
+- **Anlık görüntüler:** Bir kurulumdan ya da güncellemeden önce şişeyi kaydedip tek adımda geri dönebilirsin. APFS
+  kopyası oldukları için şişe değişene kadar neredeyse hiç zaman ve yer harcamazlar.
+- **Kitaplık:** Kenar çubuğundaki **Kitaplık**, bütün şişelerin listedeki programlarını aranabilir tek bir ızgarada toplar.
+- **Klavye:** Şişenin klavye bölümündeki **⌘ tuşu Ctrl gibi çalışsın**, ⌘C, ⌘V gibi kısayolları Windows programlarında
+  çalıştırır.
+- **Performans göstergesi:** Şişenin grafik bölümündeki **Performans göstergesi**, DXMT ya da DXVK ile çizen oyunlarda
+  Metal'in kare hızını ve kare sürelerini gösterir.
+- **Hazır Steam ve Epic:** yeni bir şişe, Steam ya da Epic Games Launcher kurulu ve gereken ayarlarıyla gelebilir.
+- **Çalışma kitaplıkları:** Visual C++ 2015–2022, DirectX (June 2010) ve .NET Framework 4.8, şişenin **Çalışma kitaplıkları** bölümünden tek
+  tıkla kurulur. Dosyalar Microsoft'tan indirilir ve kodda yazan özetlerle doğrulanır.
+- **Sorun raporu:** **Günlükle Çalıştır** Wine'ın hatalarını kaydeder, **Sorun Raporu Oluştur…** şişenin ayarlarını ve
+  son günlükleri tek bir metin dosyasında toplar. Kullanıcı adın, e-postalar ve erişim anahtarları silinir.
 - **Sekiz dil:** Türkçe, İngilizce, Almanca, Arnavutça, Azerice, İspanyolca, İtalyanca ve Rusça. Uygulama Mac'in
   dilini izler; **Ayarlar**'dan (⌘,) başka bir dil seçebilirsin. Komut satırı aracı da aynı dili kullanır.
 - **Arayüz ve komut satırı:** İkisi de aynı çekirdeği kullanır.
@@ -52,7 +65,10 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
 |---|---|
 | 64 bit programlar | Çalışıyor |
 | 32 bit programlar | Basit bir konsol programı çalıştı |
-| 32 bit `.NET` programları | Takılıyor |
+| 32 bit `.NET` programları | Marasco'nun indirdiği Wine ile çalışıyor; başka derlemelerde takılabilir |
+| Video (MP4, WMV, AVI, MPEG) | Kısa deneme videolarıyla doğrulandı, oyunlarla denenmedi |
+| Oyun kolları | Wine'ın içinde var, gerçek bir kolla denenmedi |
+| DirectX 11, 32 ve 64 bit (DXMT) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
 | DirectX 11, 64 bit (DXVK) | Küçük bir deneme programıyla doğrulandı, oyunlarla denenmedi |
 | DirectX 10 ve 32 bit DXVK | Denenmedi |
 | DirectX 9 ve öncesi | Wine'ın kendi desteği kullanılır, denenmedi |
@@ -67,12 +83,12 @@ Proje erken geliştirme aşamasındadır ve her Windows programı çalışmaz. M
   ```bash
   softwareupdate --install-rosetta
   ```
-- Wine: Marasco senin için indirebilir (226 MB, kurulunca yaklaşık 850 MB); istersen başka bir derleme de ekleyebilirsin,
+- Wine: Marasco senin için indirebilir (201 MB, kurulunca yaklaşık 930 MB); istersen başka bir derleme de ekleyebilirsin,
   örneğin [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
 - İsteğe bağlı: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), adında `builtin` **olmayan** arşiv
 
-Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen Gcenx'in GitHub sürümlerinden indirilir ve kaynak
-koddaki SHA-256 ile karşılaştırılır.
+Marasco'nun içinde Wine ya da DXVK bulunmaz. Wine'ı kurmayı seçersen, Marasco için kaynaktan derlenen
+[marasco-wine](https://github.com/yigit433/marasco-wine) GitHub'dan indirilir ve kaynak koddaki SHA-256 ile karşılaştırılır.
 
 ## Kurulum
 ### İndirme
@@ -96,10 +112,12 @@ open build/Marasco.app
 
 ### İlk adımlar
 1. Açılış ekranında **Wine İndir ve Kur**'u seç. Kendi derlemeni kullanacaksan sağ üstteki **Bileşenler**'den ekle.
-2. DirectX 10/11 gerekiyorsa aynı yerden DXVK'yi ekle.
-3. **+** ile bir şişe oluştur.
+2. **+** ile bir şişe oluştur.
+3. DirectX 10/11 gerekiyorsa şişe sayfasındaki **Grafik** bölümünden DXMT'yi seç.
 4. **Dosyadan Çalıştır…** ile bir kurulum dosyası (`.exe`, `.msi`, `.msp`) ya da program seç.
 5. **Program Ekle…** ile kurulan programlardan listede görmek istediklerini seç. Kartındaki **⋯** menüsünden **Mac Uygulaması Yap…** ile çift tıklanan uygulamaya çevirebilirsin.
+
+Kurulum gerektirmeyen programlar da eklenebilir: **Program Ekle…** > **Klasörden Ekle…** ile programın klasörünü seç, Marasco onu şişeye kopyalar.
 
 Şişeyi silmek için kenar çubuğunda sağ tıkla ya da Delete tuşuna bas.
 
@@ -116,10 +134,12 @@ Baştan sona bir örnek:
 marasco doctor
 marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create oyunlar wine-11.23
+marasco bottle create oyunlar wine-11.23-2
 marasco bottle graphics oyunlar dxvk
-marasco run oyunlar ~/Downloads/kurulum.exe
-marasco run oyunlar ~/Downloads/kurulum.msi
+marasco bottle share oyunlar ~/Downloads/Kurulum
+marasco run oyunlar ~/Downloads/Kurulum/kurulum.exe
+marasco run oyunlar ~/Downloads/Kurulum/kurulum.msi
+marasco bottle share oyunlar ~/Oyunlar
 marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 ```
 
@@ -131,11 +151,25 @@ marasco app create "Oyunum" oyunlar ~/Oyunlar/oyun.exe
 | `engine list` | Motorları listeler |
 | `graphics add dxvk <klasör\|arşiv>` | DXVK'yi ekler |
 | `bottle create <ad> <motor>` | Şişe oluşturur |
+| `bottle create <ad> <motor> steam\|epic` | Steam ya da Epic Games Launcher kurulu getiren şişe oluşturur |
 | `bottle list` | Şişeleri listeler |
-| `bottle graphics <ad> dxvk\|wine` | DirectX bileşenini seçer |
+| `bottle graphics <ad> dxmt\|dxvk\|wine` | DirectX bileşenini seçer |
+| `bottle command-key <şişe> ctrl\|mac` | ⌘ tuşu Windows programlarında Ctrl gibi çalışır ya da Mac'teki gibi kalır |
+| `bottle hud <şişe> on\|off` | Metal'in kare hızı göstergesini açar ya da kapatır |
+| `bottle isolate <şişe> on\|off` | Programların Mac dosyalarına erişimini kapatır ya da açar |
+| `bottle network <şişe> on\|off` | Yalıtımlı şişenin internetini açar ya da kapatır |
 | `bottle share <ad> <klasör>` | Mac klasörünü şişeyle paylaşır |
 | `bottle drives <ad>` | Şişenin gördüğü klasörleri listeler |
 | `bottle unshare <ad> <harf>` | Paylaşımı kaldırır |
+| `bottle rename <şişe> <ad>` | Şişeyi yeniden adlandırır; paketlenmiş uygulamalar çalışmaya devam eder |
+| `bottle engine <şişe> <motor>` | Şişeyi başka bir Wine motoruna geçirir |
+| `bottle import <şişe> <klasör>` | Kurulum gerektirmeyen bir programın klasörünü şişeye kopyalar |
+| `bottle snapshot <şişe> [ad]` | Şişeyi şimdiki hâliyle kaydeder; açık programlar kapatılır |
+| `bottle snapshots <şişe>` | Şişenin anlık görüntülerini listeler |
+| `bottle restore <şişe> <görüntü>` | Şişeyi görüntüdeki hâline döndürür; görüntü silinmez |
+| `bottle delete-snapshot <şişe> <görüntü>` | Anlık görüntüyü siler |
+| `bottle install <şişe> vcredist\|directx\|dotnet48` | Microsoft'un çalışma kitaplığını indirir ve şişeye kurar |
+| `bottle report <şişe> [dosya]` | Sorun raporu yazar; kişisel bilgiler silinir |
 | `bottle trash <ad>` | Şişeyi Çöp Sepeti'ne taşır |
 | `run <şişe> <program> [args…]` | Programı ya da kurulum dosyasını çalıştırır; `.msi` ve `.msp` için ek seçenekler `msiexec`'e gider (ör. `/qn`) |
 | `app create <ad> <şişe> <exe> [args…]` | `.app` oluşturur |
@@ -151,9 +185,18 @@ Wine ve DXVK'nin kendi değişkenleri de (`WINEDEBUG`, `WINEDLLOVERRIDES`, `DXVK
 Eski adıyla (Mahzen) kullanılmış Mac'lerde `~/Library/Application Support/Mahzen` klasörü yerinde kullanılmaya devam eder.
 
 ## Güvenlik
-**Şişe bir güvenlik sınırı değildir.** Mac klasörlerinin kapalı olması kazara değişiklikleri önler. Ama Windows
-programları senin kullanıcı yetkilerinle çalışır ve kötü niyetli bir program dosyalarına yine ulaşabilir.
-Güvenmediğin programları çalıştırma.
+Yeni şişeler yalıtılmıştır: programları macOS sandbox'ında çalışır, yalnızca şişeyi ve onunla paylaştığın klasörleri açabilir.
+Ev klasörün, diğer diskler ve diğer şişeler kapalıdır; programlar Mac uygulaması da başlatamaz. Şişenin dışındaki bir program,
+ancak klasörünü paylaşınca açılır.
+
+Bu özellikten önce oluşturulan şişeler, şişedeki **Yalıtım** ayarını açana ya da `marasco bottle isolate <şişe> on` komutunu
+çalıştırana kadar yalıtılmaz. Daha önce paketlenen uygulamalar eski başlatıcıyı taşır ve bu ayarı bilmez; yeniden paketle.
+
+Yalıtımlı bir şişenin interneti ve yerel ağı da kapatılabilir: şişedeki **İnternete erişebilsin** ayarını kapat ya da
+`marasco bottle network <şişe> off` komutunu çalıştır. Hesap ya da çevrim içi güncelleme isteyen programlar o zaman çalışmaz.
+
+**Yalıtım, zararlı yazılımı güvenli yapmaz.** Programlar, sen kapatmadıkça internete çıkabilir, panoyu okuyabilir, paylaştığın klasörleri
+değiştirebilir ve komut satırından açılırsa terminalin ortam değişkenlerini okuyabilir. Güvenmediğin programları çalıştırma.
 
 ## Mimari
 ```mermaid
@@ -194,7 +237,7 @@ Testler gerçek Wine'a ihtiyaç duymaz. Ayrıntılar ve commit kuralları: [CONT
 - [ ] Kaynaktan, tekrarlanabilir Wine derlemesi
 - [ ] DXMT (yamalı Wine gerektirir)
 - [ ] Wine'ı içeren, başka Mac'lerle paylaşılabilen paket
-- [ ] macOS sandbox'ı ile gerçek yalıtım
+- [x] macOS sandbox'ı ile gerçek yalıtım
 - [ ] Rosetta sonrası: ARM64 Wine
 
 ## Sık sorulanlar
@@ -214,7 +257,7 @@ Apple'ın bileşeni kapalı kaynaktır ve lisansı kısıtlayıcıdır. Marasco 
 
 ## Lisans ve teşekkür
 Marasco [GPL-3.0](LICENSE) ile lisanslanmıştır. Ayrı indirilen bileşenler kendi lisanslarına tabidir:
-[Wine](https://www.winehq.org) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
+[Wine](https://www.winehq.org) (LGPL-2.1+), [DXMT](https://github.com/3Shain/dxmt) (LGPL-2.1+), [DXVK](https://github.com/doitsujin/dxvk) (zlib),
 [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (Apache-2.0).
 
 macOS derlemeleri için [Gcenx](https://github.com/Gcenx)'e teşekkürler. Marasco,

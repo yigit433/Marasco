@@ -3,7 +3,7 @@ import Foundation
 /// Motorların ve şişelerin diskteki deposu.
 public struct Cellar {
     public let root: URL
-    private let fm = FileManager.default
+    let fm = FileManager.default
 
     public init(root: URL) { self.root = root }
 
@@ -23,7 +23,7 @@ public struct Cellar {
     }
 
     private var enginesDir: URL { root.appending(path: "Engines", directoryHint: .isDirectory) }
-    private var bottlesDir: URL { root.appending(path: "Bottles", directoryHint: .isDirectory) }
+    var bottlesDir: URL { root.appending(path: "Bottles", directoryHint: .isDirectory) }
 
     // MARK: Motorlar
 
@@ -101,6 +101,19 @@ public struct Cellar {
         fm.fileExists(atPath: directory(of: graphics).path)
     }
 
+    /// Bileşenin dosyaları: motorun içindekiler, yoksa kullanıcının ekledikleri.
+    func files(of graphics: Graphics, backend: any Backend) -> URL? {
+        backend.bundledFiles(of: graphics) ?? (isInstalled(graphics) ? directory(of: graphics) : nil)
+    }
+
+    /// Şişede seçilebilecek bileşenler. Motor silinmişse yalnızca ayrıca eklenenler.
+    public func availableGraphics(for bottle: Bottle) -> [Graphics] {
+        let backend = (try? engine(named: bottle.engine)).map(backend(for:))
+        return Graphics.allCases.filter { graphics in
+            backend.map { files(of: graphics, backend: $0) != nil } ?? isInstalled(graphics)
+        }
+    }
+
     /// Bileşeni klasörden ya da tar arşivinden ekler.
     public func addGraphics(_ graphics: Graphics, from source: URL) throws {
         guard fm.fileExists(atPath: source.path) else { throw MarascoError.notFound(source.path) }
@@ -126,11 +139,16 @@ public struct Cellar {
     public func setGraphics(_ graphics: Graphics?, bottle name: String) throws {
         var bottle = try bottle(named: name)
         let backend = backend(for: try engine(named: bottle.engine))
-        if let graphics, !isInstalled(graphics) { throw MarascoError.graphicsNotInstalled(graphics.rawValue) }
+        let files = try graphics.map { graphics in
+            guard let files = self.files(of: graphics, backend: backend) else {
+                throw graphics == .dxmt ? MarascoError.engineWithoutDXMT(bottle.engine) : .graphicsNotInstalled(graphics.rawValue)
+            }
+            return files
+        }
         if let old = bottle.graphics { try backend.installGraphics(old, files: nil, prefix: prefix(of: bottle)) }
         if let graphics {
             do {
-                try backend.installGraphics(graphics, files: directory(of: graphics), prefix: prefix(of: bottle))
+                try backend.installGraphics(graphics, files: files, prefix: prefix(of: bottle))
             } catch {
                 try? backend.installGraphics(graphics, files: nil, prefix: prefix(of: bottle))
                 throw error
@@ -142,7 +160,15 @@ public struct Cellar {
 
     // MARK: Şişeler
 
-    public func bottles() throws -> [Bottle] { try loadAll(in: bottlesDir, manifest: "bottle.json") }
+    public func bottles() throws -> [Bottle] {
+        try loadAll(in: bottlesDir, manifest: "bottle.json")
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    /// Kullanıcının yazdığı adla arar: önce görünen ad, sonra klasör adı.
+    public func bottle(titled title: String) throws -> Bottle {
+        try bottles().first { $0.displayName == title } ?? bottle(named: title)
+    }
 
     public func bottle(named name: String) throws -> Bottle {
         try load(name, in: bottlesDir, manifest: "bottle.json")
@@ -159,21 +185,88 @@ public struct Cellar {
         let backend = backend(for: engine)
         try backend.checkRequirements()
 
-        let directory = bottlesDir.appending(path: name, directoryHint: .isDirectory)
-        guard !fm.fileExists(atPath: directory.path) else { throw MarascoError.alreadyExists(name) }
-        let bottle = Bottle(name: name, engine: engineName)
+        guard try !bottles().contains(where: { $0.displayName == name }) else { throw MarascoError.alreadyExists(name) }
+        // Ad boş olsa da klasörü, sonradan yeniden adlandırılmış bir şişe kullanıyor olabilir.
+        var folder = name, number = 2
+        while fm.fileExists(atPath: bottlesDir.appending(path: folder).path) { (folder, number) = ("\(name) \(number)", number + 1) }
+        let directory = bottlesDir.appending(path: folder, directoryHint: .isDirectory)
+        var bottle = Bottle(name: folder, engine: engineName)
+        if folder != name { bottle.title = name }
+        bottle.isolated = true
         do {
             try fm.createDirectory(at: prefix(of: bottle), withIntermediateDirectories: true)
             try run(backend.invocation(program: "wineboot", arguments: ["--init"], bottle: bottle,
                                        prefix: prefix(of: bottle),
                                        baseEnvironment: ProcessInfo.processInfo.environment))
-            try backend.closeMacAccess(prefix: prefix(of: bottle))
+            // Kurulumun wineserver'ı sandbox dışında; ilk program ona bağlanmasın.
+            try stop(backend, prefix: prefix(of: bottle))
+            try backend.closeMacAccess(prefix: prefix(of: bottle), shares: [:])
             try save(bottle, to: directory.appending(path: "bottle.json"))
         } catch {
             try? fm.removeItem(at: directory)
             throw error
         }
         return bottle
+    }
+
+    /// Şişeyi başka bir motora geçirir. Açık programları kapatır; bir adım başarısız olursa şişeyi eski haline döndürür.
+    public func setEngine(_ engineName: String, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        guard bottle.engine != engineName else { return }
+        let backend = backend(for: try engine(named: engineName))
+        try backend.checkRequirements()
+        // İki motorun wineserver'ı aynı şişede çalışamaz. Eski motor silinmişse çalışan bir şey de yoktur.
+        if (try? engine(named: bottle.engine)) != nil { try stopPrograms(inBottle: name) }
+
+        let directory = bottlesDir.appending(path: name, directoryHint: .isDirectory)
+        let prefix = prefix(of: bottle)
+        let backup = directory.appending(path: ".prefix-\(UUID().uuidString)", directoryHint: .isDirectory)
+        do { try fm.copyItem(at: prefix, to: backup) } catch {
+            try? fm.removeItem(at: backup)
+            throw error
+        }
+        do {
+            let drives = try WinePrefix(prefix).drives()
+            let shares = try WinePrefix(prefix).shares()
+            // Eski ayarla oluşturulan şişe bütün diski görür; motor değişirken bu ayara dokunma.
+            let isClosed = drives["z"] != "/"
+            // Yeni motor Mono'yu z: üzerinden bulur, bu yüzden güncellemeden önce de gerekir.
+            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: shares) }
+            bottle.engine = engineName
+            // --restart olmadan güncelleme, Windows'taki oturum açılışı gibi "Run" kayıtlarını da çalıştırır. Epic Games
+            // Launcher orada kendini gizli başlatır; sonra açılan Epic de pencere göstermeden o kopyaya devreder.
+            try run(command(program: "wineboot", arguments: ["--update", "--restart"], bottle: bottle, backend: backend,
+                            baseEnvironment: ProcessInfo.processInfo.environment))
+            // Güncellemenin başlattığı bir şey kalırsa ilk program ona bağlanmasın.
+            try stop(backend, prefix: prefix)
+            // Güncelleme, kullanıcı klasörlerini yeniden Mac'e bağlayabilir.
+            if isClosed { try backend.closeMacAccess(prefix: prefix, shares: shares) }
+            if let graphics = bottle.graphics {
+                let files = self.files(of: graphics, backend: backend)
+                try backend.installGraphics(graphics, files: files, prefix: prefix)
+                // Yeni motorda bu bileşen yoksa Wine'ın kendi DirectX'ine dönülür.
+                if files == nil { bottle.graphics = nil }
+            }
+            try save(bottle, to: directory.appending(path: "bottle.json"))
+        } catch {
+            try? run(backend.stopInvocation(prefix: prefix, baseEnvironment: ProcessInfo.processInfo.environment))
+            try fm.removeItem(at: prefix)
+            try fm.moveItem(at: backup, to: prefix)
+            throw error
+        }
+        try? fm.removeItem(at: backup)
+    }
+
+    /// Yalnızca görünen adı değiştirir. Klasör aynı kaldığı için paketlenmiş uygulamalar çalışmaya devam eder.
+    public func renameBottle(named name: String, to title: String) throws {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        try Self.validate(title)
+        var bottle = try bottle(named: name)
+        guard try !bottles().contains(where: { $0.name != name && $0.displayName == title }) else {
+            throw MarascoError.alreadyExists(title)
+        }
+        bottle.title = title == name ? nil : title
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
     /// Şişeyi kalıcı silmez, Çöp Sepeti'ne taşır.
@@ -185,10 +278,66 @@ public struct Cellar {
     /// Şişede çalışan bütün Windows programlarını kapatır.
     public func stopPrograms(inBottle name: String) throws {
         let bottle = try bottle(named: name)
-        let stop = backend(for: try engine(named: bottle.engine))
-            .stopInvocation(prefix: prefix(of: bottle), baseEnvironment: ProcessInfo.processInfo.environment)
+        try stop(backend(for: try engine(named: bottle.engine)), prefix: prefix(of: bottle))
+    }
+
+    func stop(_ backend: any Backend, prefix: URL) throws {
+        let stop = backend.stopInvocation(prefix: prefix, baseEnvironment: ProcessInfo.processInfo.environment)
         // wineserver, kapatılacak bir şey yoksa 1 döndürür; bu hata değildir.
         do { try run(stop) } catch MarascoError.commandFailed(_, 1) {}
+    }
+
+    /// Yalıtımı açar ya da kapatır. Çalışan wineserver eski kurallarla sürdüğü için açık programları kapatır.
+    public func setIsolated(_ isolated: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        guard bottle.isIsolated != isolated else { return }
+        let backend = backend(for: try engine(named: bottle.engine))
+        try stop(backend, prefix: prefix(of: bottle))
+        if isolated {
+            // Eski ayarla oluşturulan şişe bütün diski paylaşır; o bağlantı kalırsa yalıtımın anlamı olmaz.
+            let shares = try WinePrefix(prefix(of: bottle)).shares().filter { $0.value != "/" }
+            try backend.closeMacAccess(prefix: prefix(of: bottle), shares: shares)
+        }
+        bottle.isolated = isolated
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
+    /// İnterneti açar ya da kapatır. Kural sandbox'la uygulandığı için yalnızca yalıtımlı şişelerde olur; açık
+    /// programlar kapatılır.
+    public func setOnline(_ online: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        guard bottle.isOffline == online else { return }
+        guard bottle.isIsolated || online else { throw MarascoError.needsIsolation(bottle.displayName) }
+        try stop(backend(for: try engine(named: bottle.engine)), prefix: prefix(of: bottle))
+        bottle.offline = online ? nil : true
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
+    /// Metal'in kare hızı göstergesini açar ya da kapatır; programların bir sonraki açılışında geçerli olur.
+    public func setHUD(_ shown: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        bottle.hud = shown ? true : nil
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
+    }
+
+    /// ⌘ tuşlarını Windows programlarına Ctrl olarak gönderir: ⌘C kopyalar, ⌘V yapıştırır. Ayar Wine'ın Mac sürücüsünündür
+    /// ve şişenin kayıt defterinde durur; açık programlar kapatılır, çünkü sürücü onu yalnızca açılışta okur.
+    public func setCommandAsControl(_ enabled: Bool, bottle name: String) throws {
+        var bottle = try bottle(named: name)
+        let backend = backend(for: try engine(named: bottle.engine))
+        try stop(backend, prefix: prefix(of: bottle))
+        let value = enabled ? "\"y\"" : "-"
+        let text = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\Software\\Wine\\Mac Driver]\r\n"
+            + "\"LeftCommandIsCtrl\"=\(value)\r\n\"RightCommandIsCtrl\"=\(value)\r\n"
+        // Yalıtımlı şişe yalnızca kendi dosyalarını açabilir; dosya şişenin içine yazılır.
+        let file = "marasco-keyboard-\(UUID().uuidString).reg"
+        let url = prefix(of: bottle).appending(path: "drive_c/windows/temp").appending(path: file)
+        try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        defer { try? fm.removeItem(at: url) }
+        try run(try invocation(program: "regedit", arguments: ["/S", "C:\\windows\\temp\\\(file)"], bottleName: name))
+        bottle.commandIsControl = enabled ? true : nil
+        try save(bottle, to: bottlesDir.appending(path: name).appending(path: "bottle.json"))
     }
 
     /// Kullanıcının listeye eklediği programlar. Silinmiş dosyalar atlanır.
@@ -253,14 +402,38 @@ public struct Cellar {
         var result: [URL] = []
         for folder in try fm.contentsOfDirectory(at: drive, includingPropertiesForKeys: nil)
         where !skipped.contains(folder.lastPathComponent.lowercased()) {
-            guard let items = fm.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])
-            else { continue }
-            for case let file as URL in items {
-                if items.level >= 5 { items.skipDescendants() }
-                if file.pathExtension.lowercased() == "exe", !isWineBuiltin(file) { result.append(file) }
-            }
+            result += programs(in: folder)
         }
         return result.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    private func programs(in folder: URL) -> [URL] {
+        guard let items = fm.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return [] }
+        var result: [URL] = []
+        for case let file as URL in items {
+            if items.level >= 5 { items.skipDescendants() }
+            if file.pathExtension.lowercased() == "exe", !isWineBuiltin(file) { result.append(file) }
+        }
+        return result
+    }
+
+    /// Kurulum gerektirmeyen bir programın klasörünü Program Files'a kopyalar ve içindeki programları döndürür.
+    public func addProgramFolder(_ source: URL, bottle name: String) throws -> [URL] {
+        let files = prefix(of: try bottle(named: name)).appending(path: "drive_c/Program Files", directoryHint: .isDirectory)
+        let source = source.standardizedFileURL.resolvingSymlinksInPath()
+        // Şişeyi de içeren bir klasör (örneğin ev klasörü) kendi içine kopyalanmasın.
+        let inside = (files.standardizedFileURL.resolvingSymlinksInPath().path + "/").hasPrefix(source.path + "/")
+        guard !inside, !programs(in: source).isEmpty else { throw MarascoError.noProgramInFolder(source.lastPathComponent) }
+        let destination = files.appending(path: source.lastPathComponent, directoryHint: .isDirectory)
+        guard !fm.fileExists(atPath: destination.path) else { throw MarascoError.alreadyExists(source.lastPathComponent) }
+
+        // Yarım kalan kopya program gibi görünmesin.
+        try fm.createDirectory(at: files, withIntermediateDirectories: true)
+        let staging = files.appending(path: ".\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: staging) }
+        try fm.copyItem(at: source, to: staging)
+        try fm.moveItem(at: staging, to: destination)
+        return programs(in: destination)
     }
 
     /// Wine kendi dosyalarını DOS başlığından hemen sonra "Wine builtin/placeholder DLL" ile işaretler.
@@ -277,13 +450,22 @@ public struct Cellar {
         let bottle = try bottle(named: bottleName)
         let backend = backend(for: try engine(named: bottle.engine))
         try backend.checkRequirements()
-        return backend.invocation(program: program, arguments: arguments, bottle: bottle,
-                                  prefix: prefix(of: bottle), baseEnvironment: baseEnvironment)
+        return try command(program: program, arguments: arguments, bottle: bottle, backend: backend, baseEnvironment: baseEnvironment)
+    }
+
+    private func command(program: String, arguments: [String], bottle: Bottle, backend: any Backend,
+                         baseEnvironment: [String: String]) throws -> Invocation {
+        let prefix = prefix(of: bottle)
+        let plain = backend.invocation(program: program, arguments: arguments, bottle: bottle, prefix: prefix,
+                                       baseEnvironment: baseEnvironment)
+        guard bottle.isIsolated else { return plain }
+        return try backend.isolate(plain, program: program, prefix: prefix, shares: WinePrefix(prefix).drives(),
+                                   offline: bottle.isOffline)
     }
 
     // MARK: Yardımcılar
 
-    private func backend(for engine: Engine) -> any Backend {
+    func backend(for engine: Engine) -> any Backend {
         WineBackend(wine: enginesDir.appending(path: engine.name).appending(path: engine.winePath))
     }
 
@@ -320,10 +502,12 @@ public struct Cellar {
         return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
     }
 
+    /// Okunamayan bir dosya, örneğin daha yeni bir sürümün yazdığı bir ayar, ötekileri gizlemesin. Dosyaya dokunulmaz:
+    /// yeni sürüm onu yine okuyabilir.
     private func loadAll<T: Decodable>(in directory: URL, manifest: String) throws -> [T] {
         guard fm.fileExists(atPath: directory.path) else { return [] }
         return try fm.contentsOfDirectory(atPath: directory.path).sorted()
             .filter { !$0.hasPrefix(".") && fm.fileExists(atPath: directory.appending(path: $0).appending(path: manifest).path) }
-            .map { try load($0, in: directory, manifest: manifest) }
+            .compactMap { try? load($0, in: directory, manifest: manifest) }
     }
 }

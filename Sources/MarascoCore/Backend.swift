@@ -4,12 +4,17 @@ import Foundation
 /// başka bir çözümle (ör. ARM64 Wine + FEX) değiştirilebilsin diye ayrı tutulur.
 public protocol Backend: Sendable {
     func checkRequirements() throws
-    /// Yeni şişenin Mac dosyalarına açılan varsayılan bağlantılarını kapatır.
-    func closeMacAccess(prefix: URL) throws
+    /// Wine'ın Mac dosyalarına açtığı bağlantıları kapatır; `shares` içindeki sürücüler kalır.
+    func closeMacAccess(prefix: URL, shares: [String: String]) throws
+    /// Motorun içinde gelen DirectX bileşeninin dosyaları.
+    func bundledFiles(of graphics: Graphics) -> URL?
     /// DirectX DLL'lerini değiştirir. `files` x64 ve x32 klasörlerini içerir; nil ise Wine'ınkiler geri konur.
     func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws
     func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
                     baseEnvironment: [String: String]) -> Invocation
+    /// Komutu, yalnızca şişeyi ve `shares` klasörlerini gören bir sandbox'a alır.
+    /// `program` bu klasörlerin dışındaki bir dosyaysa hata verir.
+    func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String], offline: Bool) throws -> Invocation
     /// Şişede çalışan her şeyi kapatan komut.
     func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation
 }
@@ -28,8 +33,13 @@ public struct WineBackend: Backend {
     /// wine dosyası <kök>/bin/wine konumundadır.
     private var root: URL { wine.deletingLastPathComponent().deletingLastPathComponent() }
 
-    public func closeMacAccess(prefix: URL) throws {
-        try WinePrefix(prefix).closeMacAccess(wineRoot: root)
+    public func closeMacAccess(prefix: URL, shares: [String: String]) throws {
+        try WinePrefix(prefix).closeMacAccess(wineRoot: root, shares: shares)
+    }
+
+    public func bundledFiles(of graphics: Graphics) -> URL? {
+        let files = root.appending(path: "share").appending(path: graphics.rawValue, directoryHint: .isDirectory)
+        return FileManager.default.fileExists(atPath: files.path) ? files : nil
     }
 
     public func installGraphics(_ graphics: Graphics, files: URL?, prefix: URL) throws {
@@ -44,6 +54,17 @@ public struct WineBackend: Backend {
         }
     }
 
+    public func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String],
+                        offline: Bool) throws -> Invocation {
+        let folders = shares.filter { $0.key != "z" }.sorted { $0.key < $1.key }.map { URL(fileURLWithPath: $0.value) }
+        let sandbox = Sandbox(prefix: prefix, wine: root, shares: folders, offline: offline)
+        let file = URL(fileURLWithPath: program)
+        if FileManager.default.fileExists(atPath: file.path), !sandbox.canOpen(file) {
+            throw MarascoError.outsideSandbox(file.deletingLastPathComponent().path)
+        }
+        return try sandbox.wrap(invocation)
+    }
+
     public func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation {
         Invocation(executable: root.appending(path: "bin/wineserver"), arguments: ["-k"],
                    environment: baseEnvironment.merging(["WINEPREFIX": prefix.path]) { _, new in new })
@@ -55,15 +76,14 @@ public struct WineBackend: Backend {
         // Günlükleri varsayılan olarak kıs; kullanıcı ya da şişe ayarı bunları değiştirebilir.
         if env["WINEDEBUG"] == nil { env["WINEDEBUG"] = "-all" }
         if env["MVK_CONFIG_LOG_LEVEL"] == nil { env["MVK_CONFIG_LOG_LEVEL"] = "1" }  // MoltenVK: yalnızca hatalar
+        // Gösterge yalnızca Metal ile çizen programlarda (DXMT, DXVK) görünür; Wine'ın DirectX'i OpenGL kullanır.
+        if bottle.showsHUD { env["MTL_HUD_ENABLED"] = "1" }
         env.merge(bottle.environment) { _, new in new }
         if let graphics = bottle.graphics {
             // Sonra gelen kazanır; kullanıcının kendi ayarı bizimkini ezebilsin.
             let ours = graphics.dlls.joined(separator: ",") + "=n,b"
             env["WINEDLLOVERRIDES"] = [ours, env["WINEDLLOVERRIDES"] ?? ""].filter { !$0.isEmpty }.joined(separator: ";")
-            // DXVK yoksa programın klasörüne günlük ve önbellek dosyaları bırakır.
-            if env["DXVK_LOG_LEVEL"] == nil { env["DXVK_LOG_LEVEL"] = "error" }
-            if env["DXVK_LOG_PATH"] == nil { env["DXVK_LOG_PATH"] = "none" }
-            if env["DXVK_STATE_CACHE_PATH"] == nil { env["DXVK_STATE_CACHE_PATH"] = "C:\\ProgramData" }
+            env.merge(graphics.environment) { old, _ in old }
         }
         env["WINEPREFIX"] = prefix.path  // Şişe ayarı başka bir prefix'e yönlendiremez.
 

@@ -3,6 +3,55 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Added
+- New bottles are isolated with the macOS sandbox: programs can open only the bottle and its shared folders. Programs outside the
+  bottle need their folder shared first. For existing bottles, turn it on in the bottle or with `marasco bottle isolate`, then
+  package their apps again
+- Bottles can be renamed in the app or with `marasco bottle rename`. Apps packaged from the bottle keep working
+- A bottle can be switched to another Wine engine in the app or with `marasco bottle engine`. Programs, files, shared folders
+  and the DirectX choice are kept, and the bottle is restored if the switch fails
+- DXMT, which translates DirectX 10 and 11 directly to Metal, can be chosen for bottles that use the new Wine build
+- Programs that need no installation can be added with **Add Programs…** > **Add from Folder…** or `marasco bottle import`,
+  which copies their folder into the bottle
+
+- Snapshots: a bottle can be saved before an installation or update and restored in one step, in the bottle's
+  **Snapshots** panel or with `marasco bottle snapshot`, `snapshots`, `restore` and `delete-snapshot`. They are APFS clones
+  and take almost no space until the bottle changes
+
+- An isolated bottle can be cut off from the internet and the local network with **Allow internet access** or
+  `marasco bottle network`
+
+- **Library** in the sidebar shows the listed programs of every bottle in one grid; double-click one to open it
+
+- **Use ⌘ as Ctrl** makes ⌘C, ⌘V and other shortcuts work in a bottle's Windows programs, also with
+  `marasco bottle command-key`
+
+- **Performance overlay** shows Metal's frame rate in games drawn with DXMT or DXVK, or turn it on with `marasco bottle hud`
+
+- A new bottle can come with Steam or the Epic Games Launcher installed, from **New Bottle** > **Includes** or with
+  `marasco bottle create <name> <engine> steam|epic`
+
+- Runtimes: Visual C++ 2015–2022, DirectX (June 2010) and .NET Framework 4.8 can be installed from the bottle's
+  **Runtimes** panel or with `marasco bottle install`. The files come from Microsoft and are checked with SHA-256; the bottle
+  is restored if an installation fails
+
+- Problem reports: **Run with Log** records Wine's errors, and **Create Problem Report…** or `marasco bottle report`
+  writes the bottle's settings and recent logs to a text file without the user name, e-mail addresses or access tokens
+
+### Changed
+- Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
+  programs no longer hang with it. Bottles that exist keep their engine until you switch them
+
+### Fixed
+- A bottle's program list and shared folders now update when the bottle is changed outside the app, for example with
+  `marasco`
+- Turning isolation on kept the Mac disks that Wine had added while it was off as shared folders. Only the folders that
+  you shared are kept now
+- After a bottle moved to another engine, the Epic Games Launcher showed no window the first time it was opened. The
+  update started the programs that run at Windows sign-in, so Epic was already running hidden. The update no longer
+  starts them
+- A bottle that could not be read, for example one saved by a newer version of Marasco, emptied the whole bottle list
+  with "The data couldn't be read because it isn't in the correct format". The other bottles are listed now
 
 ## [0.4.0] - 2026-12-13
 ### Added
