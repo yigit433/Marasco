@@ -73,7 +73,7 @@ final class ComponentTests {
     }
 
     @Test func recognisesAWineAddedFromItsArchive() {
-        let added = [Engine(name: "marasco-wine-11.23-4-x86_64", winePath: "wine/bin/wine")]
+        let added = [Engine(name: "marasco-wine-\(WineDistributor.marasco.download.version)-x86_64", winePath: "wine/bin/wine")]
         #expect(WineDistributor.marasco.isInstalled(in: added))
         #expect(!WineDistributor.gcenx.isInstalled(in: added))
         #expect(WineDistributor.gcenx.isInstalled(in: [Engine(name: "wine-11.23", winePath: "wine/bin/wine")]))
