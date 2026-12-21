@@ -83,12 +83,14 @@ The project is in early development, and not every Windows program works. These 
   ```bash
   softwareupdate --install-rosetta
   ```
-- Wine: Marasco can download it for you (201 MB, about 930 MB installed), or you can add another build, for example from
-  [Gcenx/macOS_Wine_builds](https://github.com/Gcenx/macOS_Wine_builds/releases)
+- Wine: Marasco can download it for you, or you can add another build. When downloading you choose the distributor:
+  Marasco's own build (recommended) or [Gcenx's](https://github.com/Gcenx/macOS_Wine_builds/releases), which has no DXMT
+  and none of Marasco's fixes
 - Optional: [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS/releases), the archive **without** `builtin` in its name
 
-Marasco does not include Wine or DXVK. When you choose to install Wine, [marasco-wine](https://github.com/yigit433/marasco-wine),
-an Intel Wine built from source for Marasco, is downloaded from GitHub and checked against a SHA-256 in the source code.
+Marasco does not include Wine or DXVK. When you choose to install Wine, the build of the distributor you picked, by default
+[marasco-wine](https://github.com/yigit433/marasco-wine), an Intel Wine built from source for Marasco, is downloaded from
+GitHub and checked against a SHA-256 in the source code.
 
 ## Installation
 ### Download
@@ -139,7 +141,7 @@ A complete example:
 marasco doctor
 marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create games wine-11.23-2
+marasco bottle create games wine-11.23-5
 marasco bottle graphics games dxvk
 marasco bottle share games ~/Downloads/Setup
 marasco run games ~/Downloads/Setup/setup.exe
@@ -151,7 +153,7 @@ marasco app create "My Game" games ~/Games/game.exe
 | Command | What it does |
 |---|---|
 | `doctor` | Checks the system |
-| `engine install` | Downloads and installs the tested Wine build |
+| `engine install [marasco\|gcenx]` | Downloads and installs a tested Wine build; Marasco's is the default |
 | `engine add <name> <folder\|archive>` | Adds a Wine engine |
 | `engine list` | Lists engines |
 | `graphics add dxvk <folder\|archive>` | Adds DXVK |
@@ -239,10 +241,15 @@ The tests do not need a real Wine. Details and commit rules: [CONTRIBUTING.md](C
 - [x] DXVK support
 - [x] SwiftUI interface
 - [x] `.msi` support
-- [ ] Reproducible Wine build from source
-- [ ] DXMT (needs a patched Wine)
-- [ ] Packages that include Wine and can be shared with other Macs
+- [x] Wine built from source with Marasco's own patches ([marasco-wine](https://github.com/yigit433/marasco-wine))
+- [x] DXMT, included in Marasco's Wine
 - [x] Real isolation with the macOS sandbox
+- [x] Snapshots, internet switch and problem reports
+- [x] Visual C++, DirectX and .NET Framework from Microsoft
+- [x] Bottles with Steam or the Epic Games Launcher installed
+- [x] Performance overlay, ⌘ as Ctrl and a library of every bottle's programs
+- [ ] Bottles with GOG Galaxy installed (its service does not start in Wine yet)
+- [ ] Packages that include Wine and can be shared with other Macs
 - [ ] After Rosetta: ARM64 Wine
 
 ## FAQ

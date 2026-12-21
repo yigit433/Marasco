@@ -10,7 +10,7 @@ func usage() -> String {
     let folder = text("<klasör>"), source = text("<klasör|arşiv>"), letter = text("<harf>"), snapshot = text("<görüntü>")
     let commands = [
         ("doctor", text("Sistemi denetle")),
-        ("engine install", text("Wine \(Download.wine.version) indir ve kur")),
+        ("engine install [marasco|gcenx]", text("Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir")),
         ("engine add \(name) \(source)", text("Wine motoru ekle")),
         ("engine list", text("Motorları listele")),
         ("graphics add dxvk \(source)", text("DXVK'yi (DirectX 10/11 → Vulkan) ekle")),
@@ -100,8 +100,9 @@ do {
         try doctor(cellar)
     case ("engine", "list", 2):
         for engine in try cellar.engines() { print(engine.name) }
-    case ("engine", "install", 2):
-        let wine = Download.wine
+    case ("engine", "install", 2), ("engine", "install", 3):
+        guard let distributor = args.count == 3 ? WineDistributor(rawValue: args[2]) : .recommended else { fail(usage(), code: 64) }
+        let wine = distributor.download
         guard try !cellar.engines().contains(where: { $0.name == wine.name }) else { throw MarascoError.alreadyExists(wine.name) }
         let archive = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).tar.xz")
         defer { try? FileManager.default.removeItem(at: archive) }

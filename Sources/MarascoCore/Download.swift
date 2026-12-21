@@ -11,12 +11,6 @@ public struct Download: Sendable {
     let url: URL
     let sha256: String
 
-    /// Marasco'nun denendiği Wine derlemesi. Yenisine geçerken önce dene, sonra dört değeri birlikte değiştir.
-    public static let wine = Download(
-        name: "wine-11.23", version: "11.23", size: 225_802_776,
-        url: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.23/wine-devel-11.23-macos-x64.tar.xz")!,
-        sha256: "65b8b5c9a3efce2c9048e3f1210d2e16800266fd641b4ed608a74332fad23a40")
-
     /// Dosyayı indirir, doğrular ve `destination` yoluna koyar. `progress` 0 ile 1 arasında değer alır.
     public func fetch(to destination: URL, progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws {
         let observer = ProgressObserver(progress)
@@ -40,6 +34,50 @@ public struct Download: Sendable {
 
     static func sha256(of file: URL) throws -> String {
         SHA256.hash(data: try Data(contentsOf: file, options: .mappedIfSafe)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Hazır Wine derlemesini dağıtan kaynak. Yenisine geçerken önce dene, sonra dört değeri birlikte değiştir.
+public enum WineDistributor: String, CaseIterable, Sendable {
+    /// Marasco için derlenen Wine: DXMT ile gelir, Marasco'nun düzeltmelerini içerir.
+    case marasco
+    /// Gcenx'in yamasız Wine derlemesi; DXMT içermez.
+    case gcenx
+
+    public static let recommended = WineDistributor.marasco
+
+    /// Ürün ve kişi adları çevrilmez.
+    public var title: String {
+        switch self {
+        case .marasco: "Marasco"
+        case .gcenx: "Gcenx"
+        }
+    }
+
+    public var download: Download {
+        switch self {
+        case .marasco:
+            Download(name: "wine-11.23-5", version: "11.23-5", size: 212_449_928,
+                     url: URL(string: "https://github.com/yigit433/marasco-wine/releases/download/11.23-5/marasco-wine-11.23-5-x86_64.tar.xz")!,
+                     sha256: "617d53a151101dc8cdb4f4ba4aaf6e9801554d0b260e3c745ad02354615cbf95")
+        case .gcenx:
+            Download(name: "wine-11.23", version: "11.23", size: 225_802_776,
+                     url: URL(string: "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.23/wine-devel-11.23-macos-x64.tar.xz")!,
+                     sha256: "65b8b5c9a3efce2c9048e3f1210d2e16800266fd641b4ed608a74332fad23a40")
+        }
+    }
+
+    /// Arşiv elle eklenince motorun alabileceği adlar: dosya adından gelir.
+    var archiveNames: [String] {
+        switch self {
+        case .marasco: ["marasco-wine-\(download.version)-x86_64"]
+        case .gcenx: ["wine-devel-\(download.version)-macos-x64"]
+        }
+    }
+
+    /// Bu derleme motorlar arasında var mı?
+    public func isInstalled(in engines: [Engine]) -> Bool {
+        engines.contains { ([download.name] + archiveNames).contains($0.name) }
     }
 }
 

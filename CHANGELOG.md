@@ -3,6 +3,8 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-21
 ### Added
 - New bottles are isolated with the macOS sandbox: programs can open only the bottle and its shared folders. Programs outside the
   bottle need their folder shared first. For existing bottles, turn it on in the bottle or with `marasco bottle isolate`, then
@@ -39,8 +41,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   writes the bottle's settings and recent logs to a text file without the user name, e-mail addresses or access tokens
 
 ### Changed
-- Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-2. 32-bit `.NET`
-  programs no longer hang with it. Bottles that exist keep their engine until you switch them
+- Marasco now downloads its own Wine build, [marasco-wine](https://github.com/yigit433/marasco-wine) 11.23-5, with DXMT
+  and Marasco's fixes; 32-bit `.NET` programs no longer hang with it. Gcenx's build can still be chosen, from the welcome
+  screen, **Components** or `marasco engine install gcenx`. Bottles that exist keep their engine until you switch them
 
 ### Fixed
 - A bottle's program list and shared folders now update when the bottle is changed outside the app, for example with
@@ -52,6 +55,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   starts them
 - A bottle that could not be read, for example one saved by a newer version of Marasco, emptied the whole bottle list
   with "The data couldn't be read because it isn't in the correct format". The other bottles are listed now
+- With a disk image or USB disk mounted on the Mac, isolated bottles kept `winedevice.exe` at full CPU and installers
+  such as Steam's never finished. Wine kept trying to give the disk a drive letter that the sandbox does not allow;
+  marasco-wine 11.23-5 gives up instead. Bottles on another engine still need to be switched to it
 
 ## [0.4.0] - 2026-12-13
 ### Added

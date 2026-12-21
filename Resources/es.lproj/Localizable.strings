@@ -50,7 +50,6 @@
 "DirectX 10 ve 11 oyunlarında DXVK'yi seç." = "Elige DXVK para juegos con DirectX 10 y 11.";
 "DirectX bileşeni değiştiriliyor…" = "Cambiando el componente de DirectX…";
 "DirectX" = "DirectX";
-"Diğer Wine derlemeleri (Gcenx, GitHub)" = "Otras compilaciones de Wine (Gcenx, GitHub)";
 "Diğer" = "Más";
 "Dosya" = "Archivo";
 "Dosyadan Ekle…" = "Añadir desde archivo…";
@@ -63,7 +62,6 @@
 "En yeni sürümü kullanıyorsun: %@" = "Estás usando la versión más reciente: %@";
 "Eşleşen program yok." = "No hay programas que coincidan.";
 "Finder'da Göster" = "Mostrar en el Finder";
-"Marasco için derlendi, GitHub'dan iner, %@." = "Compilado para Marasco, se descarga de GitHub, %@.";
 "Geliştiren: %@" = "Desarrollado por %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Nombre no válido: “%@”. El nombre no puede estar vacío, empezar por “.” o “-”, ni contener “/” o “:”.";
 "Grafik" = "Gráficos";
@@ -141,7 +139,6 @@
 "Vazgeç" = "Cancelar";
 "Windows programlarını Mac'te çalıştırır." = "Ejecuta programas de Windows en el Mac.";
 "Windows programlarını çalıştırmak için önce Wine gerekir." = "Para ejecutar programas de Windows, primero necesitas Wine.";
-"Wine %@ indir ve kur" = "Descargar e instalar Wine %@";
 "Wine %@ İndir ve Kur" = "Descargar e instalar Wine %@";
 "Wine arşivini (.tar.xz) ya da klasörünü seç" = "Elige el archivo comprimido (.tar.xz) o la carpeta de Wine";
 "Wine başlatılamadı: %@" = "No se pudo iniciar Wine: %@";
@@ -291,3 +288,7 @@
 "Çift tıklayınca açılır" = "Doble clic para abrir";
 "Şişelerin listesine eklediğin programlar burada toplanır." = "Aquí se reúnen los programas que añades a las listas de tus botellas.";
 "Şişeyi Göster" = "Mostrar botella";
+"Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir" = "Descargar e instalar una compilación de Wine lista; se recomienda la de Marasco";
+"Dağıtımcı" = "Distribuidor";
+"Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Compilado para Marasco: incluye DXMT y las correcciones de Marasco. Se descarga de GitHub, %@.";
+"Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "La compilación sin parches de Gcenx: sin DXMT ni las correcciones de Marasco. Se descarga de GitHub, %@.";

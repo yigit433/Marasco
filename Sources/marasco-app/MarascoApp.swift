@@ -37,6 +37,7 @@ struct ContentView: View {
     @State private var selection: String?
     @State private var showsNewBottle = false
     @State private var showsComponents = false
+    @State private var distributor = WineDistributor.recommended
     /// Çöp Sepeti'ne taşınması için onay bekleyen şişe.
     @State private var trashing: Bottle?
     @State private var renaming: Bottle?
@@ -146,11 +147,16 @@ struct ContentView: View {
                     message: "Terminal'de şu komutu çalıştırıp lisansı kabul et:\nsoftwareupdate --install-rosetta") {}
         } else if store.engines.isEmpty {
             Welcome(title: "Marasco'ya hoş geldin", message: "Windows programlarını çalıştırmak için önce Wine gerekir.") {
-                Button("Wine \(Download.wine.version) İndir ve Kur") { Task { await store.installWine() } }
+                Picker("Dağıtımcı", selection: $distributor) {
+                    ForEach(WineDistributor.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+                Button("Wine \(distributor.download.version) İndir ve Kur") { Task { await store.installWine(from: distributor) } }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.busy != nil)
-                Text("Marasco için derlendi, GitHub'dan iner, \(Download.wine.size.formatted(.byteCount(style: .file))).")
-                    .font(.caption).foregroundStyle(.secondary)
+                Text(distributor.summary)
+                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button("Elimde Wine var…") { showsComponents = true }.buttonStyle(.link)
             }
         } else if selection == librarySelection, !store.bottles.isEmpty {

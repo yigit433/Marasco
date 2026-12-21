@@ -62,6 +62,23 @@ final class ComponentTests {
                 == ["{844FFFE4-801E-5614-B230-1A47C6191569}", "{11111111-2222-3333-4444-555555555555}"])
     }
 
+    @Test func pinsEveryWineDistributor() {
+        for distributor in WineDistributor.allCases {
+            let download = distributor.download
+            #expect(download.sha256.count == 64 && download.sha256.allSatisfy(\.isHexDigit))
+            #expect(download.url.scheme == "https" && download.url.host() == "github.com")
+            #expect(download.size > 0)
+        }
+        #expect(WineDistributor.recommended == .marasco)
+    }
+
+    @Test func recognisesAWineAddedFromItsArchive() {
+        let added = [Engine(name: "marasco-wine-\(WineDistributor.marasco.download.version)-x86_64", winePath: "wine/bin/wine")]
+        #expect(WineDistributor.marasco.isInstalled(in: added))
+        #expect(!WineDistributor.gcenx.isInstalled(in: added))
+        #expect(WineDistributor.gcenx.isInstalled(in: [Engine(name: "wine-11.23", winePath: "wine/bin/wine")]))
+    }
+
     @Test func pinsEveryDownload() {
         for component in Component.allCases {
             #expect(!component.downloads.isEmpty)

@@ -50,7 +50,6 @@
 "DirectX 10 ve 11 oyunlarında DXVK'yi seç." = "DirectX 10 və 11 oyunları üçün DXVK-nı seç.";
 "DirectX bileşeni değiştiriliyor…" = "DirectX komponenti dəyişdirilir…";
 "DirectX" = "DirectX";
-"Diğer Wine derlemeleri (Gcenx, GitHub)" = "Digər Wine yığmaları (Gcenx, GitHub)";
 "Diğer" = "Digər";
 "Dosya" = "Fayl";
 "Dosyadan Ekle…" = "Fayldan əlavə et…";
@@ -63,7 +62,6 @@
 "En yeni sürümü kullanıyorsun: %@" = "Ən yeni versiyadan istifadə edirsən: %@";
 "Eşleşen program yok." = "Uyğun proqram yoxdur.";
 "Finder'da Göster" = "Finder-də göstər";
-"Marasco için derlendi, GitHub'dan iner, %@." = "Marasco üçün yığılıb, GitHub-dan endirilir, %@.";
 "Geliştiren: %@" = "Tərtibatçı: %@";
 "Geçersiz ad: '%@'. Ad boş olamaz, '.' ya da '-' ile başlayamaz, '/' veya ':' içeremez." = "Yanlış ad: “%@”. Ad boş ola bilməz, “.” və ya “-” ilə başlaya bilməz, “/” və ya “:” ehtiva edə bilməz.";
 "Grafik" = "Qrafika";
@@ -141,7 +139,6 @@
 "Vazgeç" = "Ləğv et";
 "Windows programlarını Mac'te çalıştırır." = "Windows proqramlarını Mac-də işlədir.";
 "Windows programlarını çalıştırmak için önce Wine gerekir." = "Windows proqramlarını işə salmaq üçün əvvəlcə Wine lazımdır.";
-"Wine %@ indir ve kur" = "Wine %@ endir və quraşdır";
 "Wine %@ İndir ve Kur" = "Wine %@ endir və quraşdır";
 "Wine arşivini (.tar.xz) ya da klasörünü seç" = "Wine arxivini (.tar.xz) və ya qovluğunu seç";
 "Wine başlatılamadı: %@" = "Wine işə salına bilmədi: %@";
@@ -291,3 +288,7 @@
 "Çift tıklayınca açılır" = "İki dəfə klikləyəndə açılır";
 "Şişelerin listesine eklediğin programlar burada toplanır." = "Şüşələrin siyahısına əlavə etdiyin proqramlar burada toplanır.";
 "Şişeyi Göster" = "Şüşəni göstər";
+"Hazır Wine derlemesini indir ve kur; Marasco'nunki önerilir" = "Hazır Wine yığımını endir və quraşdır; Marasco-nunku tövsiyə olunur";
+"Dağıtımcı" = "Paylayıcı";
+"Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Marasco üçün yığılıb: DXMT və Marasco-nun düzəlişləri ilə gəlir. GitHub-dan endirilir, %@.";
+"Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "Gcenx-in yamasız yığımı: DXMT və Marasco-nun düzəlişləri yoxdur. GitHub-dan endirilir, %@.";
