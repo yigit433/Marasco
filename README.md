@@ -141,7 +141,7 @@ A complete example:
 marasco doctor
 marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create games wine-11.23-2
+marasco bottle create games wine-11.23-5
 marasco bottle graphics games dxvk
 marasco bottle share games ~/Downloads/Setup
 marasco run games ~/Downloads/Setup/setup.exe

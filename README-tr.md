@@ -136,7 +136,7 @@ Baştan sona bir örnek:
 marasco doctor
 marasco engine install
 marasco graphics add dxvk ~/Downloads/dxvk-macOS-async.tar.gz
-marasco bottle create oyunlar wine-11.23-2
+marasco bottle create oyunlar wine-11.23-5
 marasco bottle graphics oyunlar dxvk
 marasco bottle share oyunlar ~/Downloads/Kurulum
 marasco run oyunlar ~/Downloads/Kurulum/kurulum.exe
