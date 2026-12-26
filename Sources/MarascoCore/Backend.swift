@@ -73,6 +73,11 @@ public struct WineBackend: Backend {
     public func invocation(program: String, arguments: [String], bottle: Bottle, prefix: URL,
                            baseEnvironment: [String: String]) -> Invocation {
         var env = baseEnvironment
+        // Bazı geliştirici ortamları (ör. VS Code) bu değişkeni koyar; Wine bunu Windows'a geçirince
+        // CreateProcessW geçerli klasördeki yardımcı programları bulamaz.
+        for key in env.keys where key.caseInsensitiveCompare("NoDefaultCurrentDirectoryInExePath") == .orderedSame {
+            env.removeValue(forKey: key)
+        }
         // Günlükleri varsayılan olarak kıs; kullanıcı ya da şişe ayarı bunları değiştirebilir.
         if env["WINEDEBUG"] == nil { env["WINEDEBUG"] = "-all" }
         if env["MVK_CONFIG_LOG_LEVEL"] == nil { env["MVK_CONFIG_LOG_LEVEL"] = "1" }  // MoltenVK: yalnızca hatalar

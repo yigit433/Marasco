@@ -446,6 +446,13 @@ final class CellarTests {
         let builtin = backend.invocation(program: "winecfg", arguments: [], bottle: bottle, prefix: prefix, baseEnvironment: [:])
         #expect(builtin.arguments == ["winecfg"])
         #expect(builtin.workingDirectory == nil)
+
+        let stripped = backend.invocation(
+            program: "winecfg", arguments: [], bottle: Bottle(name: "b", engine: "e"), prefix: prefix,
+            baseEnvironment: ["NoDefaultCurrentDirectoryInExePath": "1", "nodefaultcurrentdirectoryinexepath": "1"]
+        )
+        #expect(stripped.environment["NoDefaultCurrentDirectoryInExePath"] == nil)
+        #expect(stripped.environment["nodefaultcurrentdirectoryinexepath"] == nil)
     }
 
     @Test func showsTheMetalHUDOnlyWhenAsked() throws {
