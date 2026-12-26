@@ -48,6 +48,7 @@ Mac's language; you can choose another one in **Settings** (⌘,). The command-l
   they take almost no time or space until the bottle changes.
 - **Library:** **Library** in the sidebar gathers the listed programs of every bottle in one searchable grid.
 - **Keyboard:** **Use ⌘ as Ctrl** in the bottle's keyboard panel makes ⌘C, ⌘V and other shortcuts work in Windows programs.
+- **Windows version:** Choose per bottle whether programs see Windows 11, 10, 8.1, 7 or XP.
 - **Performance overlay:** **Performance overlay** in the bottle's graphics panel shows Metal's frame rate and frame times
   in games drawn with DXMT or DXVK.
 - **Steam and Epic ready to use:** a new bottle can come with Steam or the Epic Games Launcher installed and the settings

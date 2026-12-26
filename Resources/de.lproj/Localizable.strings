@@ -292,3 +292,9 @@
 "Dağıtımcı" = "Anbieter";
 "Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Für Marasco gebaut: mit DXMT und den Korrekturen von Marasco. Wird von GitHub geladen, %@.";
 "Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "Der ungepatchte Build von Gcenx: ohne DXMT und ohne die Korrekturen von Marasco. Wird von GitHub geladen, %@.";
+"Windows sürümü" = "Windows-Version";
+"Başka bir sürüm" = "Andere Version";
+"“%@” %@ sürümüne geçsin mi?" = "“%@” auf %@ umstellen?";
+"Bu şişedeki açık programlar kapatılır; kaydedilmemiş değişiklikler kaybolur." = "In dieser Flasche geöffnete Programme werden beendet; nicht gesicherte Änderungen gehen verloren.";
+"Eski yazılımlar için Windows 7, güncel kurulum ve paketler için Windows 10 veya 11 seç." = "Wähle Windows 7 für ältere Software und Windows 10 oder 11 für aktuelle Installationsprogramme und Pakete.";
+"Windows sürümü değiştiriliyor…" = "Windows-Version wird geändert …";

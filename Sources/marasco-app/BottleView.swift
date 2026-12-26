@@ -18,6 +18,10 @@ struct BottleView: View {
     @State private var dropped: URL?
     /// Geçilmesi için onay bekleyen Wine motoru.
     @State private var newEngine: String?
+    /// Şişenin kayıt defterinden okunur; listede olmayan bir sürümse nil.
+    @State private var windowsVersion: WindowsVersion?
+    /// Geçilmesi için onay bekleyen Windows sürümü.
+    @State private var newVersion: WindowsVersion?
     @State private var snapshots: [Snapshot] = []
     /// Geri yüklenmesi ya da silinmesi için onay bekleyen görüntü.
     @State private var restoring: Snapshot?
@@ -36,6 +40,7 @@ struct BottleView: View {
                 programList
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 14, alignment: .top)], spacing: 14) {
                     if store.engines.count > 1 { enginePanel }
+                    windowsPanel
                     graphicsPanel
                     foldersPanel
                     isolationPanel
@@ -229,6 +234,26 @@ struct BottleView: View {
             .disabled(store.busy != nil || !running.isEmpty)
             Text(running.isEmpty ? "Bu şişedeki programları çalıştıran Wine derlemesi." : "Değiştirmek için önce açık programları kapat.")
                 .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private var windowsPanel: some View {
+        Panel(title: "Windows sürümü", symbol: "pc") {
+            Picker("Windows sürümü", selection: Binding { windowsVersion } set: { if $0 != windowsVersion { newVersion = $0 } }) {
+                ForEach(WindowsVersion.allCases, id: \.self) { Text(verbatim: $0.title).tag(WindowsVersion?.some($0)) }
+                if windowsVersion == nil { Text("Başka bir sürüm").tag(WindowsVersion?.none) }
+            }
+            .labelsHidden()
+            .disabled(store.busy != nil)
+            Text("Eski yazılımlar için Windows 7, güncel kurulum ve paketler için Windows 10 veya 11 seç.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        // body'deki pencerelere eklenince derleyici ifadeyi çözemiyor.
+        .confirmationDialog("“\(bottle.displayName)” \(newVersion?.title ?? "") sürümüne geçsin mi?", isPresented: confirmsVersion,
+                            presenting: newVersion) { version in
+            Button("Geçir") { switchVersion(to: version) }
+        } message: { _ in
+            Text("Bu şişedeki açık programlar kapatılır; kaydedilmemiş değişiklikler kaybolur.")
         }
     }
 
@@ -469,6 +494,18 @@ struct BottleView: View {
         }
     }
 
+    private var confirmsVersion: Binding<Bool> {
+        Binding { newVersion != nil } set: { if !$0 { newVersion = nil } }
+    }
+
+    private func switchVersion(to version: WindowsVersion) {
+        let name = bottle.name
+        Task {
+            await store.perform("Windows sürümü değiştiriliyor…") { try $0.setWindowsVersion(version, bottle: name) }
+            refresh()
+        }
+    }
+
     private var seesWholeDisk: Bool {
         (try? WinePrefix(prefix).drives().values.contains("/")) == true
     }
@@ -489,6 +526,7 @@ struct BottleView: View {
     private func refresh() {
         store.attempt {
             programs = store.cellar.listedPrograms(of: try store.cellar.bottle(named: bottle.name))
+            windowsVersion = WinePrefix(prefix).windowsVersion()
             snapshots = try store.cellar.snapshots(of: bottle.name)
             // Z: Wine'ın kendi sürücüsüdür.
             drives = try WinePrefix(prefix).drives().filter { $0.key != "z" }

@@ -47,6 +47,7 @@ kendi kodunun tamamı bu depodadır.
 - **Kitaplık:** Kenar çubuğundaki **Kitaplık**, bütün şişelerin listedeki programlarını aranabilir tek bir ızgarada toplar.
 - **Klavye:** Şişenin klavye bölümündeki **⌘ tuşu Ctrl gibi çalışsın**, ⌘C, ⌘V gibi kısayolları Windows programlarında
   çalıştırır.
+- **Windows sürümü:** Programların Windows 11, 10, 8.1, 7 ya da XP görmesi şişe başına seçilir.
 - **Performans göstergesi:** Şişenin grafik bölümündeki **Performans göstergesi**, DXMT ya da DXVK ile çizen oyunlarda
   Metal'in kare hızını ve kare sürelerini gösterir.
 - **Hazır Steam ve Epic:** yeni bir şişe, Steam ya da Epic Games Launcher kurulu ve gereken ayarlarıyla gelebilir.

@@ -3,6 +3,12 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Added
+- **Windows version** in the bottle's page sets the version that programs see: Windows 11, 10, 8.1, 7 or XP. Open programs in
+  the bottle are closed
+
+### Changed
+- Installing .NET Framework 4.8 keeps the bottle's Windows version instead of setting it to Windows 10
 
 ## [0.5.0] - 2026-12-21
 ### Added

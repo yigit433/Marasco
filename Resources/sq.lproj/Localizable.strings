@@ -292,3 +292,9 @@
 "Dağıtımcı" = "Shpërndarësi";
 "Marasco için derlendi: DXMT ve Marasco'nun düzeltmeleriyle gelir. GitHub'dan iner, %@." = "Ndërtuar për Marasco: vjen me DXMT dhe rregullimet e Marasco-s. Shkarkohet nga GitHub, %@.";
 "Gcenx'in yamasız derlemesi: DXMT ve Marasco'nun düzeltmeleri yok. GitHub'dan iner, %@." = "Ndërtimi pa arna i Gcenx: pa DXMT dhe pa rregullimet e Marasco-s. Shkarkohet nga GitHub, %@.";
+"Windows sürümü" = "Versioni i Windows";
+"Başka bir sürüm" = "Version tjetër";
+"“%@” %@ sürümüne geçsin mi?" = "Të kalojë “%@” në %@?";
+"Bu şişedeki açık programlar kapatılır; kaydedilmemiş değişiklikler kaybolur." = "Programet e hapura në këtë shishe do të mbyllen; ndryshimet e paruajtura humbasin.";
+"Eski yazılımlar için Windows 7, güncel kurulum ve paketler için Windows 10 veya 11 seç." = "Zgjidh Windows 7 për programe të vjetra dhe Windows 10 ose 11 për instalues dhe paketa aktuale.";
+"Windows sürümü değiştiriliyor…" = "Po ndryshohet versioni i Windows…";

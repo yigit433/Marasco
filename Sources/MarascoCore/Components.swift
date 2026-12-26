@@ -216,6 +216,8 @@ struct ComponentSession {
 
     /// Winetricks'in dotnet40 ve dotnet48 adımları: Wine Mono kaldırılır, önce 4.0, sonra 4.8 kurulur.
     func installDotNet(v40: URL, v48: URL) throws {
+        // Kurulum sürümü geçici olarak değiştirir; sonunda kullanıcının seçtiğine dönülür.
+        let version = WinePrefix(prefix).windowsVersion() ?? .win10
         let list = try wine("uninstaller", ["--list"], output: true)
         for id in Self.monoInstallers(in: list) { try wine("uninstaller", ["--remove", id]) }
         // Mono kalırsa .NET kurulumu daha yeni bir sürüm kurulu sanıp hiçbir şey yapmadan biter.
@@ -241,7 +243,7 @@ struct ComponentSession {
         let release = try wine("reg", ["query", setup, "/v", "Release"], accept: [0, 1], output: true)
         guard let value = release.split(whereSeparator: \.isWhitespace).last.flatMap({ Int($0.dropFirst(2), radix: 16) }),
               value >= 528_049 else { throw MarascoError.componentFailed(v48.lastPathComponent, 0) }
-        try wine("winecfg", ["/v", "win10"])
+        try wine("winecfg", ["/v", version.rawValue])
     }
 
     /// `uninstaller --list` satırları "{GUID}|||Ad" biçimindedir.
