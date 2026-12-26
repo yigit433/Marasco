@@ -17,6 +17,8 @@ public protocol Backend: Sendable {
     func isolate(_ invocation: Invocation, program: String, prefix: URL, shares: [String: String], offline: Bool) throws -> Invocation
     /// Şişede çalışan her şeyi kapatan komut.
     func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation
+    /// Şişede çalışan her şey kapanınca biten komut.
+    func waitInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation
 }
 
 public struct WineBackend: Backend {
@@ -66,7 +68,15 @@ public struct WineBackend: Backend {
     }
 
     public func stopInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation {
-        Invocation(executable: root.appending(path: "bin/wineserver"), arguments: ["-k"],
+        server("-k", prefix: prefix, baseEnvironment: baseEnvironment)
+    }
+
+    public func waitInvocation(prefix: URL, baseEnvironment: [String: String]) -> Invocation {
+        server("-w", prefix: prefix, baseEnvironment: baseEnvironment)
+    }
+
+    private func server(_ option: String, prefix: URL, baseEnvironment: [String: String]) -> Invocation {
+        Invocation(executable: root.appending(path: "bin/wineserver"), arguments: [option],
                    environment: baseEnvironment.merging(["WINEPREFIX": prefix.path]) { _, new in new })
     }
 

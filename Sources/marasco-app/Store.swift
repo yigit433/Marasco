@@ -159,11 +159,20 @@ final class Store: ObservableObject {
                     Self.append((try? reader.readToEnd()) ?? Data(), to: log)
                     try? log.close()
                 }
-                Task { @MainActor in self.running.removeAll { $0.id == entry.id } }
+                Task { @MainActor in await self.finished(entry) }
             }
             try process.run()
             running.append(entry)
         }
+    }
+
+    /// Başlatıcılar asıl programı açıp kapanır. Şişenin son programıysa, açtıkları da kapanana kadar listede kalır.
+    private func finished(_ entry: Running) async {
+        if !running.contains(where: { $0.bottle == entry.bottle && $0.id != entry.id }) {
+            let root = cellar.root
+            await Task.detached { try? Cellar(root: root).waitForPrograms(inBottle: entry.bottle) }.value
+        }
+        running.removeAll { $0.id == entry.id }
     }
 
     /// Çok konuşan bir program diski doldurmasın.

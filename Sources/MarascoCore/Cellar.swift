@@ -281,6 +281,13 @@ public struct Cellar {
         try stop(backend(for: try engine(named: bottle.engine)), prefix: prefix(of: bottle))
     }
 
+    /// Şişedeki bütün Windows programları kapanana kadar bekler.
+    public func waitForPrograms(inBottle name: String) throws {
+        let bottle = try bottle(named: name)
+        let backend = backend(for: try engine(named: bottle.engine))
+        try run(backend.waitInvocation(prefix: prefix(of: bottle), baseEnvironment: ProcessInfo.processInfo.environment))
+    }
+
     func stop(_ backend: any Backend, prefix: URL) throws {
         let stop = backend.stopInvocation(prefix: prefix, baseEnvironment: ProcessInfo.processInfo.environment)
         // wineserver, kapatılacak bir şey yoksa 1 döndürür; bu hata değildir.

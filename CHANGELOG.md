@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Installing .NET Framework 4.8 keeps the bottle's Windows version instead of setting it to Windows 10
 
+### Fixed
+- A game opened by a launcher that then closes still counts as open, so **Close All** stays available
+
 ## [0.5.0] - 2026-12-21
 ### Added
 - New bottles are isolated with the macOS sandbox: programs can open only the bottle and its shared folders. Programs outside the

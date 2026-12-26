@@ -39,6 +39,14 @@ final class WindowsVersionTests {
         #expect(try version(build: "") == nil)
     }
 
+    @Test func waitsForEveryProgramInTheBottle() throws {
+        let wine = temp.appending(path: "wine/bin/wine")
+        let wait = WineBackend(wine: wine).waitInvocation(prefix: temp, baseEnvironment: ["WINEPREFIX": "/other", "A": "b"])
+        #expect(wait.executable.path == temp.appending(path: "wine/bin/wineserver").path)
+        #expect(wait.arguments == ["-w"])
+        #expect(wait.environment == ["WINEPREFIX": temp.path, "A": "b"])
+    }
+
     @Test func setsTheVersionWithWinecfgBetweenStops() throws {
         let bin = temp.appending(path: "src/Wine.app/Contents/Resources/wine/bin")
         try fm.createDirectory(at: bin, withIntermediateDirectories: true)
